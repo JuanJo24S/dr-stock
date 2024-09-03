@@ -4,7 +4,5 @@ import com.example.dr.StockApi.Entity.Product;
 
 public class ProductService {
 
-    public Iterable<Product> findAll
-
 
 }

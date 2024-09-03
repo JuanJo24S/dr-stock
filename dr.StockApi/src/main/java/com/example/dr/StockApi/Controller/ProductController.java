@@ -16,8 +16,5 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ProductController {
 
-    private ProductService productService;
 
-    @GetMapping
-    Iterable<Product> list(){ return productService.findAll()}
 }
