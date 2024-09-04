@@ -31,10 +31,13 @@ public class Product {
     private Integer price;
 
     @NonNull
-    private Integer amount;
+    private Integer stockAmount;
 
     @NonNull
-    private Integer code;
+    private String category;
+
+    @NonNull
+    private String provider;
 
 
 

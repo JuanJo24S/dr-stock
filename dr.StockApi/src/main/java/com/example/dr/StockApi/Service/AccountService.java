@@ -46,13 +46,13 @@ public class AccountService implements UserDetailsService {
                 .orElse(null);
     }
 
-    public Account create(Account account) {
+    public Account createUser(Account account) {
         account.setCreatedAt(LocalDateTime.now());
         account.setPassword(passwordEncoder.encode(account.getPassword())); // Codificar la contraseña antes de guardar
         return accountRepository.save(account);
     }
 
-    public Account update(Integer id, Account form) {
+    public Account updateAccount(Integer id, Account form) {
         Account accountFromDb = findById(id);
         accountFromDb.setUserName(form.getUserName());
         accountFromDb.setRoll(form.getRoll());
@@ -63,7 +63,7 @@ public class AccountService implements UserDetailsService {
         return accountRepository.save(accountFromDb);
     }
 
-    public void delete(Integer id) {
+    public void deleteAccount(Integer id) {
         Account accountFromDb = findById(id);
         accountRepository.delete(accountFromDb);
     }

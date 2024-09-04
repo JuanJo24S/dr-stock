@@ -30,17 +30,17 @@ public class AccountController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public Account create(@RequestBody Account account) { return accountService.create(account);}
+    public Account createUser(@RequestBody Account account) { return accountService.createUser(account);}
 
     @PutMapping({"id"})
     public Account update(@PathVariable Integer id,
                           @RequestBody Account form){
-        return accountService.update(id, form);
+        return accountService.updateAccount(id, form);
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping({"id"})
-    public void delete(@PathVariable Integer id) {accountService.delete(id);}
+    public void deleteAccount(@PathVariable Integer id) {accountService.deleteAccount(id);}
 
     @PostMapping("/auth")
     public ResponseEntity<String> login(@RequestBody Account form) {
