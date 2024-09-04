@@ -42,25 +42,7 @@ public class AccountController {
     @DeleteMapping({"id"})
     public void deleteAccount(@PathVariable Integer id) {accountService.deleteAccount(id);}
 
-    @PostMapping("/auth")
-    public ResponseEntity<String> login(@RequestBody Account form) {
-        // Buscamos el usuario por nombre de usuario
-        Account storedAccount = accountService.findByUser(form.getUserName());
 
-        // Si no se encuentra el usuario, retornamos una respuesta 404
-        if (storedAccount == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("User not found");
-        }
-
-        // Verificamos la contraseña usando PasswordEncoder
-        if (accountService.checkPassword(form.getPassword(), storedAccount.getPassword())) {
-            return ResponseEntity.ok("Login successful");
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid credentials");
-        }
-    }
 
 
 

@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 public class AccountService implements UserDetailsService {
 
     private final AccountRepository accountRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final AccountAuthService accountAuthService;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -48,7 +48,7 @@ public class AccountService implements UserDetailsService {
 
     public Account createUser(Account account) {
         account.setCreatedAt(LocalDateTime.now());
-        account.setPassword(passwordEncoder.encode(account.getPassword())); // Codificar la contraseña antes de guardar
+        account.setPassword(accountAuthService.passwordEncoder.encode(account.getPassword())); // Codificar la contraseña antes de guardar
         return accountRepository.save(account);
     }
 
@@ -57,7 +57,7 @@ public class AccountService implements UserDetailsService {
         accountFromDb.setUserName(form.getUserName());
         accountFromDb.setRoll(form.getRoll());
         if (!form.getPassword().isEmpty()) {
-            accountFromDb.setPassword(passwordEncoder.encode(form.getPassword())); // Codificar la nueva contraseña
+            accountFromDb.setPassword(accountAuthService.passwordEncoder.encode(form.getPassword())); // Codificar la nueva contraseña
         }
 
         return accountRepository.save(accountFromDb);
@@ -68,7 +68,4 @@ public class AccountService implements UserDetailsService {
         accountRepository.delete(accountFromDb);
     }
 
-    public boolean checkPassword(String rawPassword, String encodedPassword) {
-        return passwordEncoder.matches(rawPassword, encodedPassword);
-    }
 }
