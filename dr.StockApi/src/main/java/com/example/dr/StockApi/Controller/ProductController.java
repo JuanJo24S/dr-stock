@@ -4,11 +4,9 @@ import com.example.dr.StockApi.Entity.Product;
 import com.example.dr.StockApi.Service.ProductService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
-@EnableWebSecurity
 @AllArgsConstructor
 @RequestMapping("/api/products")
 @RestController
@@ -29,7 +27,7 @@ public class ProductController {
     @PostMapping
     public Product createProduct(@RequestBody Product product) { return productService.createProduct(product);}
 
-    @GetMapping({"id"})
+    @PutMapping({"id"})
     public Product updateProduct(@PathVariable Integer id,
                                  @RequestBody Product form){
         return productService.updateProduct(id, form);

@@ -6,11 +6,9 @@ import com.example.dr.StockApi.Service.AccountService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
-@EnableWebSecurity
 @AllArgsConstructor
 @RequestMapping("/api/auth")
 @RestController
@@ -39,7 +37,5 @@ public class AccountAuthController {
         }
     }
 
-    public boolean checkPassword(String rawPassword, String encodedPassword) {
-        return accountAuthService.passwordEncoder.matches(rawPassword, encodedPassword);
-    }
+
 }
