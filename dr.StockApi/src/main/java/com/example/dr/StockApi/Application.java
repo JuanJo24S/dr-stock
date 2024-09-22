@@ -20,11 +20,7 @@ public class Application {
 		SpringApplication.run(Application.class, args);
 	}
 
-	// Declarar el PasswordEncoder como un Bean
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
+					
 
 	@Bean
 	CommandLineRunner runner(AccountRepository accountRepository) {

@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -39,10 +40,8 @@ public class AccountService implements UserDetailsService {
                 .orElse(null);
     }
 
-    public Account findByUser(String user) {
-        return accountRepository
-                .findByUserName(user)
-                .orElse(null);
+    public Optional<Account> findByUser(String userName) {
+        return accountRepository.findByUserName(userName);
     }
 
     public Account createUser(Account account) {
