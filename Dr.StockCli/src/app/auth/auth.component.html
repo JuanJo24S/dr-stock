@@ -1,0 +1,76 @@
+<section>
+  <div class="main-form-container">
+    <div id="form_section" class="form-container">
+      <div class="login-form form-wraper">
+        <div>
+          <div class="form-title">
+            <h2>Login</h2>
+          </div>
+          <div class="input-group">
+            <div class="box">
+              <span>
+                <input placeholder="ID" class="myInput" type="number" [(ngModel)]="id" aria-label="ID" />
+              </span>
+            </div>
+          </div>
+          <div class="input-group">
+            <div class="box">
+              <span>
+                <input placeholder="Password" class="myInput" type="password" [(ngModel)]="password" aria-label="PasswordLog" />
+              </span>
+            </div>
+          </div>
+          <div class="forget-password">
+            <a href="">FORGOT PASSWORD</a>
+          </div>
+          <div class="action-button">
+            <button (click)="login()">Login</button>
+          </div>
+        </div>
+      </div>
+      <div class="signUp-form form-wraper">
+        <div>
+          <div class="form-title">
+            <h2>Sign Up</h2>
+          </div>
+          <div class="input-group">
+            <div class="box">
+              <span>
+                <input placeholder="Nombre de usuario" class="myInput" type="text" aria-label="Username" [(ngModel)]="userName"/>
+              </span>
+            </div>
+          </div>
+          <div class="input-group">
+            <div class="box">
+              <span>
+                <select name="Role" aria-placeholder="Role" class="myInput" [(ngModel)]="role" >
+                  <option value="">Rol</option>
+                  <option value="usuario">Usuario</option>
+                  <option value="Admin">Administrador</option>
+                </select>
+              </span>
+            </div>
+          </div>
+          <div style="margin-bottom: 0px;" class="input-group">
+            <div class="box">
+              <span>
+                <input placeholder="Password" class="myInput" type="password" aria-label="Password" [(ngModel)]="password" />
+              </span>
+            </div>
+          </div>
+          <div class="action-button">
+            <button (click)="singUp()">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="multiple-btn" class="bg-btn-container">
+      <div class="action-button">
+        <button>Login</button>
+      </div>
+      <div class="action-button">
+        <button>Sign Up</button>
+      </div>
+    </div>
+  </div>
+</section>
