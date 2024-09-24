@@ -29,7 +29,7 @@ public class Account {
     private String userName;
 
     @NonNull
-    private String roll;
+    private String role;
 
     @NonNull
     private String password;
