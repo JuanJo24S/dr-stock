@@ -8,33 +8,33 @@ import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
 @AllArgsConstructor
-@RequestMapping("/api/account")
+@RequestMapping("/api/account") //Api route
 @RestController
 public class AccountController {
 
-
+    // Class instance
     private AccountService accountService;
 
+    // List method, for list users
     @GetMapping
     Iterable<Account> list(){
         return accountService.findAll();
     }
 
+    //Get account by id
     @GetMapping({"id"})
     public Account get(@PathVariable Integer id){
         return accountService.findById(id);
     }
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public Account createUser(@RequestBody Account account) { return accountService.createUser(account);}
-
+    //Update an account method
     @PutMapping({"id"})
     public Account update(@PathVariable Integer id,
                           @RequestBody Account form){
         return accountService.updateAccount(id, form);
     }
 
+    // Delete account method
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping({"id"})
     public void deleteAccount(@PathVariable Integer id) {accountService.deleteAccount(id);}
