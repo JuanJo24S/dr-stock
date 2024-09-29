@@ -1,8 +1,8 @@
+import { Router }  from '@angular/router';
 import { Auth } from '../model/auth.interface';
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
-
 @Component({
   selector: 'app-auth',
   standalone: true,
@@ -21,7 +21,8 @@ export default class AuthComponent implements OnInit{
   users: any[] = []; // Array for list of users
 
 
-  constructor(private authService: AuthService) { } // constructor
+
+  constructor(private authService: AuthService, private router : Router) { } // constructor
 
   // login method
   login() {
@@ -64,6 +65,11 @@ export default class AuthComponent implements OnInit{
         console.error('Error al obtener usuarios:', error); // Manejo de errores
       }
     });
+  }
+
+  // Método para redirigir a HomeInventoryComponent
+  goToHomeInventory() {
+    this.router.navigate(['/home-inventory']);
   }
 
 

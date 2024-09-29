@@ -1,0 +1,93 @@
+<section>
+  <form>
+    <!--Id-->
+    <div>
+      <label for="id">Id del Producto:</label>
+      <input type="number" id="id" [(ngModel)]="id" name="id" required />
+    </div>
+
+
+    <!-- Nombre del Producto -->
+    <div>
+      <label for="name">Nombre del Producto:</label>
+      <input type="text" id="name" [(ngModel)]="name" name="name" required />
+    </div>
+
+    <!-- Descripción del Producto -->
+    <div>
+      <label for="description">Descripción del Producto:</label>
+      <textarea id="description" [(ngModel)]="description" name="description"></textarea>
+    </div>
+
+    <!-- Precio -->
+    <div>
+      <label for="price">Precio:</label>
+      <input type="number" id="price" [(ngModel)]="price" name="price" required />
+    </div>
+
+    <!-- Categoría -->
+    <div>
+      <label for="category">Categoría:</label>
+      <input type="text" id="category" [(ngModel)]="category" name="category" />
+    </div>
+
+    <!-- Proveedor -->
+    <div>
+      <label for="provider">Proveedor:</label>
+      <input type="text" id="provider" [(ngModel)]="provider" name="provider" />
+    </div>
+
+    <!-- Botón para enviar el formulario -->
+    <div>
+      <button type="submit" (click)="createProduct()">Guardar Producto</button>
+      <button type="submit" (click)="updateProduct()">Actualizar Producto</button>
+    </div>
+  </form>
+</section>
+
+<form>
+  <label for="id">ID del Producto:</label>
+  <input type="number" id="id" [(ngModel)]="id" name="id" required />
+
+  <label for="name">Nombre del Producto:</label>
+  <input type="text" id="name" [(ngModel)]="name" name="name" required />
+
+  <label for="description">Descripción del Producto:</label>
+  <textarea id="description" [(ngModel)]="description" name="description"></textarea>
+
+  <label for="price">Precio:</label>
+  <input type="number" id="price" [(ngModel)]="price" name="price" required />
+
+  <label for="category">Categoría:</label>
+  <input type="text" id="category" [(ngModel)]="category" name="category" />
+
+  <label for="provider">Proveedor:</label>
+  <input type="text" id="provider" [(ngModel)]="provider" name="provider" />
+
+  <button type="submit" (click)="updateProduct()" >Actualizar Producto</button>
+</form>
+
+
+<section>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>Descripción</th>
+      <th>Precio</th>
+      <th>Categoría</th>
+      <th>Proveedor</th>
+    </tr>
+    @for ( product of productsList; track product.id) {
+      <tr>
+        <td>{{product.id}}</td>
+        <td>{{product.name}}</td>
+        <td>{{product.description}}</td>
+        <td>{{product.price}}</td>
+        <td>{{product.category}}</td>
+        <td>{{product.provider}}</td>
+      </tr>
+    }
+  </table>
+</section>
+

@@ -13,7 +13,7 @@ export class AuthService {
     login(account: Auth ) {
       return this.http.post<string>('http://localhost:8080/api/auth/logIn', account).pipe(
           catchError((error) => {
-              console.error('Login error', error);
+              console.error('Login error', error);//corregir
               return throwError(error);
           })
       );
@@ -21,7 +21,7 @@ export class AuthService {
 
     // Sing up method, make the request to the backend
     createAccount(account: any) {
-      return this.http.post<Auth>('http://localhost:8080/api/auth/signUp', account).pipe(
+    return this.http.post<Auth>('http://localhost:8080/api/auth/signUp', account).pipe(
           catchError((error) => {
               console.error('Creación de cuenta error', error);
               return throwError(error);
