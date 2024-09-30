@@ -1,7 +1,9 @@
 package com.example.dr.StockApi;
 
 import com.example.dr.StockApi.Entity.Account;
+import com.example.dr.StockApi.Entity.Product;
 import com.example.dr.StockApi.Repository.AccountRepository;
+import com.example.dr.StockApi.Repository.ProductRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -23,19 +25,21 @@ public class Application {
 					
 
 	@Bean
-	CommandLineRunner runner(AccountRepository accountRepository) {
+	CommandLineRunner runner(AccountRepository accountRepository, ProductRepository productRepository) {
 		return args -> {
 			BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 			List<Account> accounts = Arrays.asList(
 					new Account("juan", "Admin", passwordEncoder.encode("juan"), LocalDateTime.now()),
-					new Account("Juan", "Admin", passwordEncoder.encode("AdminJuan123!"), LocalDateTime.now()),
-					new Account("Carlos", "Admin", passwordEncoder.encode("SecureCarlos!456"), LocalDateTime.now()),
-					new Account("Jose", "Admin", passwordEncoder.encode("Jose$Password78"), LocalDateTime.now()),
-					new Account("Manuel", "Usuario", passwordEncoder.encode("UserManuel123!"), LocalDateTime.now()),
-					new Account("Camilo", "Usuario", passwordEncoder.encode("Camilo@Secure45"), LocalDateTime.now())
+					new Account("Juan", "Admin", passwordEncoder.encode("AdminJuan123!"), LocalDateTime.now())
 			);
 
+			List<Product> products = Arrays.asList(
+
+					new Product("Laptop X200", "High-performance laptop with 16GB RAM", 1200, 50, "Electronics", "TechCorp"),
+					new Product("Wireless Headphones", "Noise-cancelling over-ear headphones", 200, 150, "Accessories", "SoundMax")
+			);
+			productRepository.saveAll(products);
 			accountRepository.saveAll(accounts);
 		};
 	}

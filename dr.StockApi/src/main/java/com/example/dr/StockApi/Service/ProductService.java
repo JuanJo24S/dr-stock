@@ -12,6 +12,7 @@ public class ProductService {
     private final ProductRepository productRepository;
 
     public Iterable<Product> findAll() {
+
         return productRepository.findAll();
     }
 
@@ -28,28 +29,25 @@ public class ProductService {
     }
 
     public Product createProduct(Product product){
-        product.setName(product.getName());
-        product.setDescription(product.getDescription());
-        product.setPrice(product.getPrice());
-        product.setStockAmount(product.getStockAmount());
-        product.setCategory(product.getCategory());
-        product.setProvider(product.getProvider());
-
         return productRepository.save(product);
     }
 
     public Product updateProduct(Integer id, Product form){
         Product productFromDb = findById(id);
 
+        if (productFromDb == null) {
+            throw new RuntimeException("Producto no encontrado");  // O maneja el error de otra manera
+        }
+
         productFromDb.setName(form.getName());
         productFromDb.setDescription(form.getDescription());
         productFromDb.setPrice(form.getPrice());
-        productFromDb.setStockAmount(form.getStockAmount());
         productFromDb.setCategory(form.getCategory());
         productFromDb.setProvider(form.getProvider());
 
         return productRepository.save(productFromDb);
     }
+
 
     public void deleteProduct(Integer id) {
         Product productFromDb = findById(id);
