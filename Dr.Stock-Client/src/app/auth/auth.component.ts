@@ -3,10 +3,11 @@ import { Auth } from '../model/auth.interface';
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [ FormsModule],
+  imports: [ FormsModule, CommonModule],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css'
 })
@@ -17,8 +18,13 @@ export default class AuthComponent implements OnInit{
   userName: string = "";
   role: string = "";
   password : string = "";
+  confirmPassword : string = "";
 
   users: any[] = []; // Array for list of users
+
+  isLoginForm = true; // Controll form to show
+  showLoginError = false; // Error alert
+
 
 
 
@@ -29,47 +35,75 @@ export default class AuthComponent implements OnInit{
     const account: Auth = this.auth();
     this.authService.login(account).subscribe({
       next: response => {
-        // Manejo exitoso, redirigir o mostrar un mensaje
+        // Redirect to home-inventory after successful login
+        this.goToHomeInventory();
       },
       error: error => {
-        // Manejo del error, mostrar un mensaje al usuario
+        console.error('Error en el login', error);
+        this.showLoginError = true; // Show login error alert
       }
     });
   }
+
 
   // singup method
-  singUp(){
-    const account : Auth = this.createAccount();
+  singUp() {
+    if (!this.userName || !this.role || !this.password || !this.confirmPassword) {
+      alert("All fields are required");
+      return;
+    }
+
+    if (this.password !== this.confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    const account: Auth = this.createAccount();
+    console.log('Datos enviados para registro:', account); // Sent data log
     this.authService.createAccount(account).subscribe({
       next: response => {
-        console.log("Cuenta creada exitosamente", response);
-        console.log("rol seleccinado", this.role, response);
+        console.log("Cuenta creada exitosamente", account, response);
         this.loadUsers();
-        // Manejo exitoso, redirigir o mostrar un mensaje
+        this.goToHomeInventory();
       },
       error: error => {
-        // Manejo del error, mostrar un mensaje al usuario
+        console.error('Error en el registro', error);
+        alert("Error en el registro: " + error.message); // Show error message to user
       }
     });
-
   }
+
+
+
+
 
   // load users method
   loadUsers(){
     this.authService.list().subscribe({
       next: (users: any[]) => {
         this.users = users;
-        console.log('Usuarios obtenidos:', this.users); // Imprimir los usuarios en la consola
+        console.log('Usuarios obtenidos:', this.users); // Print users in console
       },
       error: (error) => {
-        console.error('Error al obtener usuarios:', error); // Manejo de errores
+        console.error('Error al obtener usuarios:', error); // Error handling
       }
     });
   }
 
-  // Método para redirigir a HomeInventoryComponent
+  // Method to redirect to HomeInventoryComponent
   goToHomeInventory() {
     this.router.navigate(['/home-inventory']);
+  }
+
+  // Method to toggle between login and signup form
+  toggleForm() {
+    this.isLoginForm = !this.isLoginForm;
+    this.showLoginError = false; // Reset error message in login-form
+  }
+
+  // Method to check if login form is valid
+  isSignUpValid(): boolean {
+    return this.password === this.confirmPassword && !!this.userName && !!this.role && !!this.password && !!this.confirmPassword;
   }
 
 
@@ -85,7 +119,7 @@ export default class AuthComponent implements OnInit{
 
 
   // interface for sing up
-  private createAccount(): Auth{
+  private createAccount(): any{
     return { id: this.id, userName: this.userName, role: this.role, password: this.password}
   }
 
