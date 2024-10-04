@@ -42,6 +42,7 @@ public class ProductService {
         productFromDb.setName(form.getName());
         productFromDb.setDescription(form.getDescription());
         productFromDb.setPrice(form.getPrice());
+        productFromDb.setStockAmount(form.getStockAmount());
         productFromDb.setCategory(form.getCategory());
         productFromDb.setProvider(form.getProvider());
 

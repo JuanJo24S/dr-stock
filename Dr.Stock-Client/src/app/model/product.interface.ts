@@ -1,8 +1,9 @@
 export interface Product{
-  id?: number;
+  id?: number | null;
   name?: string;
   description?: string;
-  price?: number;
+  price?: number | null;
+  stockAmount?: number | null;
   category?: string;
   provider?: string;
 }

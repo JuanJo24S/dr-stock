@@ -3,7 +3,6 @@ package com.example.dr.StockApi.Controller;
 import com.example.dr.StockApi.Entity.Product;
 import com.example.dr.StockApi.Service.ProductService;
 import lombok.AllArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,25 +25,27 @@ public class ProductController {
     public Product get(@PathVariable Integer id) { return productService.findById(id);}
 
     @PostMapping("/create")
-    public ResponseEntity<String> createProduct(@RequestBody Product form) {
+    public ResponseEntity<Product> createProduct(@RequestBody Product form) {
         System.out.println("Producto recibido: " + form.getName());
-        Product product = productService.createProduct(form);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body("Producto creado con exito");
+        Product createdProduct = productService.createProduct(form);
+        if (createdProduct == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<String> updateProduct(@PathVariable Integer id, @RequestBody Product form) {
+    public ResponseEntity<Product> updateProduct(@PathVariable Integer id, @RequestBody Product form) {
         Product updatedProduct = productService.updateProduct(id, form);
         System.out.println("Producto recibido: " + form.getId());
 
         if (updatedProduct == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Producto con id " + id + " no encontrado");
+                    .body(null);
         }
 
-        return ResponseEntity.status(HttpStatus.OK)
-                .body("Producto con id " + updatedProduct.getId() + " actualizado exitosamente");
+        return ResponseEntity.ok(updatedProduct);
     }
 
 

@@ -1,7 +1,6 @@
 package com.example.dr.StockApi.Controller;
 
 import com.example.dr.StockApi.Entity.Account;
-import com.example.dr.StockApi.Repository.AccountRepository;
 import com.example.dr.StockApi.Service.AccountAuthService;
 import com.example.dr.StockApi.Service.AccountService;
 import lombok.AllArgsConstructor;
@@ -23,8 +22,6 @@ public class AccountAuthController {
     //Class instances
     private AccountAuthService accountAuthService;
     private AccountService accountService;
-    private AccountRepository accountRepository;
-
     //Login method
     @PostMapping("/logIn") // Method route
     public ResponseEntity<Map<String, String>> login(@RequestBody Account form) {
@@ -66,7 +63,7 @@ public class AccountAuthController {
     @PostMapping("/signUp")
     public ResponseEntity<Map<String, Object>> signUp(@RequestBody Account account) {
         // Lógica de registro
-        Account savedAccount = accountRepository.save(account); // Asegúrate de que el método `save` guarde la cuenta correctamente
+        Account savedAccount = accountAuthService.createUser(account); // Asegúrate de que el método `save` guarde la cuenta correctamente
         Map<String, Object> response = new HashMap<>();
         response.put("message", "User registered successfully");
         response.put("id", savedAccount.getId()); // Incluye el ID generado en la respuesta

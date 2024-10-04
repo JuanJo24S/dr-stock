@@ -1,0 +1,71 @@
+/* Estilos para la barra de navegación */
+.navbar {
+  padding: 15px;
+  background-color: #343a40; /* Color de fondo oscuro */
+  color: white;
+  display: flex;
+  flex-direction: column; /* Para organizar en columnas */
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Sombra para profundidad */
+}
+
+.navbar-top {
+  display: flex;
+  justify-content: space-between; /* Separar el logo a la izquierda y el perfil a la derecha */
+  align-items: center;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+}
+
+.user-profile .username {
+  margin-right: 15px;
+  font-weight: bold; /* Hacer el nombre de usuario más destacado */
+}
+
+.navbar-bottom {
+  display: flex;
+  justify-content: space-around; /* Espacio igual entre los botones */
+  align-items: center;
+  margin-top: 20px; /* Aumentar margen superior para separar los botones */
+  padding-top: 10px; /* Añadir relleno superior */
+  border-top: 2px solid #ffffff40; /* Separador superior (línea) */
+  width: 100%; /* Asegurarse de que ocupe todo el ancho */
+}
+
+.button-container {
+  display: flex;
+  justify-content: center; /* Centrar el botón dentro del contenedor */
+  flex-grow: 1; /* Permitir que el contenedor crezca para ocupar el espacio disponible */
+}
+
+.btn {
+  padding: 10px 20px; /* Espaciado interno para botones */
+  font-size: 16px; /* Aumentar el tamaño de fuente */
+  border-radius: 25px; /* Bordes redondeados */
+  transition: background-color 0.3s ease, transform 0.3s ease; /* Transiciones suaves */
+}
+
+.btn-inventory {
+  background-color: #007bff; /* Color de fondo para inventario */
+}
+
+.btn-sales {
+  background-color: #28a745; /* Color de fondo para ventas */
+}
+
+.btn:hover {
+  transform: translateY(-2px); /* Efecto de elevación al pasar el ratón */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); /* Sombra al pasar el ratón */
+}
+
+.btn:focus {
+  outline: none; /* Eliminar el contorno por defecto */
+}
+
+.navbar-brand {
+  font-size: 24px; /* Aumentar el tamaño de la fuente del nombre de la aplicación */
+  font-weight: bold; /* Hacer el nombre más destacado */
+}

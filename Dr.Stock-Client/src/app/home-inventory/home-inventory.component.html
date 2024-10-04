@@ -1,93 +1,100 @@
-<section>
-  <form>
-    <!--Id-->
-    <div>
-      <label for="id">Id del Producto:</label>
-      <input type="number" id="id" [(ngModel)]="id" name="id" required />
-    </div>
-
-
-    <!-- Nombre del Producto -->
-    <div>
-      <label for="name">Nombre del Producto:</label>
-      <input type="text" id="name" [(ngModel)]="name" name="name" required />
-    </div>
-
-    <!-- Descripción del Producto -->
-    <div>
-      <label for="description">Descripción del Producto:</label>
-      <textarea id="description" [(ngModel)]="description" name="description"></textarea>
-    </div>
-
-    <!-- Precio -->
-    <div>
-      <label for="price">Precio:</label>
-      <input type="number" id="price" [(ngModel)]="price" name="price" required />
-    </div>
-
-    <!-- Categoría -->
-    <div>
-      <label for="category">Categoría:</label>
-      <input type="text" id="category" [(ngModel)]="category" name="category" />
-    </div>
-
-    <!-- Proveedor -->
-    <div>
-      <label for="provider">Proveedor:</label>
-      <input type="text" id="provider" [(ngModel)]="provider" name="provider" />
-    </div>
-
-    <!-- Botón para enviar el formulario -->
-    <div>
-      <button type="submit" (click)="createProduct()">Guardar Producto</button>
-      <button type="submit" (click)="updateProduct()">Actualizar Producto</button>
-    </div>
-  </form>
-</section>
-
-<form>
-  <label for="id">ID del Producto:</label>
-  <input type="number" id="id" [(ngModel)]="id" name="id" required />
-
-  <label for="name">Nombre del Producto:</label>
-  <input type="text" id="name" [(ngModel)]="name" name="name" required />
-
-  <label for="description">Descripción del Producto:</label>
-  <textarea id="description" [(ngModel)]="description" name="description"></textarea>
-
-  <label for="price">Precio:</label>
-  <input type="number" id="price" [(ngModel)]="price" name="price" required />
-
-  <label for="category">Categoría:</label>
-  <input type="text" id="category" [(ngModel)]="category" name="category" />
-
-  <label for="provider">Proveedor:</label>
-  <input type="text" id="provider" [(ngModel)]="provider" name="provider" />
-
-  <button type="submit" (click)="updateProduct()" >Actualizar Producto</button>
-</form>
-
-
-<section>
-  <table>
-    <tr>
-      <th>ID</th>
-      <th>Nombre</th>
-      <th>Descripción</th>
-      <th>Precio</th>
-      <th>Categoría</th>
-      <th>Proveedor</th>
-    </tr>
-    @for ( product of productsList; track product.id) {
+<section class="sectionForm">
+  <table class="table table-light table-striped table-hover">
+    <thead>
       <tr>
-        <td>{{product.id}}</td>
-        <td>{{product.name}}</td>
-        <td>{{product.description}}</td>
-        <td>{{product.price}}</td>
-        <td>{{product.category}}</td>
-        <td>{{product.provider}}</td>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Categoría</th>
+        <th>Proveedor</th>
       </tr>
-    }
+    </thead>
+    <tbody class="table-group-divider">
+      @for (product of productsList; track product.id) {
+      <tr>
+        <td>{{ product.id }}</td>
+        <td>{{ product.name }}</td>
+        <td>{{ product.description }}</td>
+        <td>{{ product.price }}</td>
+        <td>{{ product.stockAmount}}</td>
+        <td>{{ product.category }}</td>
+        <td>{{ product.provider }}</td>
+      </tr>
+      }
+    </tbody>
   </table>
-</section>
 
+  <!--Modal Button -->
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+    Agregar/Editar Producto
+  </button>
+
+  <!-- Modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> <!-- Cambiado a modal-lg para mayor ancho -->
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productModalLabel">{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="form-inline mb-3">
+              <label class="exclude" for="id">Buscar:</label>
+              <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search" [disabled]="!editProductCheck" (input)="filterProducts()"/>
+              <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()" name="checkbox" [(ngModel)]="editProductCheck"/>
+              <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
+            </div>
+
+            <ul class="autocomplete-list" [ariaDisabled]="!editProductCheck">
+              @for (product of filteredProducts; track product.id) {
+                <li (click)="selectProduct(product)">
+                  {{ product.id }} - {{ product.name }}
+                </li>
+              }
+            </ul>
+
+            <div class="row">
+              <div class="col-12 mb-2">
+                <label for="id">Id:</label>
+                <input type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required />
+              </div>
+              <div class="col-12 mb-2">
+                <label for="name">Noombre del prducto:</label>
+                <input type="text" id="name" [(ngModel)]="name" name="productName" required />
+              </div>
+              <div class="col-12 mb-2">
+                <label for="description">Descripción:</label>
+                <textarea id="description" [(ngModel)]="description" name="productDescription"></textarea>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label for="price">Precio:</label>
+                <input type="number" id="price" [(ngModel)]="price" name="productPrice" required />
+              </div>
+              <div class="col-md-6 mb-2">
+                <label for="stock">Stock:</label>
+                <input type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required />
+              </div>
+              <div class="col-md-6 mb-2">
+                <label for="category">Categoria:</label>
+                <input type="text" id="category" [(ngModel)]="category" name="productCategory" />
+              </div>
+              <div class="col-md-6 mb-2">
+                <label for="provider">Proveedor:</label>
+                <input type="text" id="provider" [(ngModel)]="provider" name="productProvider" />
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" (click)="conditionalProduct()" data-bs-dismiss="modal">
+            {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

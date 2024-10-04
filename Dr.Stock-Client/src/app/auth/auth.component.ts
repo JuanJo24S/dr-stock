@@ -9,7 +9,10 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [ FormsModule, CommonModule],
   templateUrl: './auth.component.html',
-  styleUrl: './auth.component.css'
+  styleUrl: './auth.component.css',
+  host: {
+  'ngSkipHydration': ''
+  }
 })
 export default class AuthComponent implements OnInit{
 
@@ -62,7 +65,6 @@ export default class AuthComponent implements OnInit{
     console.log('Datos enviados para registro:', account); // Sent data log
     this.authService.createAccount(account).subscribe({
       next: response => {
-        console.log("Cuenta creada exitosamente", account, response);
         this.loadUsers();
         this.goToHomeInventory();
       },
