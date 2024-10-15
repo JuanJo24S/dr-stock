@@ -1,0 +1,26 @@
+<section class="sectionForm container-sm">
+  <table class="table table-light table-striped table-hover table-responsive">
+  <thead class="table-dark">
+    <tr>
+      <th>#</th>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>Precio</th>
+      <th>Stock</th>
+      <th>Categoría</th>
+    </tr>
+  </thead>
+  <tbody class="table-group-divider">
+    @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
+    <tr>
+      <td>{{productsList.indexOf(product) + 1}}</td>
+      <td>{{ product.id }}</td>
+      <td>{{ product.name }}</td>
+      <td>{{ product.price }}</td>
+      <td>{{ product.stockAmount}}</td>
+      <td>{{ product.category }}</td>
+    </tr>
+    }
+  </tbody>
+  </table>
+</section>

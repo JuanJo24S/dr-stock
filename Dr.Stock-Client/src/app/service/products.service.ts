@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Product } from '../model/product.interface';
-import { catchError, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +18,10 @@ export class ProductsService {
 
   updateProduct(id: number, product: Product) {
     return this.http.put<Product>(`http://localhost:8080/api/product/update/${id}`, product);
+  }
+
+  deleteProduct(id: number) {
+    return this.http.delete<void>(`http://localhost:8080/api/product/delete/${id}`);
   }
 
 

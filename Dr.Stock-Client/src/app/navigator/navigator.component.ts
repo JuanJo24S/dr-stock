@@ -1,5 +1,6 @@
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-navigator',
@@ -9,5 +10,15 @@ import { Component } from '@angular/core';
   styleUrl: './navigator.component.css'
 })
 export default class NavigatorComponent {
+
+  constructor(private router: Router){ }
+
+  goToHomeComponent() {
+    this.router.navigate(['/home-inventory']);
+  }
+
+  goToInvoices() {
+    this.router.navigate(['/invoices']);
+  }
 
 }

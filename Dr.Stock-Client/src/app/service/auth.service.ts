@@ -1,4 +1,4 @@
-import { Auth } from './../model/auth.interface';
+import { User } from '../model/user.interface';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
@@ -10,7 +10,7 @@ export class AuthService {
   private http = inject(HttpClient);
 
     // Login method, make the request to the backend
-    login(account: Auth ) {
+    login(account: User ) {
       return this.http.post<string>('http://localhost:8080/api/auth/logIn', account).pipe(
           catchError((error) => {
               console.error('Login error', error);//corregir
@@ -20,8 +20,8 @@ export class AuthService {
   }
 
     // Sing up method, make the request to the backend
-    createAccount(account: Auth) {
-    return this.http.post<Auth>('http://localhost:8080/api/auth/signUp', account).pipe(
+    createAccount(account: User) {
+    return this.http.post<User>('http://localhost:8080/api/auth/signUp', account).pipe(
           catchError((error) => {
               console.error('Creación de cuenta error', error);
               return throwError(error);
@@ -33,7 +33,7 @@ export class AuthService {
 
   // List method, make the request to the backend to get all users
   list() {
-    return this.http.get<Auth[]>('http://localhost:8080/api/account');
+    return this.http.get<User[]>('http://localhost:8080/api/account');
   }
 
   /*

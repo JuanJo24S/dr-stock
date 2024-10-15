@@ -3,15 +3,17 @@ import { FormsModule } from '@angular/forms';
 import { ProductsService } from './../service/products.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-home-inventory',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, NgxPaginationModule],
   templateUrl: './home-inventory.component.html',
   styleUrl: './home-inventory.component.css',
 })
 export default class HomeInventoryComponent implements OnInit {
+
   //Variables for products
   id: number | null = null;
   name: string = '';
@@ -21,6 +23,10 @@ export default class HomeInventoryComponent implements OnInit {
   category: string = '';
   provider: string = '';
 
+  // Variable for paginate
+  p: number = 1;
+
+  //variable for searching for products
   search = '';
 
   // Array for list of products
@@ -63,6 +69,7 @@ export default class HomeInventoryComponent implements OnInit {
       next: (response) => {
         console.log('Producto creado exitosamente', this.name, response);
         this.loadProducts(); // Recargar la lista de productos
+        this.clearFields(); // Limpia los campos después de crear el producto
       },
       error: (error) => {
         console.error('Error al crear el producto', error);
@@ -84,13 +91,31 @@ export default class HomeInventoryComponent implements OnInit {
       next: (response) => {
         console.log('Producto actualizado exitosamente', response);
         this.loadProducts(); // Recargar la lista de productos
-        this.clearFields(product); // Limpia los campos después de actualizar el producto
+        this.clearFields(); // Limpia los campos después de actualizar el producto
       },
       error: (error) => {
         console.error('Error al actualizar el producto', error);
       },
     });
   }
+
+  deleteProduct(id: number | null) {
+    if (id === null) {
+      console.error('No se ha seleccionado un producto para eliminar');
+      return;
+    }
+
+    this.productsService.deleteProduct(id).subscribe({
+      next: () => {
+        console.log('Producto eliminado exitosamente', id);
+        this.loadProducts(); // Recargar la lista de productos
+      },
+      error: (error) => {
+        console.error('Error al eliminar el producto', id, error);
+      },
+    });
+  }
+
 
   conditionalProduct() {
     if (this.editProductCheck) {
@@ -111,12 +136,22 @@ export default class HomeInventoryComponent implements OnInit {
     this.provider = product.provider;
   }
 
-  toggleEdit() {
-    this.editProductCheck = !this.editProductCheck;
-    console.log(this.editProductCheck);
+  // Method to confirm delete product
+  confirmDelete(id: number) {
+    if (confirm("¿Estás seguro de que deseas eliminar este producto?")) {
+      this.deleteProduct(id);
+    }
   }
 
-  clearFields(product: any){
+
+  toggleEdit() {
+    this.editProductCheck = !this.editProductCheck;
+    if (!this.editProductCheck) {
+      this.clearFields();
+    }
+  }
+
+  clearFields(){
     this.search = '';
     this.id = null;
     this.name = '';

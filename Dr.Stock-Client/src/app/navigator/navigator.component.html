@@ -1,12 +1,12 @@
 <nav class="navbar bg-dark border-bottom border-body" data-bs-theme="dark">
   <div class="container-fluid navbar-top">
     <a class="navbar-brand" href="#">
-      <img src="/docs/5.3/assets/brand/bootstrap-logo.svg" alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+      <img src="../../assets/DR.stock-logo.jpg" alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
       Dr.Stock
     </a>
 
     <div class="user-profile">
-      <img src="assets/logo.png" alt="Logo" class="logo" width="30" height="30">
+      <h2><i class="bi bi-people"></i></h2>
       <span class="username text-white">User</span>
       <button class="btn btn-primary">Cerrar Sesión</button>
     </div>
@@ -14,10 +14,10 @@
 
   <div class="container-fluid navbar-bottom">
     <div class="button-container">
-      <button class="btn btn-inventory">Inventario</button>
+      <button class="btn btn-inventory" (click)="goToHomeComponent()">Inventario</button>
     </div>
     <div class="button-container">
-      <button class="btn btn-sales">Ventas</button>
+      <button class="btn btn-sales" (click)="goToInvoices()">Ventas</button>
     </div>
   </div>
 </nav>

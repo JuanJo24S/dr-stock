@@ -13,5 +13,9 @@ export const routes: Routes = [
   {
     path: 'home-inventory',
     loadComponent: () => import('./home-inventory/home-inventory.component'),
+  },
+  {
+    path: 'invoices',
+    loadComponent: () => import('./invoices/invoices.component'),
   }
 ];

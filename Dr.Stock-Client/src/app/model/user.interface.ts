@@ -1,4 +1,4 @@
-export interface Auth {
+export interface User {
   id?: number | null;
   userName?: string;
   role?: string;
