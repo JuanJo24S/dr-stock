@@ -1,83 +1,78 @@
-/* Estilos para el contenedor principal */
+/* Contenedor principal */
 .sectionForm {
-  display: flex; /* Activar el modelo de caja flexible */
-  justify-content: space-between; /* Espacio entre los contenedores */
-  align-items: flex-start; /* Alinear elementos al inicio */
-  margin: auto; /* Centrar el contenedor principal */
-  padding: 20px; /* Espaciado interno */
+  display: contents;
+  margin: auto;
 }
 
+/* Contenedor de la tabla */
+.table-container {
+  flex: 2.5;
+}
 
-
-
-/* Estilos para el contenedor del formulario */
+/* Contenedor del formulario */
 .product-form-container {
-  width: 35%; /* Establecer un ancho fijo para el contenedor del formulario */
-  border: 1px solid #ced4da; /* Borde para el contenedor del formulario */
-  border-radius: 10px; /* Bordes redondeados */
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Sombra para el contenedor del formulario */
-  padding: 20px; /* Espaciado interno para el formulario */
-  background-color: #ffffff; /* Color de fondo blanco */
+  border: 1px solid #ced4da;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
 }
 
-/* Estilos para el encabezado del formulario */
+/* Encabezado del formulario */
 .product-header {
-  margin-bottom: 15px; /* Margen inferior para el encabezado */
+  margin-bottom: 15px;
 }
 
-/* Estilos para el cuerpo del formulario */
+/* Cuerpo del formulario */
 .product-body {
-  margin-bottom: 20px; /* Margen inferior para el cuerpo */
+  margin-bottom: 20px;
 }
 
-/* Estilos para los botones del pie del formulario */
+/* Pie del formulario */
 .product-footer {
-  display: flex; /* Flex para alinear botones */
-  justify-content: space-between; /* Espacio entre los botones */
+  display: flex;
+  justify-content: space-between;
 }
 
-/* Estilos para el formulario */
+/* Formulario inline */
 .form-inline {
-  display: flex; /* Activar el modelo de caja flexible */
-  align-items: center; /* Alinear elementos verticalmente */
-  margin-bottom: 15px; /* Margen inferior */
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
 }
 
-/* Estilos para los inputs y labels */
-input[type="text"],
-input[type="number"],
-textarea {
-  width: 100%; /* Ancho completo para inputs */
-  padding: 8px; /* Espaciado interno */
-  border: 1px solid #ced4da; /* Borde de los inputs */
-  border-radius: 5px; /* Bordes redondeados */
-  margin-top: 5px; /* Margen superior */
+/* Inputs y labels */
+input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  margin-top: 5px;
 }
 
 textarea {
-  resize: vertical; /* Permitir redimensionar verticalmente */
+  resize: vertical;
 }
 
-/* Estilos para el checkbox */
+/* Checkbox */
 .form-check-input {
-  margin-left: 10px; /* Margen a la izquierda para el checkbox */
+  margin-left: 10px;
 }
 
-/* Estilos para la lista de autocompletar */
+/* Lista de autocompletar */
 .autocomplete-list {
-  border: 1px solid #ced4da; /* Borde para la lista */
-  background-color: #ffffff; /* Color de fondo para la lista */
-  max-height: 150px; /* Altura máxima */
-  overflow-y: auto; /* Scroll vertical si es necesario */
-  position: absolute; /* Posicionamiento absoluto para la lista */
-  z-index: 1000; /* Asegurarse de que la lista esté encima */
+  border: 1px solid #ced4da;
+  background-color: #ffffff;
+  max-height: 150px;
+  overflow-y: auto;
+  position: absolute;
+  z-index: 1000;
 }
 
 .autocomplete-list li {
-  padding: 8px; /* Espaciado interno */
-  cursor: pointer; /* Cambiar el cursor al pasar sobre los elementos */
+  padding: 8px;
+  cursor: pointer;
 }
 
 .autocomplete-list li:hover {
-  background-color: #f0f0f0; /* Color de fondo al pasar el ratón */
+  background-color: #f0f0f0;
 }

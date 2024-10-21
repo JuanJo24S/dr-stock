@@ -1,22 +1,23 @@
 <section class="sectionForm container-sm">
-  <!-- Contenedor de la tabla -->
-  <div class="table-container">
-    <table class="table table-light table-striped table-hover table-responsive">
-      <thead class="table-dark">
-        <tr>
-          <th>#</th>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Descripción</th>
-          <th>Precio</th>
-          <th>Cantidad en stock</th>
-          <th>Categoría</th>
-          <th>Proveedor</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
+  <div class="row justify-content-md-center">
+    <!-- Contenedor de la tabla -->
+    <div class="col-md-6 table-container">
+      <table class="table table-light table-striped table-hover table-responsive">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Cantidad en stock</th>
+            <th>Categoría</th>
+            <th>Proveedor</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="table-group-divider">
+          @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
           <tr>
             <td>{{ productsList.indexOf(product) + 1 }}</td>
             <td>{{ product.id }}</td>
@@ -32,71 +33,72 @@
               </button>
             </td>
           </tr>
-        }
-      </tbody>
-    </table>
-    <pagination-controls class="Page navigation" (pageChange)="p = $event"></pagination-controls>
-  </div>
-
-  <!-- Contenedor del formulario -->
-  <div class="product-form-container cont2">
-    <div class="product-header">
-      <h2>{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
+          }
+        </tbody>
+      </table>
+      <pagination-controls class="Page navigation" (pageChange)="p = $event"></pagination-controls>
     </div>
-    <div class="product-body">
-      <form>
-        <div class="form-inline mb-3">
-          <label class="exclude" for="id">Buscar:</label>
-          <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search"
-            [disabled]="!editProductCheck" (input)="filterProducts()" />
-          <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
-            name="checkbox" [(ngModel)]="editProductCheck" />
-          <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
-        </div>
 
-        <ul class="autocomplete-list" *ngIf="filteredProducts.length">
-          <li *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
-            {{ product.id }} - {{ product.name }}
-          </li>
-        </ul>
-
-        <div class="row">
-          <div class="col-12 mb-2">
-            <label for="id">Id:</label>
-            <input type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required />
+    <!-- Contenedor del formulario -->
+    <div class="col product-form-container">
+      <div class="product-header">
+        <h2>{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
+      </div>
+      <div class="product-body">
+        <form>
+          <div class="form-inline mb-3">
+            <label class="exclude" for="id">Buscar:</label>
+            <div class="dropdown">
+              <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search"
+              [disabled]="!editProductCheck" (input)="filterProducts()">
+              <ul class="autocomplete-list" *ngIf="filteredProducts">
+                <li *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
+                  {{ product.id }} - {{ product.name }}
+                </li>
+              </ul>
+            </div>
+            <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
+              name="checkbox" [(ngModel)]="editProductCheck" />
+            <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
           </div>
-          <div class="col-12 mb-2">
-            <label for="name">Nombre del producto:</label>
-            <input type="text" id="name" [(ngModel)]="name" name="productName" required />
+          <div class="row">
+            <div class="col-12 mb-2">
+              <label for="id">Id:</label>
+              <input type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required />
+            </div>
+            <div class="col-12 mb-2">
+              <label for="name">Nombre del producto:</label>
+              <input type="text" id="name" [(ngModel)]="name" name="productName" required />
+            </div>
+            <div class="col-12 mb-2">
+              <label for="description">Descripción:</label>
+              <textarea id="description" [(ngModel)]="description" name="productDescription"></textarea>
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="price">Precio:</label>
+              <input type="number" id="price" [(ngModel)]="price" name="productPrice" required />
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="stock">Stock:</label>
+              <input type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required />
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="category">Categoría:</label>
+              <input type="text" id="category" [(ngModel)]="category" name="productCategory" />
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="provider">Proveedor:</label>
+              <input type="text" id="provider" [(ngModel)]="provider" name="productProvider" />
+            </div>
           </div>
-          <div class="col-12 mb-2">
-            <label for="description">Descripción:</label>
-            <textarea id="description" [(ngModel)]="description" name="productDescription"></textarea>
-          </div>
-          <div class="col-md-6 mb-2">
-            <label for="price">Precio:</label>
-            <input type="number" id="price" [(ngModel)]="price" name="productPrice" required />
-          </div>
-          <div class="col-md-6 mb-2">
-            <label for="stock">Stock:</label>
-            <input type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required />
-          </div>
-          <div class="col-md-6 mb-2">
-            <label for="category">Categoría:</label>
-            <input type="text" id="category" [(ngModel)]="category" name="productCategory" />
-          </div>
-          <div class="col-md-6 mb-2">
-            <label for="provider">Proveedor:</label>
-            <input type="text" id="provider" [(ngModel)]="provider" name="productProvider" />
-          </div>
-        </div>
-      </form>
-    </div>
-    <div class="product-footer">
-      <button class="btn btn-secondary" (click)="clearFields()">Cancelar</button>
-      <button class="btn btn-primary" (click)="conditionalProduct()">
-        {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
-      </button>
+        </form>
+      </div>
+      <div class="product-footer">
+        <button class="btn btn-secondary" (click)="clearFields()">Cancelar</button>
+        <button class="btn btn-primary" (click)="conditionalProduct()">
+          {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
+        </button>
+      </div>
     </div>
   </div>
 </section>

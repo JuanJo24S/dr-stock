@@ -1,26 +1,90 @@
 <section class="sectionForm container-sm">
-  <table class="table table-light table-striped table-hover table-responsive">
-  <thead class="table-dark">
-    <tr>
-      <th>#</th>
-      <th>ID</th>
-      <th>Nombre</th>
-      <th>Precio</th>
-      <th>Stock</th>
-      <th>Categoría</th>
-    </tr>
-  </thead>
-  <tbody class="table-group-divider">
-    @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
-    <tr>
-      <td>{{productsList.indexOf(product) + 1}}</td>
-      <td>{{ product.id }}</td>
-      <td>{{ product.name }}</td>
-      <td>{{ product.price }}</td>
-      <td>{{ product.stockAmount}}</td>
-      <td>{{ product.category }}</td>
-    </tr>
-    }
-  </tbody>
-  </table>
+  <div class="row justify-content-md-center">
+    <div class="col-md-6 table-container">
+      <table class="table table-light table-striped table-hover table-responsive">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Categoría</th>
+          </tr>
+        </thead>
+        <tbody class="table-group-divider">
+          @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
+            <tr>
+              <td>{{ productsList.indexOf(product) + 1 }}</td>
+              <td>{{ product.id }}</td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.price | currency }}</td>
+              <td>{{ product.stockAmount }}</td>
+              <td>{{ product.category }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <div class="row">
+        <div class="col">
+          <h4>Buscar</h4>
+        </div>
+        <div class="col">
+          <h4>Cantidad</h4>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col dropdown">
+          <input type="text" id="productId" name="search" [(ngModel)]="search" (input)="filterProducts()"
+            placeholder="Buscar producto" (click)="isInputFocused = true">
+
+          <ul class="autocomplete-list" *ngIf="isInputFocused">
+            @for (product of filteredProducts; track product.id) {
+            <li (click)="selectProduct(product)">
+              {{ product.id }} - {{ product.name }}
+            </li>
+          }
+          </ul>
+        </div>
+
+
+        <div class="col">
+          <input type="number" id="cant" [(ngModel)]="cant" placeholder="Cantidad">
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary">Agregar</button>
+      </div>
+
+      <div class="row" style="margin-top: 10px;">
+        <div class="col">
+          <table class="table table-light table-striped table-hover table-responsive text-center">
+            <thead class="table-dark">
+              <tr>
+                <th>Id</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+              </tr>
+            </thead>
+            <tbody class="table-group-divider">
+              @for (product of selectedProduct; track product.id) {
+                <tr>
+                  <td>{{ product.id }}</td>
+                  <td>{{ product.productName }}</td>
+                  <td>{{ product.cant }}</td>
+                  <td>{{ product.price | currency }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>

@@ -1,5 +1,19 @@
 .sectionForm {
-  display: inline-block;
-  justify-content: start;
-  align-items: start;
+  display: contents;
+  margin: auto;
 }
+
+.table-container {
+  flex: 2.5;
+}
+
+.autocomplete-list {
+  border: 1px solid #ced4da;
+  background-color: #ffffff;
+  max-height: 150px;
+  overflow-y: auto;
+  position: absolute;
+  z-index: 1000;
+}
+
+

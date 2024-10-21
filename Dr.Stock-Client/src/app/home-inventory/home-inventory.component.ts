@@ -32,8 +32,6 @@ export default class HomeInventoryComponent implements OnInit {
   // Array for list of products
   productsList: any[] = [];
 
-  selectedProduct: any = null;
-
   editProductCheck: boolean = false;
 
   filteredProducts: any[] = [];
