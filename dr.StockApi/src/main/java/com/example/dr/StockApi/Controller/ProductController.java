@@ -2,10 +2,13 @@ package com.example.dr.StockApi.Controller;
 
 import com.example.dr.StockApi.Entity.Product;
 import com.example.dr.StockApi.Service.ProductService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @CrossOrigin
 @AllArgsConstructor
@@ -27,7 +30,7 @@ public class ProductController {
     @PostMapping("/create")
     public ResponseEntity<Product> createProduct(@RequestBody Product form) {
         System.out.println("Producto recibido: " + form.getName());
-        Product createdProduct = productService.createProduct(form);
+        Product createdProduct = productService.createProduct(form);    
         if (createdProduct == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
@@ -50,11 +53,16 @@ public class ProductController {
 
 
 
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @DeleteMapping({"id"})
-    public void deleteProduct(@PathVariable Integer id){productService.deleteProduct(id);}
-
-
-
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Integer id) {
+        try {
+            productService.deleteProduct(id);
+            return ResponseEntity.noContent().build();  // Devolver HTTP 204 No Content
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();  // Devolver HTTP 404 si no se encuentra el producto
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();  // Manejo de otros errores
+        }
+    }
 
 }

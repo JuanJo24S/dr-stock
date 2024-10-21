@@ -13,7 +13,7 @@ import java.util.Map;
 
 
 @CrossOrigin
-@AllArgsConstructor
+@AllArgsConstructor 
 @RequestMapping("/api/auth") // Route
 @RestController
 public class AccountAuthController {

@@ -22,7 +22,7 @@ public class AccountController {
     }
 
     //Get account by id
-    @GetMapping({"id"})
+    @GetMapping("/getUser/{id}")
     public Account get(@PathVariable Integer id){
         return accountService.findById(id);
     }

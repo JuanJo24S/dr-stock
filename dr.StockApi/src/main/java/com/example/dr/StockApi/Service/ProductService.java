@@ -22,12 +22,6 @@ public class ProductService {
                 orElse(null);
     }
 
-    public Product findByName(String name){
-        return productRepository.
-                findByName(name).
-                orElse(null);
-    }
-
     public Product createProduct(Product product){
         return productRepository.save(product);
     }
