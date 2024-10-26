@@ -52,9 +52,7 @@ export default class InvoicesComponent implements OnInit {
   invoiceDate: Date = new Date();
 
   constructor(
-    private productsService: ProductsService,
-    private invoiceService: InvoiceService
-  ) {}
+    private productsService: ProductsService ) {}
 
   getTotalPriceUnity(product: Product): number {
       return product.price * (this.cant || 0); // Calcula el total por unidad (precio * cantidad)

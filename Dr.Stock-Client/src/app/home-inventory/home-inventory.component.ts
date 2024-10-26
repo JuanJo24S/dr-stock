@@ -163,36 +163,53 @@ export default class HomeInventoryComponent implements OnInit {
     this.editProductCheck = false;
   }
 
-  getUserData() {
-    const userId = this.authService.getId();
-    if (userId === null) {
-      console.warn('No user ID found');
-      return;
-    }
-
-    // Intentar obtener el rol del localStorage
-    this.role = localStorage.getItem('userRole') || '';
-
-    // Si no hay rol en localStorage, hacer la llamada al servicio
-    if (!this.role) {
-      this.authService.getUserById(userId).subscribe({
-        next: (userData: User) => {
-          this.role = userData.role ?? '-';
-
-          // Guardar el rol en localStorage
-          localStorage.setItem('userRole', this.role);
-        },
-        error: (error) => {
-          console.error('Error fetching user data', error);
-        }
-      });
-    }
+ // Método para obtener datos del usuario
+ getUserData() {
+  const userId = this.authService.getId();
+  if (userId === null) {
+    console.warn('No user ID found');
+    return;
   }
 
-  ngOnInit(): void {
-    this.loadProducts();
-    this.getUserData();
-    this.clearFields();
+  this.authService.getUserById(userId).subscribe({
+    next: (userData: User) => {
+      this.userBuilder(userData);
+    },
+    error: (error) => {
+      console.error('Error al obtener datos del usuario', error);
+    },
+  })
+
+}
+
+
+
+
+ngOnInit(): void {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    this.id = parseInt(localStorage.getItem('userId') || '0', 10);
+    this.role = localStorage.getItem('userRole') || '';
+
+    // Si no hay ID, llama a getUserData
+    if (!this.id) {
+      this.getUserData();
+    }
+  } else {
+    console.warn('localStorage no está disponible.');
+  }
+
+  this.loadProducts();
+  this.clearFields();
+}
+
+
+  private userBuilder(user: User): void {
+    this.id = user.id ?? null;
+    this.role = user.role ?? '-';
+
+    // Guardar en localStorage
+    localStorage.setItem('userId', this.id?.toString() || '');
+    localStorage.setItem('userRole', this.role);
   }
 
   private buildProduct(): Product {
@@ -221,4 +238,5 @@ export default class HomeInventoryComponent implements OnInit {
       provider: this.provider,
     };
   }
+
 }

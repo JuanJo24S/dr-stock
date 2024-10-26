@@ -45,6 +45,11 @@ export default class NavigatorComponent implements OnInit {
     });
   }
 
+  logOut() {
+    localStorage.clear();
+    this.router.navigate(['/auth']);
+  }
+
   ngOnInit(): void {
     // Verifica si hay datos en localStorage
     this.id = parseInt(localStorage.getItem('userId') || '0', 10);
