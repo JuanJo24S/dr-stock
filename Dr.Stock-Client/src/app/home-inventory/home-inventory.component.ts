@@ -4,21 +4,23 @@ import { ProductsService } from './../service/products.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgxPaginationModule } from 'ngx-pagination';
+import { AuthService } from '../service/auth.service';
+import { User } from '../model/user.interface';
 
 @Component({
   selector: 'app-home-inventory',
   standalone: true,
   imports: [FormsModule, CommonModule, NgxPaginationModule],
   templateUrl: './home-inventory.component.html',
-  styleUrl: './home-inventory.component.css',
+  styleUrls: ['./home-inventory.component.css'],
 })
 export default class HomeInventoryComponent implements OnInit {
 
-  //Variables for products
+  // Variables for products
   id: number | null = null;
   name: string = '';
   description: string = '';
-  price: number | null = null;
+  price: number = 0;
   stockAmount: number | null = null;
   category: string = '';
   provider: string = '';
@@ -26,7 +28,7 @@ export default class HomeInventoryComponent implements OnInit {
   // Variable for paginate
   p: number = 1;
 
-  //variable for searching for products
+  // Variable for searching for products
   search = '';
 
   // Array for list of products
@@ -36,7 +38,9 @@ export default class HomeInventoryComponent implements OnInit {
 
   filteredProducts: any[] = [];
 
-  constructor(private productsService: ProductsService) {}
+  role: string = '';
+
+  constructor(private productsService: ProductsService, private authService: AuthService) {}
 
   // Método para filtrar productos a medida que el usuario escribe
   filterProducts() {
@@ -114,7 +118,6 @@ export default class HomeInventoryComponent implements OnInit {
     });
   }
 
-
   conditionalProduct() {
     if (this.editProductCheck) {
       this.updateProduct();
@@ -141,7 +144,6 @@ export default class HomeInventoryComponent implements OnInit {
     }
   }
 
-
   toggleEdit() {
     this.editProductCheck = !this.editProductCheck;
     if (!this.editProductCheck) {
@@ -149,20 +151,48 @@ export default class HomeInventoryComponent implements OnInit {
     }
   }
 
-  clearFields(){
+  clearFields() {
     this.search = '';
-    this.id = null;
+    this.id = this.productsList.length + 1;
     this.name = '';
     this.description = '';
-    this.price = null;
+    this.price = 0;
     this.stockAmount = null;
     this.category = '';
     this.provider = '';
     this.editProductCheck = false;
   }
 
+  getUserData() {
+    const userId = this.authService.getId();
+    if (userId === null) {
+      console.warn('No user ID found');
+      return;
+    }
+
+    // Intentar obtener el rol del localStorage
+    this.role = localStorage.getItem('userRole') || '';
+
+    // Si no hay rol en localStorage, hacer la llamada al servicio
+    if (!this.role) {
+      this.authService.getUserById(userId).subscribe({
+        next: (userData: User) => {
+          this.role = userData.role ?? '-';
+
+          // Guardar el rol en localStorage
+          localStorage.setItem('userRole', this.role);
+        },
+        error: (error) => {
+          console.error('Error fetching user data', error);
+        }
+      });
+    }
+  }
+
   ngOnInit(): void {
     this.loadProducts();
+    this.getUserData();
+    this.clearFields();
   }
 
   private buildProduct(): Product {
@@ -191,5 +221,4 @@ export default class HomeInventoryComponent implements OnInit {
       provider: this.provider,
     };
   }
-
 }

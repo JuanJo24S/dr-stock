@@ -1,8 +1,9 @@
 export interface Invoice{
   id?: number | null;
   productName: string;
-  cant: number | null;
-  price: number | null;
+  cant: number;
+  price: number;
+  totalPriceUnity: number;
   total: number;
   invoiceDate: Date;
 }

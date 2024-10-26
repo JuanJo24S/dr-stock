@@ -46,12 +46,7 @@ export default class AuthComponent implements OnInit {
 
   // singUp method
   signUp() {
-    if (
-      !this.userName ||
-      !this.role ||
-      !this.password ||
-      !this.confirmPassword
-    ) {
+    if (!this.userName || !this.role || !this.password || !this.confirmPassword) {
       alert('All fields are required');
       return;
     }
@@ -62,19 +57,18 @@ export default class AuthComponent implements OnInit {
     }
 
     const account: User = this.createAccount();
-    console.log('Datos enviados para registro:', account); // Sent data log
     this.authService.createAccount(account).subscribe({
       next: (response) => {
-        this.loadUsers();
-        this.goToHomeInventory(); // Redirigir a home-inventory
+        this.goToHomeInventory(); // Redirigir después del registro
         this.clearFields(); // Limpia los campos después del registro
       },
       error: (error) => {
         console.error('Error en el registro', error);
-        alert('Error en el registro: ' + error.message); // Mostrar mensaje de error
+        alert('Error en el registro: ' + error.message);
       },
     });
   }
+
 
   // Método para limpiar campos
   clearFields() {
@@ -130,6 +124,7 @@ export default class AuthComponent implements OnInit {
   private auth() {
     return { id: this.id, password: this.password };
   }
+
 
   // interface for sing up
   private createAccount(): any {

@@ -1,5 +1,4 @@
 .sectionForm {
-  display: contents;
   margin: auto;
 }
 
@@ -16,4 +15,10 @@
   z-index: 1000;
 }
 
+.autocomplete-list .list-group-item {
+  cursor: pointer;
+}
 
+.autocomplete-list .list-group-item:hover {
+  background-color: #e9ecef;
+}

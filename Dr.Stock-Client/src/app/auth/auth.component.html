@@ -1,38 +1,35 @@
 <section>
-  <button (click)="toggleForm()" class="btn btn-primary switchBtn">Switch to {{ isLoginForm ? 'Register' : 'Login'
-    }}</button>
+  <img src="../../assets/DR.stock-logo.jpg" alt="Logo" class="logo" /> <!-- Ruta corregida -->
+  <button (click)="toggleForm()" class="btn btn-light switchBtn">
+    Switch to {{ isLoginForm ? 'Register' : 'Login' }}
+  </button>
 
   <!-- Login form -->
-  <div *ngIf="isLoginForm">
-    <h2>Login</h2>
+  <div *ngIf="isLoginForm" class="form-container">
+    <h2 class="text-center mb-4">Login</h2>
     <div class="input-group mb-3">
-      <span class="input-group-text" id="basic-addon1"><i class="bi bi-people"></i></span>
-      <input type="number" class="form-control" placeholder="Id" aria-label="Id" aria-describedby="basic-addon1"
-        [(ngModel)]="id" required>
+      <span class="input-group-text"><i class="bi bi-people"></i></span>
+      <input type="number" class="form-control" placeholder="Id" aria-label="Id" [(ngModel)]="id" required>
     </div>
 
     <div class="input-group mb-3">
-      <span class="input-group-text" id="basic-addon1"><i class="bi bi-lock"></i></span>
-      <input type="password" class="form-control" placeholder="Password" aria-label="Password"
-        aria-describedby="basic-addon1" [(ngModel)]="password" required>
+      <span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input type="password" class="form-control" placeholder="Password" aria-label="Password" [(ngModel)]="password" required>
     </div>
 
-    <!-- Error message for invalid credentials -->
-    <div *ngIf="showLoginError" class="text-danger">
+    <div *ngIf="showLoginError" class="text-danger text-center mb-3">
       <p>Incorrect Id or password</p>
     </div>
 
-    <button class="btn btn-primary" (click)="login()">Submit</button>
+    <button class="btn btn-primary w-100" (click)="login()">Submit</button>
   </div>
 
   <!-- Register form -->
-  <div *ngIf="!isLoginForm">
-    <h2>Register</h2>
-
+  <div *ngIf="!isLoginForm" class="form-container">
+    <h2 class="text-center mb-4">Register</h2>
     <div class="input-group mb-3">
-      <span class="input-group-text" id="basic-addon1"><i class="bi bi-people"></i></span>
-      <input type="text" class="form-control" placeholder="Username" aria-label="Username"
-        aria-describedby="basic-addon1" [(ngModel)]="userName" required>
+      <span class="input-group-text"><i class="bi bi-person-plus"></i></span>
+      <input type="text" class="form-control" placeholder="Username" aria-label="Username" [(ngModel)]="userName" required>
     </div>
 
     <select class="form-select mb-4" aria-label="Role" [(ngModel)]="role" required>
@@ -42,24 +39,20 @@
     </select>
 
     <div class="input-group mb-3">
-      <span class="input-group-text" id="basic-addon1"><i class="bi bi-lock"></i></span>
-      <input type="password" class="form-control" placeholder="Password" aria-label="Password"
-        aria-describedby="basic-addon1" [(ngModel)]="password" required>
+      <span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input type="password" class="form-control" placeholder="Password" aria-label="Password" [(ngModel)]="password" required>
     </div>
 
     <div class="input-group mb-3">
-      <span class="input-group-text" id="basic-addon1"><i class="bi bi-lock-fill"></i></span>
-      <input type="password" class="form-control" placeholder="Confirm password" aria-label="Password"
-        aria-describedby="basic-addon1" [(ngModel)]="confirmPassword" required>
+      <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+      <input type="password" class="form-control" placeholder="Confirm password" aria-label="Password" [(ngModel)]="confirmPassword" required>
     </div>
 
-    <!-- Show error if the password do not match -->
-    <div *ngIf="password !== confirmPassword && confirmPassword.length > 0">
-      <p class="text-danger">Passwords do not match!</p>
+    <div *ngIf="password !== confirmPassword && confirmPassword.length > 0" class="text-danger text-center">
+      <p>Passwords do not match!</p>
     </div>
 
-    <!-- Register button disabled if passwords do not match or fields are missing -->
-    <button class="btn btn-primary" (click)="signUp()"
+    <button class="btn btn-primary w-100" (click)="signUp()"
       [disabled]="password !== confirmPassword || !userName || !role || !password || !confirmPassword">
       Submit
     </button>

@@ -13,12 +13,12 @@
             <th>Cantidad en stock</th>
             <th>Categoría</th>
             <th>Proveedor</th>
-            <th>Acciones</th>
+            <th *ngIf="role === 'Admin'">Eliminar</th>
           </tr>
         </thead>
         <tbody class="table-group-divider">
           @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
-          <tr>
+          <tr class="table-row">
             <td>{{ productsList.indexOf(product) + 1 }}</td>
             <td>{{ product.id }}</td>
             <td>{{ product.name }}</td>
@@ -27,7 +27,7 @@
             <td>{{ product.stockAmount }}</td>
             <td>{{ product.category }}</td>
             <td>{{ product.provider }}</td>
-            <td>
+            <td *ngIf="role === 'Admin'">
               <button class="btn btn-danger" (click)="deleteProduct(product.id)">
                 <i class="bi bi-trash3"></i>
               </button>
@@ -45,34 +45,29 @@
         <h2>{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
       </div>
       <div class="product-body">
-        <form>
+        <form (ngSubmit)="conditionalProduct()">
           <div class="form-inline mb-3">
-            <label class="exclude" for="id">Buscar:</label>
+            <label class="exclude" for="productId">Buscar:</label>
+            <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search"
+              [disabled]="!editProductCheck" (input)="filterProducts()" placeholder="Buscar por ID o nombre">
             <div class="dropdown">
-              <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search"
-              [disabled]="!editProductCheck" (input)="filterProducts()">
-              <ul class="autocomplete-list" *ngIf="filteredProducts">
-                <li *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
-                  {{ product.id }} - {{ product.name }}
-                </li>
-              </ul>
+              <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
+                name="checkbox" [(ngModel)]="editProductCheck" />
+              <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
             </div>
-            <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
-              name="checkbox" [(ngModel)]="editProductCheck" />
-            <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
           </div>
           <div class="row">
             <div class="col-12 mb-2">
-              <label for="id">Id:</label>
+              <label for="id">ID:</label>
               <input type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required />
             </div>
             <div class="col-12 mb-2">
               <label for="name">Nombre del producto:</label>
-              <input type="text" id="name" [(ngModel)]="name" name="productName" required />
+              <input type="text" id="name" [(ngModel)]="name" name="productName" required placeholder="Ej: Nombre del producto" />
             </div>
             <div class="col-12 mb-2">
               <label for="description">Descripción:</label>
-              <textarea id="description" [(ngModel)]="description" name="productDescription"></textarea>
+              <textarea id="description" [(ngModel)]="description" name="productDescription" placeholder="Descripción del producto"></textarea>
             </div>
             <div class="col-md-6 mb-2">
               <label for="price">Precio:</label>
@@ -95,7 +90,7 @@
       </div>
       <div class="product-footer">
         <button class="btn btn-secondary" (click)="clearFields()">Cancelar</button>
-        <button class="btn btn-primary" (click)="conditionalProduct()">
+        <button class="btn btn-primary" type="submit">
           {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
         </button>
       </div>

@@ -15,6 +15,9 @@ import { InvoiceService } from '../service/invoice.service';
   styleUrl: './invoices.component.css',
 })
 export default class InvoicesComponent implements OnInit {
+
+  selectedProductTemp: Product | null = null; // Para almacenar temporalmente el producto seleccionado
+
   // List of products for invoicing
   productsList: any[] = [];
 
@@ -43,7 +46,8 @@ export default class InvoicesComponent implements OnInit {
   id: number | null = null;
   productName: string = '';
   cant: number | null = null;
-  price: number | null = null;
+  price: number = 0;
+  totalPriceUnity: number = 0;
   total: number = 0;
   invoiceDate: Date = new Date();
 
@@ -51,6 +55,17 @@ export default class InvoicesComponent implements OnInit {
     private productsService: ProductsService,
     private invoiceService: InvoiceService
   ) {}
+
+  getTotalPriceUnity(product: Product): number {
+      return product.price * (this.cant || 0); // Calcula el total por unidad (precio * cantidad)
+  }
+
+  calculateTotal(): void {
+    this.total = this.selectedProduct.reduce(
+      (sum, product) => sum + product.totalPriceUnity,
+      0
+    );
+  }
 
   // Filters products based on the search input
   filterProducts() {
@@ -80,11 +95,40 @@ export default class InvoicesComponent implements OnInit {
     this.isInputFocused = true;
   }
 
-  selectProduct(invoice : Invoice) {
-  this.selectedProduct.push(this.dataInvoice(invoice));
-  this.search = invoice.productName;
-  this.isInputFocused = false;
+
+  selectProduct(product: Product) {
+    this.selectedProductTemp = product; // Guarda el producto seleccionado temporalmente
+    this.search = `${product.id} - ${product.name}`;
+    this.productName = product.name; // Guarda el nombre del producto en el campo de búsqueda
+    this.isInputFocused = false; // Cierra la lista de autocompletar
+    console.log('Product selected:', this.selectedProductTemp);
+}
+
+// Agrega este método para manejar el evento del botón "Agregar"
+addProduct() {
+  if (this.selectedProductTemp) {
+      const newProductInvoice = this.dataInvoice(this.selectedProductTemp);
+      this.selectedProduct.push(newProductInvoice); // Agrega el producto a la lista de productos seleccionados
+      this.calculateTotal(); // Recalcula el total de la factura
+      // Reinicia el valor de cantidad y el producto seleccionado temporalmente
+      this.cant = null;
+      this.search = '';
+      this.selectedProductTemp = null; // Limpia el producto temporal
+      this.productName = ''; // Limpia el campo de búsqueda
   }
+}
+
+removeProduct(product: Product) {
+  // Filtra el producto que se desea eliminar de la lista seleccionada
+  this.selectedProduct = this.selectedProduct.filter(
+    (p) => p.id !== product.id
+  );
+  // Recalcula el total después de eliminar el producto
+  this.calculateTotal();
+}
+
+
+
 
   // Lifecycle hook to load products on initialization
   ngOnInit(): void {
@@ -95,12 +139,14 @@ export default class InvoicesComponent implements OnInit {
   private dataInvoice(product: Product): Invoice {
     return {
       id: product.id,
-      productName: product.name || '', // Asegúrate de usar 'name' aquí
-      price: product.price || 0,
-      cant: this.cant, // Puedes ajustar la cantidad según tu lógica
-      total: (product.price || 0) * 1, // Precio por cantidad (ajustar si es necesario)
-      invoiceDate: new Date(), // La fecha actual
+      productName: product.name || '',
+      price: product.price,
+      cant: this.cant || 0, // Mantiene la cantidad seleccionada en el momento de agregar
+      total: product.price * (this.cant || 0),
+      totalPriceUnity: this.getTotalPriceUnity(product),
+      invoiceDate: new Date(),
     };
   }
+
 
 }

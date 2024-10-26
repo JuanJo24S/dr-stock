@@ -5,17 +5,35 @@ section {
   justify-content: center;
   align-items: center;
   position: relative;
+  background: linear-gradient(to right, #4a90e2, #a0d3e8);
+  overflow: hidden;
 }
+
+.logo {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px; /* Ajusta el tamaño del logo según sea necesario */
+  margin-bottom: 20px;
+}
+
 
 .switchBtn {
   position: absolute;
   top: 15px;
   right: 20px;
-  transform: translate(-50%, -50%);
   z-index: 10;
+  border-radius: 25px;
+  transition: background-color 0.3s, transform 0.3s;
 }
 
-form {
+.switchBtn:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+  transform: translateY(-3px);
+}
+
+.form-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -23,7 +41,23 @@ form {
   width: 100%;
   max-width: 400px;
   padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);
+  background-color: white;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.form-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.input-group .form-control {
+  border-radius: 5px;
+}
+
+.input-group .input-group-text {
+  background-color: #007bff;
+  color: white;
+  border-radius: 5px 0 0 5px;
 }

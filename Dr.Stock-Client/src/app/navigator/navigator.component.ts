@@ -1,17 +1,24 @@
 import { Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { AuthService } from '../service/auth.service'; // Asegúrate de importar AuthService
+import { User } from '../model/user.interface';
 import { CommonModule } from '@angular/common';
-import { Component, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-navigator',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './navigator.component.html',
-  styleUrl: './navigator.component.css'
+  styleUrls: ['./navigator.component.css']
 })
-export default class NavigatorComponent {
+export default class NavigatorComponent implements OnInit {
 
-  constructor(private router: Router){ }
+  id: number | null = null;
+  userName: string = '';
+  role: string = '';
+  password: string = '';
+
+  constructor(private router: Router, private authService: AuthService) {}
 
   goToHomeComponent() {
     this.router.navigate(['/home-inventory']);
@@ -21,4 +28,43 @@ export default class NavigatorComponent {
     this.router.navigate(['/invoices']);
   }
 
+  getUserData() {
+    const userId = this.authService.getId();
+    if (userId === null) {
+      console.warn('No user ID found');
+      return;
+    }
+
+    this.authService.getUserById(userId).subscribe({
+      next: (userData: User) => {
+        this.userBuilder(userData);
+      },
+      error: (error) => {
+        console.error('Error fetching user data', error);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    // Verifica si hay datos en localStorage
+    this.id = parseInt(localStorage.getItem('userId') || '0', 10);
+    this.userName = localStorage.getItem('userName') || '';
+    this.role = localStorage.getItem('userRole') || '';
+
+    // Si no hay ID, llama a getUserData
+    if (!this.id) {
+      this.getUserData();
+    }
+  }
+
+  private userBuilder(user: User): void {
+    this.id = user.id ?? null;
+    this.userName = user.userName ?? '-';
+    this.role = user.role ?? '-';
+
+    // Guardar en localStorage
+    localStorage.setItem('userId', this.id?.toString() || '');
+    localStorage.setItem('userName', this.userName);
+    localStorage.setItem('userRole', this.role);
+  }
 }
