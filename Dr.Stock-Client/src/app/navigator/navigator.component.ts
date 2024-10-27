@@ -51,16 +51,20 @@ export default class NavigatorComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Verifica si hay datos en localStorage
-    this.id = parseInt(localStorage.getItem('userId') || '0', 10);
-    this.userName = localStorage.getItem('userName') || '';
-    this.role = localStorage.getItem('userRole') || '';
+    // Verifica si estás en un entorno de navegador
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      // Accede a localStorage solo si está disponible
+      this.id = parseInt(localStorage.getItem('userId') || '0', 10);
+      this.userName = localStorage.getItem('userName') || '';
+      this.role = localStorage.getItem('userRole') || '';
 
-    // Si no hay ID, llama a getUserData
-    if (!this.id) {
-      this.getUserData();
+      // Si no hay ID, llama a getUserData
+      if (!this.id) {
+        this.getUserData();
+      }
     }
   }
+
 
   private userBuilder(user: User): void {
     this.id = user.id ?? null;
