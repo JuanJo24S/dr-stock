@@ -61,3 +61,29 @@ section {
   color: white;
   border-radius: 5px 0 0 5px;
 }
+
+.section-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.logo {
+  border-radius: 50%;
+  max-width: 150px; /* Ajusta el tamaño según tus necesidades */
+}
+
+h1 {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: bold;
+}
+
