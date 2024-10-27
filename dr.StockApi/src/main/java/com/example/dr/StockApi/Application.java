@@ -31,7 +31,7 @@ public class Application {
 
 			List<Account> accounts = Arrays.asList(
 					new Account("juan", "Admin", passwordEncoder.encode("juan"), LocalDateTime.now()),
-					new Account("Juan", "Admin", passwordEncoder.encode("AdminJuan123!"), LocalDateTime.now())
+					new Account("Juan", "User", passwordEncoder.encode("xd"), LocalDateTime.now())
 			);
 
 			List<Product> products = Arrays.asList(
