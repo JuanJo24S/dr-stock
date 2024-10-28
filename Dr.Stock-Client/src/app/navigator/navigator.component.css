@@ -1,5 +1,26 @@
-.btn-inventory,
-.btn-sales {
+/* Fondo para el navbar */
+.navbar-dark.bg-dark {
+  background: linear-gradient(45deg, #343a40, #00aaff); /* Fondo degradado */
+  padding: 1rem; /* Espaciado alrededor */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* Sombra del navbar */
+}
+
+/* Estilos para la marca */
+.navbar-brand {
+  font-size: 1.8rem; /* Tamaño de fuente más grande para la marca */
+  color: #00aaff; /* Color de la marca */
+  font-weight: bold; /* Negrita para la marca */
+  animation: fadeIn 1.5s ease-out; /* Animación de aparición */
+}
+
+.logo-animation {
+  border-radius: 50%; /* Imagen redondeada */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* Sombra alrededor de la imagen */
+  animation: rotate 2s infinite linear; /* Animación de rotación */
+}
+
+/* Estilos para los botones de inventario y ventas */
+.btn-inventory, .btn-sales {
   background-color: #007bff; /* Color de fondo del botón */
   color: white; /* Color del texto */
   border: none; /* Sin borde */
@@ -8,14 +29,113 @@
   font-size: 0.9rem; /* Tamaño de fuente más pequeño */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Sombra del botón */
   transition: background-color 0.3s, transform 0.3s; /* Efectos de transición */
+  animation: pulse 2s infinite; /* Animación de pulso */
 }
 
-.btn-inventory:hover,
-.btn-sales:hover {
+.btn-inventory:hover, .btn-sales:hover {
   background-color: #0056b3; /* Color al pasar el ratón */
   transform: translateY(-2px); /* Efecto de elevación */
 }
 
-.button-container {
-  margin-top: 10px; /* Espaciado superior */
+/* Estilos adicionales para el navbar */
+.navbar-brand {
+  font-size: 1.5rem; /* Tamaño de fuente más grande para la marca */
+  color: #00aaff; /* Color de la marca */
+  font-weight: bold; /* Negrita para la marca */
+  animation: fadeIn 1.5s ease-out; /* Animación de aparición */
+}
+
+/* Separador estilizado */
+.separator-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.separator {
+  width: 0;
+  height: 2px;
+  background: #00aaff;
+  animation: expand 1s forwards; /* Animación de expansión */
+}
+
+/* Estilos para el perfil de usuario */
+.user-profile {
+  background-color: rgba(255, 255, 255, 0.1); /* Fondo semi-transparente */
+  padding: 10px; /* Espaciado interno */
+  border-radius: 10px; /* Bordes redondeados */
+  animation: slideIn 1s ease-out; /* Animación de deslizamiento */
+}
+
+.user-profile h2 {
+  animation: fadeInUserIcon 1.5s ease-out; /* Animación de aparición */
+}
+
+.user-profile .username {
+  animation: fadeInUsername 1.5s ease-out; /* Animación de aparición */
+}
+
+.user-profile .role {
+  animation: fadeInRole 1.5s ease-out; /* Animación de aparición */
+}
+
+.user-profile .btn {
+  animation: fadeInButton 1.5s ease-out; /* Animación de aparición */
+}
+
+.nav-buttons .btn-animation {
+  animation: bounce 1.5s ease-out; /* Animación de rebote solo al inicio */
+}
+
+/* Duración única para la animación de rebote */
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-30px);
+  }
+  60% {
+    transform: translateY(-15px);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+  70% {
+    box-shadow: 0 0 10px 10px rgba(0, 0, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes expand {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
