@@ -1,24 +1,69 @@
-.sectionForm {
-  margin: auto;
+/* Estilos generales */
+body {
+  font-family: 'Poppins', sans-serif;
 }
 
-.table-container {
-  flex: 2.5;
+.sectionForm {
+  padding: 2rem;
+  background: linear-gradient(to right, #f7f7f7, #eaeaea);
+}
+
+.table-container, .client-info, .add-products {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.table-wrapper {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+thead.table-dark th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+h3 {
+  font-weight: bold;
+  color: #343a40;
+}
+
+.separator {
+  border-top: 3px solid #007bff;
 }
 
 .autocomplete-list {
-  border: 1px solid #ced4da;
-  background-color: #ffffff;
   max-height: 150px;
   overflow-y: auto;
-  position: absolute;
-  z-index: 1000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-.autocomplete-list .list-group-item {
-  cursor: pointer;
+.autocomplete-item:hover {
+  background-color: #f0f0f0;
 }
 
-.autocomplete-list .list-group-item:hover {
-  background-color: #e9ecef;
+.add-btn, .remove-btn {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+
+.add-btn:hover, .remove-btn:hover {
+  transform: translateY(-3px);
+}
+
+.table-container h3, .client-info h3, .add-products h3 {
+  animation: fadeIn 1.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
