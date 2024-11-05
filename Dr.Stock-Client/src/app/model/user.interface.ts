@@ -3,4 +3,5 @@ export interface User {
   userName?: string;
   role?: string;
   password: string;
+  createdAt?: Date;
 }

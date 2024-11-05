@@ -5,7 +5,7 @@
       <h3 class="mb-3">Lista de Productos</h3>
       <div class="table-wrapper">
         <table class="table table-light table-bordered table-striped table-hover">
-          <thead class="table-dark">
+          <thead class="table-dark table-fixed">
             <tr>
               <th>#</th>
               <th>ID</th>
@@ -17,14 +17,17 @@
           </thead>
           <tbody class="table-group-divider">
             @for (product of productsList; track product.id) {
-            <tr (click)="selectProduct(product)">
-              <td>{{ productsList.indexOf(product) + 1 }}</td>
-              <td>{{ product.id }}</td>
-              <td>{{ product.name }}</td>
-              <td>{{ product.price | currency }}</td>
-              <td>{{ product.stockAmount }}</td>
-              <td>{{ product.category }}</td>
-            </tr>
+              <tr (click)="selectProduct(product)">
+                <td>{{ productsList.indexOf(product) + 1 }}</td>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td style="color: green;">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+                <td [ngClass]="{
+                  'low-stock': product.stockAmount > 0 && product.stockAmount <= 40,
+                  'outOfStock': product.stockAmount === 0
+                }">{{ product.stockAmount }}</td>
+                <td>{{ product.category }}</td>
+              </tr>
             }
           </tbody>
         </table>
@@ -32,65 +35,63 @@
     </div>
 
     <!-- Columna de Información del Cliente y Agregar Productos -->
-    <div class="col-md-4">
-      <form>
-        <!-- Sección de información del cliente -->
-        <div class="mb-4 client-info">
-          <h3 class="mb-3">Información del Cliente</h3>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="clientName" class="form-label">Nombre del Cliente</label>
-              <input type="text" class="form-control" id="clientName" placeholder="Nombre completo" required>
+    <div class="col-md-4 client-form">
+      <div class="card">
+        <div class="card-body">
+          <form>
+            <!-- Sección de información del cliente -->
+            <div class="mb-4 client-info">
+              <h3 class="mb-3">Información del Cliente</h3>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label for="clientName" class="form-label">Nombre del Cliente</label>
+                  <input type="text" class="form-control" id="clientName" placeholder="Nombre completo" [(ngModel)]="clientName" [ngModelOptions]="{standalone: true}" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="clientPhone" class="form-label">Teléfono</label>
+                  <input type="tel" class="form-control" id="clientPhone" placeholder="Número de teléfono" [(ngModel)]="clientPhone" [ngModelOptions]="{standalone: true}" required>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label for="clientEmail" class="form-label">Correo Electrónico</label>
+                  <input type="email" class="form-control" id="clientEmail" placeholder="ejemplo@correo.com" [(ngModel)]="clientEmail" [ngModelOptions]="{standalone: true}">
+                </div>
+                <div class="col-md-6">
+                  <label for="clientCity" class="form-label">Ciudad</label>
+                  <input type="text" class="form-control" id="clientCity" placeholder="Neiva-Huila" [(ngModel)]="clientCity" [ngModelOptions]="{standalone: true}">
+                </div>
+              </div>
             </div>
-            <div class="col-md-6">
-              <label for="clientPhone" class="form-label">Teléfono</label>
-              <input type="tel" class="form-control" id="clientPhone" placeholder="Número de teléfono" required>
+            <hr class="my-4 separator">
+            <div class="mb-4 add-products">
+              <h3 class="mb-3">Agregar Productos</h3>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label for="productId" class="form-label">Buscar Producto</label>
+                  <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search" (input)="filterProducts()" placeholder="Busca y selecciona" (focus)="isInputFocused = true" required>
+                  <ul class="autocomplete-list list-group mt-2" *ngIf="isInputFocused">
+                    @for (product of filteredProducts; track product.id) {
+                      <li class="list-group-item autocomplete-item" (click)="selectProduct(product)">
+                        <span class="highlight">{{ product.id }}</span> - {{ product.name }}
+                      </li>
+                    }
+                  </ul>
+                </div>
+                <div class="col-md-6">
+                  <label for="cant" class="form-label">Cantidad</label>
+                  <input type="number" id="cant" class="form-control" [(ngModel)]="cant" placeholder="Cantidad" [ngModelOptions]="{standalone: true}" required>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col text-end">
+                  <button type="submit" class="btn btn-primary mt-3 add-btn" (click)="addProduct()">Agregar</button>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="clientEmail" class="form-label">Correo Electrónico</label>
-              <input type="email" class="form-control" id="clientEmail" placeholder="ejemplo@correo.com">
-            </div>
-            <div class="col-md-6">
-              <label for="clientAddress" class="form-label">Dirección</label>
-              <input type="text" class="form-control" id="clientAddress" placeholder="Dirección">
-            </div>
-          </div>
+          </form>
         </div>
-
-        <!-- Separador -->
-        <hr class="my-4 separator">
-
-        <!-- Sección de productos -->
-        <div class="mb-4 add-products">
-          <h3 class="mb-3">Agregar Productos</h3>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="productId" class="form-label">Buscar Producto</label>
-              <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search"
-                (input)="filterProducts()" placeholder="Busca y selecciona" (click)="isInputFocused = true" required>
-              <ul class="autocomplete-list list-group mt-2" *ngIf="isInputFocused">
-                @for (product of filteredProducts; track product.id) {
-                <li class="list-group-item autocomplete-item" (click)="selectProduct(product)">
-                  {{ product.id }} - {{ product.name }}
-                </li>
-                }
-              </ul>
-            </div>
-            <div class="col-md-6">
-              <label for="cant" class="form-label">Cantidad</label>
-              <input type="number" id="cant" class="form-control" [(ngModel)]="cant" placeholder="Cantidad"
-                [ngModelOptions]="{standalone: true}" required>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col text-end">
-              <button class="btn btn-primary mt-3 add-btn" (click)="addProduct()">Agregar</button>
-            </div>
-          </div>
-        </div>
-      </form>
+      </div>
     </div>
 
     <!-- Columna de Productos Seleccionados -->
@@ -104,28 +105,29 @@
             <th>Producto</th>
             <th>Cantidad</th>
             <th>Precio unitario</th>
-            <th>Total</th>
+            <th>Subtotal</th>
             <th>Eliminar</th>
           </tr>
         </thead>
         <tbody class="table-group-divider">
           @for (product of selectedProduct; track product.id) {
-          <tr>
-            <td>{{ selectedProduct.indexOf(product) + 1 }}</td>
-            <td>{{ product.id }}</td>
-            <td>{{ product.productName }}</td>
-            <td>{{ product.cant }}</td>
-            <td>{{ product.price | currency }}</td>
-            <td>{{ product.totalPriceUnity | currency }}</td>
-            <td>
-              <button class="btn btn-danger remove-btn" (click)="removeProduct(product)">
-                <i class="bi bi-trash3"></i>
-              </button>
-            </td>
-          </tr>
+            <tr>
+              <td>{{ selectedProduct.indexOf(product) + 1 }}</td>
+              <td>{{ product.id }}</td>
+              <td>{{ product.productName }}</td>
+              <td>{{ product.cant }}</td>
+              <td style="color: green;">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+              <td style="color: green; font-weight: bold;">{{ product.totalPriceUnity | currency: 'USD':'symbol':'1.0-0' }}</td>
+              <td>
+                <button class="btn btn-danger remove-btn" (click)="removeProduct(product)">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
           }
         </tbody>
       </table>
+      <button class="btn btn-primary" (click)="generateInvoicePDF()">Generar factura</button>
     </div>
   </div>
 </section>

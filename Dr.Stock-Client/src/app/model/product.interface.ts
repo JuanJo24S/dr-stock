@@ -3,7 +3,7 @@ export interface Product{
   name: string;
   description?: string;
   price: number;
-  stockAmount?: number | null;
+  stockAmount: number | null;
   category?: string;
   provider?: string;
 }

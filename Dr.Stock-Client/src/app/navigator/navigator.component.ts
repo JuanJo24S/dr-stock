@@ -1,8 +1,9 @@
 import { Router } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
-import { AuthService } from '../service/auth.service'; // Asegúrate de importar AuthService
+import { AuthService } from '../service/auth.service';
 import { User } from '../model/user.interface';
 import { CommonModule } from '@angular/common';
+import { SharedService } from '../service/shared.service';
 
 @Component({
   selector: 'app-navigator',
@@ -17,15 +18,73 @@ export default class NavigatorComponent implements OnInit {
   userName: string = '';
   role: string = '';
   password: string = '';
+  isAdmin: boolean = false;
+  onAdminRoute: boolean = false;
 
-  constructor(private router: Router, private authService: AuthService) {}
+  private showConfigForm: boolean = false;
+
+
+  constructor(private router: Router, private authService: AuthService, private sharedService: SharedService) {}
+
+  toggleFormUserControll(){
+    this.sharedService.toggleBooleanValue(true);
+  }
+
+  toggleFormBusinessControll() {
+    this.sharedService.toggleBooleanValue(false);
+  }
+
+
+  lastUrl(url: string) {
+    if(typeof window !== 'undefined' && localStorage) {
+      localStorage.setItem('lastUrl', url);
+    }
+}
+
+
+  checkAdminRoute() {
+    this.onAdminRoute = this.router.url.includes('/admin-controll');
+  }
+
+  private checkIfAdmin() {
+    this.isAdmin = this.role === 'Admin';
+  }
 
   goToHomeComponent() {
-    this.router.navigate(['/home-inventory']);
+    this.lastUrl(this.router.url);
+    this.router.navigate(['/home-inventory']).then(()=>{
+      this.checkAdminRoute();
+    });
+
   }
 
   goToInvoices() {
-    this.router.navigate(['/invoices']);
+    this.lastUrl(this.router.url);
+    this.router.navigate(['/invoices']).then(()=>{
+      this.checkAdminRoute();
+    });
+
+  }
+
+  goToAdminControl() {
+    this.lastUrl(this.router.url);
+    this.router.navigate(['/admin-controll']).then(() => {
+        this.checkAdminRoute();
+    });
+  }
+
+  goToManagement() {
+    this.lastUrl(this.router.url);
+    this.router.navigate(['/management']).then(() => {
+      this.checkAdminRoute();
+    });
+  }
+
+
+  goBack(){
+    this.router.navigate([localStorage.getItem('lastUrl') || '']).then(() => {
+      this.checkAdminRoute();
+  });
   }
 
   getUserData() {
@@ -38,6 +97,7 @@ export default class NavigatorComponent implements OnInit {
     this.authService.getUserById(userId).subscribe({
       next: (userData: User) => {
         this.userBuilder(userData);
+        this.checkIfAdmin(); // Verifica si el usuario es admin
       },
       error: (error) => {
         console.error('Error fetching user data', error);
@@ -51,6 +111,8 @@ export default class NavigatorComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.checkAdminRoute(); // Verifica si estás en la ruta de admin
+
     // Verifica si estás en un entorno de navegador
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
       // Accede a localStorage solo si está disponible
@@ -61,10 +123,11 @@ export default class NavigatorComponent implements OnInit {
       // Si no hay ID, llama a getUserData
       if (!this.id) {
         this.getUserData();
+      } else {
+        this.checkIfAdmin(); // Verifica si el usuario es admin
       }
     }
   }
-
 
   private userBuilder(user: User): void {
     this.id = user.id ?? null;

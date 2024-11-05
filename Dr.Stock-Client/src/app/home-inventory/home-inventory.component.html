@@ -1,98 +1,142 @@
-<section class="sectionForm container-sm">
+<section class="container-fluid">
   <div class="row justify-content-md-center">
     <!-- Contenedor de la tabla -->
-    <div class="col-md-6 table-container">
-      <table class="table table-light table-striped table-hover table-responsive">
-        <thead class="table-dark">
-          <tr>
-            <th>#</th>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Precio</th>
-            <th>Cantidad en stock</th>
-            <th>Categoría</th>
-            <th>Proveedor</th>
-            <th *ngIf="role === 'Admin'">Eliminar</th>
-          </tr>
-        </thead>
-        <tbody class="table-group-divider">
-          @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
-          <tr class="table-row">
-            <td>{{ productsList.indexOf(product) + 1 }}</td>
-            <td>{{ product.id }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.description }}</td>
-            <td>{{ product.price | currency }}</td>
-            <td>{{ product.stockAmount }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.provider }}</td>
-            <td *ngIf="role === 'Admin'">
-              <button class="btn btn-danger" (click)="deleteProduct(product.id)">
-                <i class="bi bi-trash3"></i>
-              </button>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-      <pagination-controls class="Page navigation" (pageChange)="p = $event"></pagination-controls>
+    <div class="col-lg-8 col-md-10 col-sm-12 table-container mb-4">
+      <div class="table-responsive">
+        <table class="table table-light table-striped table-hover text-center">
+          <thead class="table-dark table-fixed">
+            <tr>
+              <th>#</th>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Precio</th>
+              <th>Cantidad en stock</th>
+              <th>Categoría</th>
+              <th>Proveedor</th>
+              <th *ngIf="role === 'Admin'">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody class="table-group-divider">
+            @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
+            <tr class="table-row">
+              <td>{{ productsList.indexOf(product) + 1 }}</td>
+              <td>{{ product.id }}</td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.description }}</td>
+              <td class="text-success">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+              <td [ngClass]="{
+                'low-stock': product.stockAmount > 0 && product.stockAmount <= 40,
+                'outOfStock': product.stockAmount === 0
+              }">
+            {{ product.stockAmount }}
+          </td>
+
+              <td>{{ product.category }}</td>
+              <td>{{ product.provider }}</td>
+              <td *ngIf="role === 'Admin'">
+                <button class="btn btn-danger btn-sm" (click)="confirmDelete(product.id)" title="Eliminar producto">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <pagination-controls class="page-navigation" (pageChange)="p = $event"></pagination-controls>
     </div>
 
     <!-- Contenedor del formulario -->
-    <div class="col product-form-container">
+    <div class="col-lg-4 col-md-10 col-sm-12 product-form-container">
       <div class="product-header">
-        <h2>{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
+        <h2 class="text-center">{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
       </div>
       <div class="product-body">
         <form (ngSubmit)="conditionalProduct()">
-          <div class="form-inline mb-3">
+          <div class="form-inline mb-3 position-relative">
             <label class="exclude" for="productId">Buscar:</label>
-            <input class="exclude" type="text" id="productId" [(ngModel)]="search" name="search"
-              [disabled]="!editProductCheck" (input)="filterProducts()" placeholder="Buscar por ID o nombre">
-            <div class="dropdown">
+            <input class="exclude form-control" type="text" id="productId" [(ngModel)]="search" name="search"
+              [disabled]="!editProductCheck" (input)="filterProducts()" (click)="isInputFocused = true" placeholder="Buscar producto por ID o nombre" />
+            <ul class="autocomplete-list" *ngIf="filteredProducts && isInputFocused">
+              <li *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
+                <span class="highlight">{{ product.id }}</span> - {{ product.name }}
+              </li>
+            </ul>
+            <div class="form-check">
               <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
                 name="checkbox" [(ngModel)]="editProductCheck" />
               <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
             </div>
           </div>
+
           <div class="row">
             <div class="col-12 mb-2">
               <label for="id">ID:</label>
-              <input type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required />
+              <input class="form-control" type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required placeholder="ID del producto" />
             </div>
             <div class="col-12 mb-2">
               <label for="name">Nombre del producto:</label>
-              <input type="text" id="name" [(ngModel)]="name" name="productName" required placeholder="Ej: Nombre del producto" />
+              <input class="form-control" type="text" id="name" [(ngModel)]="name" name="productName" required placeholder="Ej: Nombre del producto" />
             </div>
             <div class="col-12 mb-2">
               <label for="description">Descripción:</label>
-              <textarea id="description" [(ngModel)]="description" name="productDescription" placeholder="Descripción del producto"></textarea>
+              <textarea class="form-control" id="description" [(ngModel)]="description" name="productDescription" placeholder="Descripción del producto"></textarea>
             </div>
             <div class="col-md-6 mb-2">
               <label for="price">Precio:</label>
-              <input type="number" id="price" [(ngModel)]="price" name="productPrice" required />
+              <div class="input-group price-input-group">
+                <input class="form-control" type="number" id="price" [(ngModel)]="price" name="productPrice" required placeholder="Ej: 19.99" />
+                <button class="btn btn-outline-info suggest-btn" type="button" title="Precio sugerido" (click)="openSuggestionModal()">
+                  <i class="bi bi-lightbulb"></i>
+                </button>
+              </div>
             </div>
             <div class="col-md-6 mb-2">
               <label for="stock">Stock:</label>
-              <input type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required />
+              <input class="form-control" type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required placeholder="Ej: 100" />
             </div>
             <div class="col-md-6 mb-2">
               <label for="category">Categoría:</label>
-              <input type="text" id="category" [(ngModel)]="category" name="productCategory" />
+              <input class="form-control" type="text" id="category" [(ngModel)]="category" name="productCategory" placeholder="Ej: Electrónica" />
             </div>
             <div class="col-md-6 mb-2">
               <label for="provider">Proveedor:</label>
-              <input type="text" id="provider" [(ngModel)]="provider" name="productProvider" />
+              <input class="form-control" type="text" id="provider" [(ngModel)]="provider" name="productProvider" placeholder="Ej: Proveedor S.A." />
             </div>
+          </div>
+          <div class="product-footer d-flex justify-content-between">
+            <button class="btn btn-secondary" type="button" (click)="clearFields()">Cancelar</button>
+            <button class="btn btn-primary" type="submit">
+              {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
+            </button>
           </div>
         </form>
       </div>
-      <div class="product-footer">
-        <button class="btn btn-secondary" (click)="clearFields()">Cancelar</button>
-        <button class="btn btn-primary" type="submit">
-          {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
-        </button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" tabindex="-1" role="dialog" [ngClass]="{'show d-block': suggestedPriceModal}">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Sugerir Precio</h5>
+          <button type="button" class="close" (click)="closeSuggestionModal()">
+            <span>&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label for="costPerUnit">Costo por unidad:</label>
+          <input type="number" id="costPerUnit" class="form-control" [(ngModel)]="unitCost" placeholder="Ingrese costo bruto por unidad" />
+
+          <label for="profitMargin">Margen de beneficio (%):</label>
+          <input type="number" id="profitMargin" class="form-control" [(ngModel)]="benefitMargin" placeholder="Ingrese margen de beneficio" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeSuggestionModal()">Cerrar</button>
+          <button type="button" class="btn btn-primary" (click)="sendSuggestedPrice()">Enviar</button>
+        </div>
       </div>
     </div>
   </div>

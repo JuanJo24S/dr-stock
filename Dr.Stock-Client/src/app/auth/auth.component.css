@@ -1,3 +1,9 @@
+/* Estilos generales */
+body {
+  font-family: 'Poppins', sans-serif; /* Fuente moderna */
+}
+
+/* Fondo para la sección */
 section {
   height: 100vh;
   margin: 0;
@@ -5,20 +11,29 @@ section {
   justify-content: center;
   align-items: center;
   position: relative;
-  background: linear-gradient(to right, #4a90e2, #a0d3e8);
+  background: linear-gradient(to right, #000000, #434343);
   overflow: hidden;
 }
 
+/* Estilos para el logo */
 .logo {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  border-radius: 50%;
   width: 150px; /* Ajusta el tamaño del logo según sea necesario */
   margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); /* Sombra alrededor del logo */
 }
 
+/* Estilos para el título */
+.title {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: bold;
+  color: aliceblue;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); /* Sombra para el título */
+  animation: fadeIn 1.5s ease-out; /* Animación de aparición */
+}
 
+/* Estilos para el botón de cambio */
 .switchBtn {
   position: absolute;
   top: 15px;
@@ -27,12 +42,12 @@ section {
   border-radius: 25px;
   transition: background-color 0.3s, transform 0.3s;
 }
-
 .switchBtn:hover {
   background-color: rgba(255, 255, 255, 0.7);
   transform: translateY(-3px);
 }
 
+/* Estilos para los contenedores de formularios */
 .form-container {
   display: flex;
   flex-direction: column;
@@ -46,22 +61,20 @@ section {
   background-color: white;
   transition: transform 0.3s, box-shadow 0.3s;
 }
-
 .form-container:hover {
   transform: translateY(-5px);
   box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.3);
 }
-
 .input-group .form-control {
   border-radius: 5px;
 }
-
 .input-group .input-group-text {
   background-color: #007bff;
   color: white;
   border-radius: 5px 0 0 5px;
 }
 
+/* Estilos adicionales */
 .section-container {
   display: flex;
   flex-direction: column;
@@ -76,14 +89,62 @@ section {
   margin-bottom: 20px;
 }
 
-.logo {
-  border-radius: 50%;
-  max-width: 150px; /* Ajusta el tamaño según tus necesidades */
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-h1 {
-  font-size: 40px;
-  font-style: italic;
-  font-weight: bold;
+/* Animaciones para los formularios */
+.login-form-animation {
+  animation: fadeIn 1s ease-out; /* Animación de aparición para el formulario de login */
 }
 
+.register-form-animation {
+  animation: fadeIn 1s ease-out; /* Animación de aparición para el formulario de registro */
+}
+
+/* Animación de pulso para los botones */
+.btn-animation {
+  animation: pulse 1.5s ease-out; /* Animación de pulso para los botones al inicio */
+}
+
+/* Duración única para la animación de pulso */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Fondo de partículas animadas */
+@keyframes particles {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+/* Fondo animado */
+section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+  opacity: 0.5;
+  animation: particles 10s linear infinite;
+}

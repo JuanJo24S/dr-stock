@@ -8,7 +8,7 @@ body {
   background: linear-gradient(to right, #f7f7f7, #eaeaea);
 }
 
-.table-container, .client-info, .add-products {
+.table-container, .client-form .card, .add-products {
   background: white;
   border-radius: 10px;
   padding: 1rem;
@@ -40,6 +40,9 @@ h3 {
   max-height: 150px;
   overflow-y: auto;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  position: absolute;
+  background: white;
 }
 
 .autocomplete-item:hover {
@@ -48,22 +51,33 @@ h3 {
 
 .add-btn, .remove-btn {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .add-btn:hover, .remove-btn:hover {
   transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
 }
 
-.table-container h3, .client-info h3, .add-products h3 {
-  animation: fadeIn 1.5s ease-out;
+.low-stock {
+  color: red;
+  font-weight: bold;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.client-info input {
+  border: 1px solid #ced4da;
+}
+
+.client-info input:focus {
+  border-color: #007bff;
+}
+
+.low-stock{
+  color: orange;
+  font-weight: bold;
+}
+
+.outOfStock{
+  color: red;
+  font-weight: bold;
 }

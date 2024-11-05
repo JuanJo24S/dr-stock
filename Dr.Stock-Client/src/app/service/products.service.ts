@@ -24,6 +24,10 @@ export class ProductsService {
     return this.http.delete<void>(`http://localhost:8080/api/product/delete/${id}`);
   }
 
+  updateProducts(products: Product[]) {
+    return this.http.put<void>('http://localhost:8080/api/product/update-batch', products);
+  }
+
 
 
 

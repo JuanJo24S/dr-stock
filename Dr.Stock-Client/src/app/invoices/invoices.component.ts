@@ -5,7 +5,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductsService } from '../service/products.service';
 import { Invoice } from '../model/invoice.interface';
-import { InvoiceService } from '../service/invoice.service';
+import { jsPDF } from 'jspdf';
+import 'jspdf-autotable';
+
 
 @Component({
   selector: 'app-invoices',
@@ -18,13 +20,15 @@ export default class InvoicesComponent implements OnInit {
 
   selectedProductTemp: Product | null = null; // Para almacenar temporalmente el producto seleccionado
 
+  cantCounterArray: number[] = [];
+
   // List of products for invoicing
   productsList: any[] = [];
 
   // Focus state of the search input
   isInputFocused: boolean = false;
 
-  // Filtered list of products based on search query
+  // Filtered list of products based on search query | null
   filteredProducts: any[] = [];
 
   // Invoice table data
@@ -45,17 +49,25 @@ export default class InvoicesComponent implements OnInit {
   // Invoice data
   id: number | null = null;
   productName: string = '';
-  cant: number | null = null;
+  cant: number | null = 1;
   price: number = 0;
   totalPriceUnity: number = 0;
   total: number = 0;
   invoiceDate: Date = new Date();
 
+  //Client data
+  clientName: string = '';
+  clientPhone: number | null = null;
+  clientEmail: string = '';
+  clientCity: string = '';
+
+  productToInvoide:  Product[] = [];
+
   constructor(
     private productsService: ProductsService ) {}
 
   getTotalPriceUnity(product: Product): number {
-      return product.price * (this.cant || 0); // Calcula el total por unidad (precio * cantidad)
+      return product.price * (this.cant || 1); // Calcula el total por unidad (precio * cantidad)
   }
 
   calculateTotal(): void {
@@ -88,12 +100,6 @@ export default class InvoicesComponent implements OnInit {
     });
   }
 
-  // Marks the search input as focused
-  onFocus() {
-    this.isInputFocused = true;
-  }
-
-
   selectProduct(product: Product) {
     this.selectedProductTemp = product; // Guarda el producto seleccionado temporalmente
     this.search = `${product.id} - ${product.name}`;
@@ -104,17 +110,41 @@ export default class InvoicesComponent implements OnInit {
 
 // Agrega este método para manejar el evento del botón "Agregar"
 addProduct() {
-  if (this.selectedProductTemp) {
-      const newProductInvoice = this.dataInvoice(this.selectedProductTemp);
-      this.selectedProduct.push(newProductInvoice); // Agrega el producto a la lista de productos seleccionados
-      this.calculateTotal(); // Recalcula el total de la factura
-      // Reinicia el valor de cantidad y el producto seleccionado temporalmente
-      this.cant = null;
-      this.search = '';
-      this.selectedProductTemp = null; // Limpia el producto temporal
-      this.productName = ''; // Limpia el campo de búsqueda
+
+  if (this.selectedProductTemp?.stockAmount === null) {return}
+
+
+  if (!this.selectedProductTemp) {
+    return alert("Debe seleccionar un producto.");
   }
+
+  if (this.selectedProductTemp.stockAmount === 0) {
+    return alert("Este producto no tiene stock disponible.");
+  }
+
+  if (this.cant === null || this.cant <= 0) {
+    return alert("La cantidad debe ser mayor a 0");
+  }
+
+  if (this.selectedProductTemp.stockAmount < this.cant) {
+    return alert("No hay stock suficiente para este producto");
+  }
+
+  console.log("Cantidad en stock:", this.selectedProductTemp.stockAmount);
+
+  const newProductInvoice = this.dataInvoice(this.selectedProductTemp);
+  this.selectedProduct.push(newProductInvoice); // Agrega el producto a la lista de productos seleccionados
+  this.cantCounterArray.push(newProductInvoice.cant); // Agrega la cantidad al contador de cantidades
+  this.calculateTotal(); // Recalcula el total de la factura
+
+  // Reinicia el valor de cantidad y el producto seleccionado temporalmente
+  this.cant = 1;
+  this.search = '';
+  this.selectedProductTemp = null; // Limpia el producto temporal
+  this.productName = ''; // Limpia el campo de búsqueda
 }
+
+
 
 removeProduct(product: Product) {
   // Filtra el producto que se desea eliminar de la lista seleccionada
@@ -124,6 +154,42 @@ removeProduct(product: Product) {
   // Recalcula el total después de eliminar el producto
   this.calculateTotal();
 }
+
+updateInventoryAfterSale() {
+  const productosActualizados: Product[] = []; // Almacena solo los productos que necesitan actualización
+
+  this.selectedProduct.forEach((soldProduct, index) => {
+    // Encuentra el producto en el inventario
+    const inventoryProduct = this.productsList.find(product => product.id === soldProduct.id) as Product;
+
+    // Si el producto existe en el inventario y el índice es válido
+    if (inventoryProduct && this.cantCounterArray[index] !== undefined) {
+      const quantitySold = this.cantCounterArray[index];
+
+      // Resta la cantidad vendida del inventario
+      inventoryProduct.stockAmount = (inventoryProduct.stockAmount || 0) - quantitySold;
+
+      // Asegúrate de que la cantidad no sea negativa
+      if (inventoryProduct.stockAmount < 0) {
+        inventoryProduct.stockAmount = 0;
+      }
+
+      // Agrega el producto actualizado a la lista
+      productosActualizados.push(inventoryProduct);
+
+      // Muestra el cambio en la consola
+      console.log(`Producto ${inventoryProduct.name}: cantidad restante en inventario es ${inventoryProduct.stockAmount}`);
+    }
+  });
+
+  // Actualizar solo los productos modificados en la base de datos
+  productosActualizados.forEach(product => {
+    this.productsService.updateProduct(product.id || 0, product).subscribe(response => {
+      console.log("Producto actualizado en la base de datos", response);
+    });
+  });
+}
+
 
 
 
@@ -145,6 +211,82 @@ removeProduct(product: Product) {
       invoiceDate: new Date(),
     };
   }
+
+  clearFinalFields(){
+    this.clientName = '';
+    this.clientPhone = null;
+    this.clientEmail = '';
+    this.clientCity = '';
+
+    this.selectedProduct = [];
+  }
+
+  generateInvoicePDF(): void {
+    const doc = new jsPDF();
+
+    // Título
+    doc.setFontSize(18);
+    doc.text('Recibo de venta', 80, 10);
+
+    // Información de la factura
+    doc.setFontSize(12);
+    const startY = 30; // Posición inicial en Y
+    const offset = 10; // Espaciado entre líneas
+
+    // Fecha
+    doc.text(`Fecha: ${this.invoiceDate.toLocaleDateString()}`, 14, startY);
+
+    // Nombre y Teléfono
+    doc.text(`Nombre: ${this.clientName || "N/A"}`, 14, startY + offset);
+    doc.text(`Teléfono: ${this.clientPhone ? this.clientPhone.toString() : 'N/A'}`, 140, startY + offset);
+
+    // Email y Ciudad
+    doc.text(`Email: ${this.clientEmail || 'N/A'}`, 14, startY + offset * 2);
+    doc.text(`Ciudad: ${this.clientCity || 'N/A'}`, 140, startY + offset * 2);
+
+    // Tabla de productos
+    (doc as any).autoTable({
+        head: [['#', 'Producto', 'Precio Unitario', 'Cantidad', 'Subtotal']],
+        body: this.selectedProduct.map((product, index) => [
+            index + 1,
+            product.productName,
+            this.formatCurrency(product.price),  // Formato correcto
+            product.cant,
+            this.formatCurrency(product.total)   // Formato correcto
+        ]),
+        startY: startY + offset * 3 + 10, // Posición después de la información del cliente
+        theme: 'striped',
+        headStyles: { fillColor: [60, 141, 188] },
+    });
+
+    // Total
+    const finalY = (doc as any).lastAutoTable.finalY + 10;
+    doc.text(`Total: ${this.formatCurrency(this.total)}`, 14, finalY); // Usa el formato correcto
+
+    // Convertir el PDF a Blob
+    const pdfBlob = doc.output('blob');
+
+    // Crear una URL temporal para el Blob y abrirla en una nueva pestaña
+    const pdfURL = URL.createObjectURL(pdfBlob);
+    window.open(pdfURL);
+
+    this.updateInventoryAfterSale();
+    this.clearFinalFields();
+}
+
+
+
+
+  // Método para formatear precios
+  private formatCurrency(value: number): string {
+      return new Intl.NumberFormat('es-ES', {
+          style: 'currency',
+          currency: 'EUR', // Puedes ajustar esto a 'USD' o a la moneda que necesites
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+      }).format(value).replace('€', '$'); // Reemplaza el símbolo del euro por el dólar
+  }
+
 
 
 }

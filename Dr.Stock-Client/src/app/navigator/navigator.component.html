@@ -6,22 +6,41 @@
         Dr.Stock
       </a>
       <div class="user-profile d-flex align-items-center">
-        <h2 class="text-white mb-0 me-2 user-icon"><i class="bi bi-people"></i></h2>
+        <h2 class="text-white mb-0 me-2 user-icon">
+          <i class="bi bi-people"></i>
+        </h2>
         <span class="username text-white me-2 username-animation">{{userName}}</span>
-        <span class="role text-white me-3 role-animation">{{role}}</span>
+        <span class="role me-3 role-animation" style="color: rgb(163, 163, 163);">{{role}}</span>
+        <span>
+          <button class="btn-settings" *ngIf="isAdmin" (click)="goToAdminControl()">
+            <i class="bi bi-gear gear-icon"></i>
+          </button>
+        </span>
         <button class="btn btn-danger logout-animation" (click)="logOut()">Cerrar Sesión</button>
       </div>
     </div>
+
     <div class="separator-container">
       <div class="separator"></div>
     </div>
+
     <div class="button-container d-flex justify-content-center mt-3 nav-buttons">
-      <button class="btn btn-inventory mx-2 btn-animation" (click)="goToHomeComponent()">
-        <span class="btn-text">Inventario</span>
-      </button>
-      <button class="btn btn-sales mx-2 btn-animation" (click)="goToInvoices()">
-        <span class="btn-text">Ventas</span>
-      </button>
+      <ng-container *ngIf="!onAdminRoute; else adminButtons">
+        <button class="btn btn-inventory mx-2 btn-animation" (click)="goToHomeComponent()">Inventario</button>
+        <button class="btn btn-sales mx-2 btn-animation" (click)="goToInvoices()">Ventas</button>
+        <button class="btn btn-gestion mx-2 btn-animation" (click)="goToManagement()">Gestión</button>
+      </ng-container>
+      <ng-template #adminButtons>
+        <button class="btn btn-back mx-2 btn-animation" (click)="goBack()">
+          <i class="bi bi-arrow-left-circle"></i>
+        </button>
+        <button class="btn btn-user-control mx-2 btn-animation" (click)="toggleFormUserControll()">
+          <i class="bi bi-person-fill-gear"></i> Control de usuarios
+        </button>
+        <button class="btn btn-business-control mx-2 btn-animation" (click)="toggleFormBusinessControll()">
+          <i class="bi bi-building-fill-gear"></i> Control de empresa
+        </button>
+      </ng-template>
     </div>
   </div>
 </nav>

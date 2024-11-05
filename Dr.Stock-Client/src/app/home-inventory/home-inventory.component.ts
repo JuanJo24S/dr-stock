@@ -36,11 +36,36 @@ export default class HomeInventoryComponent implements OnInit {
 
   editProductCheck: boolean = false;
 
+  isInputFocused: boolean = false;
+
   filteredProducts: any[] = [];
+
+  suggestedPriceModal: boolean = false;
 
   role: string = '';
 
+  unitCost: number | null = null;
+
+  benefitMargin: number | null = null;
+
   constructor(private productsService: ProductsService, private authService: AuthService) {}
+
+  sendSuggestedPrice(){
+
+    if(this.unitCost === null || this.benefitMargin === null) { return; }
+
+    this.price = this.calculateSuggestedPrice(this.unitCost, this.benefitMargin);
+    this.closeSuggestionModal();
+  }
+
+
+  openSuggestionModal(){
+    this.suggestedPriceModal = true;
+  }
+
+  closeSuggestionModal(){
+    this.suggestedPriceModal = false;
+  }
 
   // Método para filtrar productos a medida que el usuario escribe
   filterProducts() {
@@ -57,6 +82,7 @@ export default class HomeInventoryComponent implements OnInit {
     this.productsService.list().subscribe({
       next: (products: Product[]) => {
         this.productsList = products;
+        this.id = this.productsList.length + 1;
         console.log('Productos obtenidos:', this.productsList); // Imprimir los productos en la consola
       },
       error: (error) => {
@@ -107,6 +133,7 @@ export default class HomeInventoryComponent implements OnInit {
       return;
     }
 
+
     this.productsService.deleteProduct(id).subscribe({
       next: () => {
         console.log('Producto eliminado exitosamente', id);
@@ -135,6 +162,7 @@ export default class HomeInventoryComponent implements OnInit {
     this.stockAmount = product.stockAmount;
     this.category = product.category;
     this.provider = product.provider;
+    this.isInputFocused = false;
   }
 
   // Method to confirm delete product
@@ -153,7 +181,7 @@ export default class HomeInventoryComponent implements OnInit {
 
   clearFields() {
     this.search = '';
-    this.id = this.productsList.length + 1;
+    this.id = this.id;
     this.name = '';
     this.description = '';
     this.price = 0;
@@ -180,6 +208,10 @@ export default class HomeInventoryComponent implements OnInit {
     },
   })
 
+}
+
+private calculateSuggestedPrice(cost: number, margin: number): number {
+  return Math.round(cost / (1-(margin/100)));
 }
 
 

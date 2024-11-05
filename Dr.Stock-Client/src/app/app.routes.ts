@@ -17,5 +17,14 @@ export const routes: Routes = [
   {
     path: 'invoices',
     loadComponent: () => import('./invoices/invoices.component'),
-  }
+  },
+  {
+    path: 'admin-controll',
+    loadComponent: () => import('./admin-controll/admin-controll.component'),
+  },
+
+  {
+    path: 'management',
+    loadComponent: () => import('./management/management.component'),
+  },
 ];

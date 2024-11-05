@@ -10,9 +10,6 @@ import { CommonModule } from '@angular/common';
   imports: [FormsModule, CommonModule],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
-  host: {
-    ngSkipHydration: '',
-  },
 })
 export default class AuthComponent implements OnInit {
 
@@ -22,8 +19,6 @@ export default class AuthComponent implements OnInit {
   role: string = '';
   password: string = '';
   confirmPassword: string = '';
-
-  users: any[] = []; // Array for list of users
 
   isLoginForm = true; // Controll form to show
   showLoginError = false; // Error alert
@@ -80,19 +75,6 @@ export default class AuthComponent implements OnInit {
   }
 
 
-  // load users method
-  loadUsers() {
-    this.authService.list().subscribe({
-      next: (users: any[]) => {
-        this.users = users;
-        console.log('Usuarios obtenidos:', this.users); // Print users in console
-      },
-      error: (error) => {
-        console.error('Error al obtener usuarios:', error); // Error handling
-      },
-    });
-  }
-
   // Method to redirect to HomeInventoryComponent
   goToHomeInventory() {
     this.router.navigate(['/home-inventory']);
@@ -117,7 +99,6 @@ export default class AuthComponent implements OnInit {
 
   // Initializer
   ngOnInit(): void {
-    this.loadUsers();
   }
 
   // interface for login
@@ -135,4 +116,5 @@ export default class AuthComponent implements OnInit {
       password: this.password,
     };
   }
+
 }

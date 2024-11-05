@@ -8,8 +8,6 @@ import { catchError, throwError, tap } from 'rxjs';
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private id: number | null = null;
-  private rol: string ='';
 
   // Login method, make the request to the backend
   login(account: User) {
@@ -26,14 +24,28 @@ export class AuthService {
     );
   }
 
+  // Sing up method, make the request to the backend
+  createAccount(user: User) {
+    return this.http.post<User>('http://localhost:8080/api/auth/create', user).pipe(
+      catchError((error) => {
+        console.error('Creación de cuenta error', error);
+        return throwError(error);
+      })
+    );
+  }
   // Método para establecer el ID
   private setId(id: number) {
-    this.id = id;
+    if (typeof window !== 'undefined' && window.localStorage) { // Comprobación de entorno
+      localStorage.setItem('currentUserId', id.toString());
+    }
   }
 
-  // Método para obtener el ID
-  getId() {
-    return this.id;
+  getId(): number | null {
+    if (typeof window !== 'undefined' && window.localStorage) { // Comprobación de entorno
+      const id = localStorage.getItem('currentUserId');
+      return id ? +id : null;
+    }
+    return null; // Devuelve null si no está en un entorno de navegador
   }
 
 
@@ -42,18 +54,10 @@ export class AuthService {
     return this.http.get<User>(`http://localhost:8080/api/account/getUser/${id}`);
   }
 
-  // Sing up method, make the request to the backend
-  createAccount(account: User) {
-    return this.http.post<User>('http://localhost:8080/api/auth/signUp', account).pipe(
-      catchError((error) => {
-        console.error('Creación de cuenta error', error);
-        return throwError(error);
-      })
-    );
+
+  changePassword(id: number, user: User){
+    return this.http.put<User>(`http://localhost:8080/api/auth/changePassword/${id}`, user);
   }
 
-  // List method, make the request to the backend to get all users
-  list() {
-    return this.http.get<User[]>('http://localhost:8080/api/account');
-  }
+
 }
