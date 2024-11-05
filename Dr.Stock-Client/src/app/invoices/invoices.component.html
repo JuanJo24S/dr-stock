@@ -35,7 +35,7 @@
     </div>
 
     <!-- Columna de Información del Cliente y Agregar Productos -->
-    <div class="col-md-4 client-form">
+    <div class="col-md-4 client-form" style="padding: 0 2% 2%   ;">
       <div class="card">
         <div class="card-body">
           <form>
@@ -69,7 +69,8 @@
               <div class="row mb-3">
                 <div class="col-md-6">
                   <label for="productId" class="form-label">Buscar Producto</label>
-                  <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search" (input)="filterProducts()" placeholder="Busca y selecciona" (focus)="isInputFocused = true" required>
+                  <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search" (input)="filterProducts()"
+                   placeholder="Busca y selecciona" (focus)="isInputFocused = true" autocomplete="off" required>
                   <ul class="autocomplete-list list-group mt-2" *ngIf="isInputFocused">
                     @for (product of filteredProducts; track product.id) {
                       <li class="list-group-item autocomplete-item" (click)="selectProduct(product)">

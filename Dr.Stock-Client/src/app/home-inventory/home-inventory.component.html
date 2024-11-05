@@ -57,9 +57,9 @@
           <div class="form-inline mb-3 position-relative">
             <label class="exclude" for="productId">Buscar:</label>
             <input class="exclude form-control" type="text" id="productId" [(ngModel)]="search" name="search"
-              [disabled]="!editProductCheck" (input)="filterProducts()" (click)="isInputFocused = true" placeholder="Buscar producto por ID o nombre" />
-            <ul class="autocomplete-list" *ngIf="filteredProducts && isInputFocused">
-              <li *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
+              [disabled]="!editProductCheck" (input)="filterProducts()" (click)="isInputFocused = true" autocomplete="off" placeholder="Buscar producto por ID o nombre" />
+            <ul class="autocomplete-list list-group mt-2" *ngIf="filteredProducts && isInputFocused">
+              <li  class="list-group-item autocomplete-item " *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
                 <span class="highlight">{{ product.id }}</span> - {{ product.name }}
               </li>
             </ul>

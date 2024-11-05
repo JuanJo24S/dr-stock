@@ -49,6 +49,12 @@ h3 {
   background-color: #f0f0f0;
 }
 
+.highlight{
+  color: blue;
+  font-weight: bold;
+}
+
+
 .add-btn, .remove-btn {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s, box-shadow 0.3s;

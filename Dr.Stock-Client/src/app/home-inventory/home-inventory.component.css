@@ -33,6 +33,25 @@
   padding-top: 10px;
 }
 
+.autocomplete-list {
+  max-height: 150px;
+  overflow-y: auto;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  position: absolute;
+  background: white;
+}
+
+.autocomplete-item:hover {
+  background-color: #f0f0f0;
+}
+
+.highlight{
+  color: blue;
+  font-weight: bold;
+}
+
+
 /* Contenedor del formulario */
 .product-form-container {
   border: 1px solid #e0e0e0;
