@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @CrossOrigin
@@ -64,5 +65,16 @@ public class ProductController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();  // Manejo de otros errores
         }
     }
+
+    @PutMapping("/update-batch")
+    public ResponseEntity<Void> updateProductsBatch(@RequestBody List<Product> products) {
+        try {
+            productService.updateProductsBatch(products);
+            return ResponseEntity.ok().build(); // Retorna HTTP 200 OK
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 
 }

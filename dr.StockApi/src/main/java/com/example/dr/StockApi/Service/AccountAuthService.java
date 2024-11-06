@@ -28,4 +28,18 @@ public class AccountAuthService {
         account.setPassword(passwordEncoder.encode(account.getPassword())); // Codificar la contraseña antes de guardar
         return accountRepository.save(account);
     }
+
+    public Account changePassword(Integer accountId, Account  form) {
+        // Buscar la cuenta por ID
+        Account accountFromDb = accountRepository.findById(accountId).orElse(null);
+        if (accountFromDb == null) {
+            return null; // Cuenta no encontrada
+        }
+        accountFromDb.setPassword(passwordEncoder.encode(form.getPassword()));
+        return accountRepository.save(accountFromDb);
+    }
+
+
+
+
 }

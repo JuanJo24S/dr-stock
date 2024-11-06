@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin
 @AllArgsConstructor
 @RequestMapping("/api/invoice")
-@RestController
+@RestController 
 public class InvoiceController {
 
     private InvoiceService invoiceService;

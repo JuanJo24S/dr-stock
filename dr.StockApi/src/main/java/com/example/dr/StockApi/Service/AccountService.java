@@ -63,8 +63,8 @@ public class AccountService implements UserDetailsService {
 
         return accountRepository.save(accountFromDb);
     }
-
-
+    
+    
     //Delete user method
     public void deleteAccount(Integer id) {
         Account accountFromDb = findById(id);

@@ -5,6 +5,8 @@ import com.example.dr.StockApi.Repository.ProductRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @AllArgsConstructor
 @Service
 public class ProductService {
@@ -47,6 +49,23 @@ public class ProductService {
     public void deleteProduct(Integer id) {
         Product productFromDb = findById(id);
         productRepository.delete(productFromDb);
+    }
+
+    public void updateProductsBatch(List<Product> products) {
+        for (Product updatedProduct : products) {
+            Product existingProduct = findById(updatedProduct.getId());
+
+            if (existingProduct != null) {
+                existingProduct.setStockAmount(updatedProduct.getStockAmount());
+                existingProduct.setName(updatedProduct.getName());
+                existingProduct.setDescription(updatedProduct.getDescription());
+                existingProduct.setPrice(updatedProduct.getPrice());
+                existingProduct.setCategory(updatedProduct.getCategory());
+                existingProduct.setProvider(updatedProduct.getProvider());
+
+                productRepository.save(existingProduct); // Guarda cada producto actualizado
+            }
+        }
     }
 
 }

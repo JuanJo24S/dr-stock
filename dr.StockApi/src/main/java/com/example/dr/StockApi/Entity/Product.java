@@ -19,7 +19,7 @@ public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private Long id ;
+    private Integer id ;
 
     @NonNull
     private String name;
