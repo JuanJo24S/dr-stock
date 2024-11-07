@@ -1,7 +1,7 @@
-<section class="container-fluid">
+<section class="container-fluid" style="margin-top: 1%;">
   <div class="row justify-content-md-center">
     <!-- Contenedor de la tabla -->
-    <div class="col-lg-8 col-md-10 col-sm-12 table-container mb-4">
+    <div class="col-lg-7 col-md-10 col-sm-12 table-container mb-4" style="margin-right: 1%;">
       <div class="table-responsive">
         <table class="table table-light table-striped table-hover text-center">
           <thead class="table-dark table-fixed">
@@ -35,7 +35,7 @@
               <td>{{ product.category }}</td>
               <td>{{ product.provider }}</td>
               <td *ngIf="role === 'Admin'">
-                <button class="btn btn-danger btn-sm" (click)="confirmDelete(product.id)" title="Eliminar producto">
+                <button class="btn btn-danger btn-sm " (click)="openConfirmModal(product.id)" title="Eliminar producto">
                   <i class="bi bi-trash3"></i>
                 </button>
               </td>
@@ -44,7 +44,12 @@
           </tbody>
         </table>
       </div>
-      <pagination-controls class="page-navigation" (pageChange)="p = $event"></pagination-controls>
+      <div class="d-flex justify-content-center mt-3">
+        <pagination-controls class="page-navigation" (pageChange)="p = $event"
+        previousLabel="Anterior"
+        nextLabel="Siguiente"
+        [responsive]="true"></pagination-controls>
+      </div>
     </div>
 
     <!-- Contenedor del formulario -->
@@ -53,19 +58,36 @@
         <h2 class="text-center">{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
       </div>
       <div class="product-body">
-        <form (ngSubmit)="conditionalProduct()">
+        <form (ngSubmit)="conditionalProduct()" #productForm="ngForm">
           <div class="form-inline mb-3 position-relative">
             <label class="exclude" for="productId">Buscar:</label>
-            <input class="exclude form-control" type="text" id="productId" [(ngModel)]="search" name="search"
-              [disabled]="!editProductCheck" (input)="filterProducts()" (click)="isInputFocused = true" autocomplete="off" placeholder="Buscar producto por ID o nombre" />
+            <input
+              class="exclude form-control"
+              type="text"
+              id="productId"
+              [(ngModel)]="search"
+              name="search"
+              [disabled]="!editProductCheck"
+              (input)="filterProducts()"
+              (click)="isInputFocused = true"
+              autocomplete="off"
+              placeholder="Buscar producto por ID o nombre"
+              required
+            />
             <ul class="autocomplete-list list-group mt-2" *ngIf="filteredProducts && isInputFocused">
-              <li  class="list-group-item autocomplete-item " *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
+              <li class="list-group-item autocomplete-item" *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
                 <span class="highlight">{{ product.id }}</span> - {{ product.name }}
               </li>
             </ul>
             <div class="form-check">
-              <input class="form-check-input exclude" type="checkbox" id="flexCheckDefault" (click)="toggleEdit()"
-                name="checkbox" [(ngModel)]="editProductCheck" />
+              <input
+                class="form-check-input exclude"
+                type="checkbox"
+                id="flexCheckDefault"
+                (click)="toggleEdit()"
+                name="checkbox"
+                [(ngModel)]="editProductCheck"
+              />
               <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
             </div>
           </div>
@@ -77,16 +99,42 @@
             </div>
             <div class="col-12 mb-2">
               <label for="name">Nombre del producto:</label>
-              <input class="form-control" type="text" id="name" [(ngModel)]="name" name="productName" required placeholder="Ej: Nombre del producto" />
+              <input
+                class="form-control"
+                type="text"
+                id="name"
+                [(ngModel)]="name"
+                name="productName"
+                required
+                minlength="3"
+                placeholder="Ej: Nombre del producto"
+              />
             </div>
             <div class="col-12 mb-2">
               <label for="description">Descripción:</label>
-              <textarea class="form-control" id="description" [(ngModel)]="description" name="productDescription" placeholder="Descripción del producto"></textarea>
+              <textarea
+                class="form-control"
+                id="description"
+                [(ngModel)]="description"
+                name="productDescription"
+                placeholder="Descripción del producto"
+                maxlength="255"
+              ></textarea>
             </div>
             <div class="col-md-6 mb-2">
               <label for="price">Precio:</label>
               <div class="input-group price-input-group">
-                <input class="form-control" type="number" id="price" [(ngModel)]="price" name="productPrice" required placeholder="Ej: 19.99" />
+                <input
+                  class="form-control"
+                  type="number"
+                  id="price"
+                  [(ngModel)]="price"
+                  name="productPrice"
+                  required
+                  min="1  "
+                  step="0.01"
+                  placeholder="Ej: 19.99"
+                />
                 <button class="btn btn-outline-info suggest-btn" type="button" title="Precio sugerido" (click)="openSuggestionModal()">
                   <i class="bi bi-lightbulb"></i>
                 </button>
@@ -94,21 +142,49 @@
             </div>
             <div class="col-md-6 mb-2">
               <label for="stock">Stock:</label>
-              <input class="form-control" type="number" id="stock" [(ngModel)]="stockAmount" name="productStock" required placeholder="Ej: 100" />
+              <input
+                class="form-control"
+                type="number"
+                id="stock"
+                [(ngModel)]="stockAmount"
+                name="productStock"
+                required
+                min="1"
+                placeholder="Ej: 100"
+              />
             </div>
             <div class="col-md-6 mb-2">
               <label for="category">Categoría:</label>
-              <input class="form-control" type="text" id="category" [(ngModel)]="category" name="productCategory" placeholder="Ej: Electrónica" />
+              <input
+                class="form-control"
+                type="text"
+                id="category"
+                [(ngModel)]="category"
+                name="productCategory"
+                placeholder="Ej: Electrónica"
+                required
+              />
             </div>
             <div class="col-md-6 mb-2">
               <label for="provider">Proveedor:</label>
-              <input class="form-control" type="text" id="provider" [(ngModel)]="provider" name="productProvider" placeholder="Ej: Proveedor S.A." />
+              <input
+                class="form-control"
+                type="text"
+                id="provider"
+                [(ngModel)]="provider"
+                name="productProvider"
+                placeholder="Ej: Proveedor S.A."
+                required
+              />
             </div>
           </div>
+
           <div class="product-footer d-flex justify-content-between">
-            <button class="btn btn-secondary" type="button" (click)="clearFields()">Cancelar</button>
-            <button class="btn btn-primary" type="submit">
+            <button class="btn btn-secondary" type="button" (click)="clearFields()">
+              <i class="bi bi-x-circle text-dark fs-5"></i> Cancelar</button>
+            <button class="btn btn-primary" type="submit" [disabled]="!productForm.valid">
               {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
+              <i class="bi bi-plus-circle text-light fs-5"></i>
             </button>
           </div>
         </form>
@@ -117,27 +193,62 @@
   </div>
 
   <!-- Modal -->
-  <div class="modal" tabindex="-1" role="dialog" [ngClass]="{'show d-block': suggestedPriceModal}">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Sugerir Precio</h5>
-          <button type="button" class="close" (click)="closeSuggestionModal()">
-            <span>&times;</span>
-          </button>
-        </div>
-        <div class="modal-body">
-          <label for="costPerUnit">Costo por unidad:</label>
+<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{'show d-block': suggestedPriceModal}" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalTitle">Sugerir Precio</h5>
+        <button type="button" class="close" (click)="closeSuggestionModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="costPerUnit" class="form-label">Costo por unidad:</label>
           <input type="number" id="costPerUnit" class="form-control" [(ngModel)]="unitCost" placeholder="Ingrese costo bruto por unidad" />
+        </div>
 
-          <label for="profitMargin">Margen de beneficio (%):</label>
+        <div class="mb-3">
+          <label for="profitMargin" class="form-label">Margen de beneficio (%):</label>
           <input type="number" id="profitMargin" class="form-control" [(ngModel)]="benefitMargin" placeholder="Ingrese margen de beneficio" />
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeSuggestionModal()">Cerrar</button>
-          <button type="button" class="btn btn-primary" (click)="sendSuggestedPrice()">Enviar</button>
-        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeSuggestionModal()" aria-label="Cerrar sugerencia de precio">
+          <i class="bi bi-x-circle" aria-hidden="true"></i> Cerrar
+        </button>
+        <button type="button" class="btn btn-success" (click)="sendSuggestedPrice()" aria-label="Enviar sugerencia de precio">
+          <i class="bi bi-send" aria-hidden="true"></i> Enviar
+        </button>
       </div>
     </div>
   </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{'show d-block': confirmModal}" aria-labelledby="confirmModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-white">
+        <h5 class="modal-title" id="confirmModalTitle">Confirmación</h5>
+        <button type="button" class="close" (click)="closeConfirmModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar este producto?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeConfirmModal()" aria-label="Cancelar">
+          <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()" aria-label="Eliminar producto">
+          <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 </section>

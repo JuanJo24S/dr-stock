@@ -3,31 +3,34 @@
     <img src="../../assets/DR.stock-logo.jpg" alt="Logo" class="logo" />
     <h1 class="title">Dr.Stock</h1>
   </div>
-  <button (click)="toggleForm()" class="btn btn-light switchBtn">
-    Switch to {{ isLoginForm ? 'Register' : 'Login' }}
+  <button (click)="toggleForm()" class="btn btn-light switchBtn" *ngIf="false">
+    Ir a {{ isLoginForm ? 'crear cuenta' : 'Iniciar sesión' }}
   </button>
   <!-- Login form -->
-  <div *ngIf="isLoginForm" class="form-container login-form-animation">
-    <h2 class="text-center mb-4">Login</h2>
+  <form *ngIf="isLoginForm" class="form-container login-form-animation" (ngSubmit)="login()">
+    <h2 class="text-center mb-4">Inicio</h2>
     <div class="input-group mb-3">
       <span class="input-group-text"><i class="bi bi-people"></i></span>
-      <input type="number" class="form-control" placeholder="Id" aria-label="Id" [(ngModel)]="id" required>
+      <input type="number" class="form-control" placeholder="Id" aria-label="Id" [(ngModel)]="id" name="id" required>
     </div>
     <div class="input-group mb-3">
       <span class="input-group-text"><i class="bi bi-lock"></i></span>
-      <input type="password" class="form-control" placeholder="Password" aria-label="Password" [(ngModel)]="password" required>
+      <input type="password" class="form-control" placeholder="Contraseña" aria-label="Password" [(ngModel)]="password"
+        name="password" required>
     </div>
     <div *ngIf="showLoginError" class="text-danger text-center mb-3">
-      <p>Incorrect Id or password</p>
+      <p>Id o contraseña incorrecta </p>
     </div>
-    <button class="btn btn-primary w-100 btn-animation" (click)="login()">Submit</button>
-  </div>
+    <button type="submit" class="btn btn-primary w-100 btn-animation">Entrar</button>
+  </form>
+
   <!-- Register form -->
   <div *ngIf="!isLoginForm" class="form-container register-form-animation">
     <h2 class="text-center mb-4">Register</h2>
     <div class="input-group mb-3">
       <span class="input-group-text"><i class="bi bi-person-plus"></i></span>
-      <input type="text" class="form-control" placeholder="Username" aria-label="Username" [(ngModel)]="userName" required>
+      <input type="text" class="form-control" placeholder="Username" aria-label="Username" [(ngModel)]="userName"
+        required>
     </div>
     <select class="form-select mb-4" aria-label="Role" [(ngModel)]="role" required>
       <option value="">Select a role</option>
@@ -36,16 +39,18 @@
     </select>
     <div class="input-group mb-3">
       <span class="input-group-text"><i class="bi bi-lock"></i></span>
-      <input type="password" class="form-control" placeholder="Password" aria-label="Password" [(ngModel)]="password" required>
+      <input type="password" class="form-control" placeholder="Password" aria-label="Password" [(ngModel)]="password"
+        required>
     </div>
     <div class="input-group mb-3">
       <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-      <input type="password" class="form-control" placeholder="Confirm password" aria-label="Password" [(ngModel)]="confirmPassword" required>
+      <input type="password" class="form-control" placeholder="Confirm password" aria-label="Password"
+        [(ngModel)]="confirmPassword" required>
     </div>
     <div *ngIf="password !== confirmPassword && confirmPassword.length > 0" class="text-danger text-center">
       <p>Passwords do not match!</p>
     </div>
-    <button class="btn btn-primary w-100 btn-animation" (click)="signUp()"
+    <button type="submit" class="btn btn-primary w-100 btn-animation" (click)="signUp()"
       [disabled]="password !== confirmPassword || !userName || !role || !password || !confirmPassword">
       Submit
     </button>

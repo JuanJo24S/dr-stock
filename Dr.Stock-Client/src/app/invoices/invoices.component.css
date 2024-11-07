@@ -4,8 +4,7 @@ body {
 }
 
 .sectionForm {
-  padding: 2rem;
-  background: linear-gradient(to right, #f7f7f7, #eaeaea);
+  padding: 1%;
 }
 
 .table-container, .client-form .card, .add-products {
@@ -64,6 +63,41 @@ h3 {
   transform: translateY(-3px);
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
 }
+/* Estilo para el botón de generar PDF */
+button.btn-primary {
+  background-color: #007bff;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+/* Efecto hover para el botón */
+button.btn-primary:hover {
+  background-color: #0056b3;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Efecto focus (cuando el botón está en foco) */
+button.btn-primary:focus {
+  outline: none;
+  box-shadow: 0 0 10px rgba(38, 143, 255, 0.8);
+}
+
+/* Estilo para el icono dentro del botón */
+button.btn-primary i {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
 
 .low-stock {
   color: red;

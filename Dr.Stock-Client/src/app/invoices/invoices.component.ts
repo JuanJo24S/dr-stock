@@ -63,8 +63,22 @@ export default class InvoicesComponent implements OnInit {
 
   productToInvoide:  Product[] = [];
 
+  alertModal: boolean = false;  // Variable para controlar la visibilidad del modal
+  alertMessage: string = '';
+
   constructor(
     private productsService: ProductsService ) {}
+
+    openAlertModal(message: string): void {
+      this.alertMessage = message;
+      this.alertModal = true;
+    }
+
+    // Método para cerrar el modal
+    closeAlertModal(): void {
+      this.alertModal = false;
+      this.alertMessage = '';  // Limpia el mensaje al cerrar el modal
+    }
 
   getTotalPriceUnity(product: Product): number {
       return product.price * (this.cant || 1); // Calcula el total por unidad (precio * cantidad)
@@ -115,19 +129,19 @@ addProduct() {
 
 
   if (!this.selectedProductTemp) {
-    return alert("Debe seleccionar un producto.");
+    return this.openAlertModal('Producto no seleccionado'); return
   }
 
   if (this.selectedProductTemp.stockAmount === 0) {
-    return alert("Este producto no tiene stock disponible.");
+    return this.openAlertModal("Este producto no tiene stock disponible.");
   }
 
   if (this.cant === null || this.cant <= 0) {
-    return alert("La cantidad debe ser mayor a 0");
+    return this.openAlertModal("La cantidad debe ser mayor a 0");
   }
 
   if (this.selectedProductTemp.stockAmount < this.cant) {
-    return alert("No hay stock suficiente para este producto");
+    return this.openAlertModal("No hay stock suficiente para este producto");
   }
 
   console.log("Cantidad en stock:", this.selectedProductTemp.stockAmount);
@@ -219,6 +233,10 @@ updateInventoryAfterSale() {
     this.clientCity = '';
 
     this.selectedProduct = [];
+  }
+
+  isEmptyList(): boolean {
+    return !this.selectedProduct || this.selectedProduct.length === 0;
   }
 
   generateInvoicePDF(): void {

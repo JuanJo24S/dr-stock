@@ -48,7 +48,36 @@ export default class HomeInventoryComponent implements OnInit {
 
   benefitMargin: number | null = null;
 
+  // Variable para mostrar el modal de confirmación
+  confirmModal: boolean = false;
+  productIdToDelete: number | null = null;  // Almacena el ID del producto a eliminar
+
+
   constructor(private productsService: ProductsService, private authService: AuthService) {}
+
+
+  // Método para abrir el modal de confirmación
+  openConfirmModal(id: number) {
+    this.productIdToDelete = id;
+    this.confirmModal = true;
+  }
+
+  // Método para cerrar el modal
+  closeConfirmModal() {
+    this.confirmModal = false;
+    this.productIdToDelete = null;
+  }
+
+  // Método para confirmar la eliminación
+  confirmDelete() {
+    if (this.productIdToDelete !== null) {
+      this.deleteProduct(this.productIdToDelete);
+      this.closeConfirmModal();  // Cierra el modal después de eliminar
+    }
+  }
+
+
+  //
 
   sendSuggestedPrice(){
 
@@ -65,6 +94,8 @@ export default class HomeInventoryComponent implements OnInit {
 
   closeSuggestionModal(){
     this.suggestedPriceModal = false;
+    this.unitCost = null;
+    this.benefitMargin = null;
   }
 
   // Método para filtrar productos a medida que el usuario escribe
@@ -166,11 +197,6 @@ export default class HomeInventoryComponent implements OnInit {
   }
 
   // Method to confirm delete product
-  confirmDelete(id: number) {
-    if (confirm("¿Estás seguro de que deseas eliminar este producto?")) {
-      this.deleteProduct(id);
-    }
-  }
 
   toggleEdit() {
     this.editProductCheck = !this.editProductCheck;

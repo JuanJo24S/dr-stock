@@ -8,11 +8,16 @@
 }
 
 /* Contenedor de la tabla */
-.table-container {
+.table-container,
+.product-form-container {
   padding: 20px;
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.table-container {
+  padding: 20px;
 }
 
 /* Tabla */
@@ -21,7 +26,6 @@
   overflow-y: auto;
 }
 
-/* Fijar encabezado de la tabla */
 .table-fixed {
   position: sticky;
   top: 0;
@@ -33,45 +37,53 @@
   padding-top: 10px;
 }
 
+/* Autocompletar */
 .autocomplete-list {
   max-height: 150px;
   overflow-y: auto;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  z-index: 10;
   position: absolute;
   background: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 10;
 }
 
 .autocomplete-item:hover {
   background-color: #f0f0f0;
 }
 
-.highlight{
-  color: blue;
+.highlight,
+.low-stock,
+.outOfStock {
   font-weight: bold;
 }
 
+.highlight {
+  color: blue;
+}
+
+.low-stock {
+  color: orange;
+}
+
+.outOfStock {
+  color: red;
+}
 
 /* Contenedor del formulario */
 .product-form-container {
   border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  background-color: #ffffff;
-  padding: 20px;
 }
 
-/* Encabezado del formulario */
+/* Secciones del formulario */
 .product-header {
   margin-bottom: 15px;
 }
 
-/* Cuerpo del formulario */
 .product-body {
   margin-bottom: 20px;
 }
 
-/* Ajuste para el botón de precio sugerido */
+/* Grupo de entrada de precio */
 .price-input-group {
   display: flex;
   align-items: center;
@@ -82,15 +94,84 @@
   max-width: 90%;
 }
 
+/* Botones de acción en el formulario y la tabla */
+.table-container .btn-danger,
+.product-footer .btn-secondary,
+.product-footer .btn-primary,
+.modal-footer .btn-secondary,
+.modal-footer .btn-primary,
+.price-input-group .suggest-btn {
+  padding: 0.5rem 1.5rem;
+  border: none;
+  transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table-container .btn-danger {
+  color: #fff;
+  background-color: #dc3545;
+}
+
+.table-container .btn-danger:hover {
+  background-color: #c82333;
+  transform: scale(1.05);
+}
+
+/* Botones secundarios */
+.product-footer .btn-secondary,
+.modal-footer .btn-secondary {
+  color: #333;
+  background-color: #f8f9fa;
+}
+
+.product-footer .btn-secondary:hover,
+.modal-footer .btn-secondary:hover {
+  background-color: #e2e6ea;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  transform: scale(1.05);
+}
+
+/* Botones primarios */
+.product-footer .btn-primary,
+.modal-footer .btn-primary {
+  color: #fff;
+  background-color: #007bff;
+}
+
+.product-footer .btn-primary:hover,
+.modal-footer .btn-primary:hover {
+  background-color: #0069d9;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  transform: scale(1.05);
+}
+
+/* Botón de precio sugerido */
+.price-input-group .suggest-btn {
+  color: #fff;
+  background-color: #17a2b8;
+}
+
+.price-input-group .suggest-btn:hover {
+  background-color: #138496;
+  transform: scale(1.1);
+}
+
+/* Animación de botón */
+.btn-animation {
+  transition: all 0.3s ease;
+}
+
+.btn-animation:hover {
+  transform: translateY(-2px);
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
 /* Responsividad */
 @media (max-width: 768px) {
-  .table-container {
-    padding: 15px;
-  }
-
+  .table-container,
   .product-form-container {
-    margin-top: 20px;
+    padding: 15px;
     width: 100%;
+    margin-top: 20px;
   }
 
   .product-footer {
@@ -103,13 +184,193 @@
     margin-bottom: 10px;
   }
 }
+/* Modal personalizado */
+.modal-content {
+  border-radius: 12px; /* Bordes más suaves y redondeados */
+  background-color: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* Sombra más prominente */
+  animation: fadeInModal 0.4s ease-out; /* Animación suave al abrir */
+}
 
-.low-stock{
-  color: orange;
+/* Animación para apertura del modal */
+@keyframes fadeInModal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Encabezado del modal */
+.modal-header {
+  background-color: #007bff; /* Fondo azul para el encabezado */
+  color: white;
+  border-radius: 12px 12px 0 0; /* Bordes superiores redondeados */
+  padding: 15px;
+  font-weight: bold;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.modal-header .close {
+  color: white; /* Icono de cerrar en blanco */
+  font-size: 1.5rem;
+  border: none;
+  background: transparent;
+  transition: color 0.3s ease-in-out;
+}
+
+.modal-header .close:hover {
+  color: #ff7676; /* Cambio de color en hover */
+}
+
+/* Cuerpo del modal */
+.modal-body {
+  padding: 30px 40px; /* Relleno más grande para mayor espacio */
+}
+
+.modal-body .form-label {
+  font-weight: 600; /* Etiquetas en negrita */
+  color: #444; /* Color de texto más oscuro para una buena legibilidad */
+  font-size: 1rem; /* Ajuste del tamaño de las etiquetas */
+}
+
+.modal-body .form-control {
+  border-radius: 8px; /* Bordes redondeados en los campos de entrada */
+  border: 1px solid #ced4da;
+  padding: 12px;
+  font-size: 1rem;
+  box-shadow: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modal-body .form-control:focus {
+  border-color: #007bff; /* Color de borde azul al enfocarse */
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); /* Sombra azul al enfocar */
+}
+
+.modal-body .form-control.custom-input {
+  background-color: #f8f9fa; /* Fondo claro para los campos de entrada */
+}
+
+.modal-footer {
+  border-top: 1px solid #e2e2e2; /* Borde sutil en la parte superior */
+  padding: 15px;
+  text-align: right;
+}
+
+.modal-footer .btn {
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 10px 20px;
+  border-radius: 5px;
+}
+
+.modal-footer .btn-light {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  border: 1px solid #ddd;
+}
+
+.modal-footer .btn-light:hover {
+  background-color: #e2e6ea;
+  color: #495057;
+}
+
+.modal-footer .btn-success {
+  background-color: #28a745;
+  color: white;
+  border: none;
+}
+
+.modal-footer .btn-success:hover {
+  background-color: #218838;
+  border: none;
+}
+
+.modal-footer .btn:focus {
+  outline: none; /* Eliminar el borde del enfoque */
+  box-shadow: none; /* Eliminar el contorno de enfoque predeterminado */
+}
+
+/* Contenedor de la tabla */
+.table-container {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  background-color: white;
+}
+
+/* Cabecera de la tabla */
+.table th {
+  background-color: #343a40;
+  color: white;
+  text-transform: uppercase;
   font-weight: bold;
 }
 
-.outOfStock{
-  color: red;
+/* Filas de la tabla */
+.table td {
+  vertical-align: middle;
+}
+
+/* Resaltado de stock bajo */
+.low-stock {
+  background-color: #fff3cd;
+  color: #856404;
   font-weight: bold;
+}
+
+/* Resaltado de fuera de stock */
+.outOfStock {
+  background-color: #f8d7da;
+  color: #721c24;
+  font-weight: bold;
+}
+
+/* Botón de eliminar */
+.table .btn-danger {
+  background-color: #dc3545;
+  border: none;
+}
+
+.table .btn-danger:hover {
+  background-color: #c82333;
+  cursor: pointer;
+}
+
+/* Paginación */
+.page-navigation {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+/* Botones de paginación */
+.page-navigation button {
+  border-radius: 25px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  margin: 0 5px;
+}
+
+.page-navigation button:hover {
+  background-color: #0056b3;
+  cursor: pointer;
+}
+
+/* Estilo para la paginación cuando no se está en la primera o última página */
+.page-navigation button:disabled {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+/* Mejora de la tabla cuando se pasa el cursor sobre una fila */
+.table-hover tbody tr:hover {
+  background-color: #f1f1f1;
+  cursor: pointer;
 }

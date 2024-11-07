@@ -5,7 +5,7 @@
       <h3 class="mb-3">Lista de Productos</h3>
       <div class="table-wrapper">
         <table class="table table-light table-bordered table-striped table-hover">
-          <thead class="table-dark table-fixed">
+          <thead class="table-dark">
             <tr>
               <th>#</th>
               <th>ID</th>
@@ -15,51 +15,57 @@
               <th>Categoría</th>
             </tr>
           </thead>
-          <tbody class="table-group-divider">
+          <tbody>
             @for (product of productsList; track product.id) {
-              <tr (click)="selectProduct(product)">
-                <td>{{ productsList.indexOf(product) + 1 }}</td>
-                <td>{{ product.id }}</td>
-                <td>{{ product.name }}</td>
-                <td style="color: green;">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
-                <td [ngClass]="{
-                  'low-stock': product.stockAmount > 0 && product.stockAmount <= 40,
-                  'outOfStock': product.stockAmount === 0
+            <tr (click)="selectProduct(product)">
+              <td>{{ productsList.indexOf(product) + 1 }}</td>
+              <td>{{ product.id }}</td>
+              <td>{{ product.name }}</td>
+              <td class="text-success">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+              <td [ngClass]="{
+                  'text-danger': product.stockAmount === 0,
+                  'text-warning': product.stockAmount > 0 && product.stockAmount <= 40,
+                  'text-success': product.stockAmount > 40
                 }">{{ product.stockAmount }}</td>
-                <td>{{ product.category }}</td>
-              </tr>
+              <td>{{ product.category }}</td>
+            </tr>
             }
           </tbody>
         </table>
+
       </div>
     </div>
 
     <!-- Columna de Información del Cliente y Agregar Productos -->
-    <div class="col-md-4 client-form" style="padding: 0 2% 2%   ;">
+    <div class="col-md-4 client-form" style="padding: 0 2% 2%;">
       <div class="card">
         <div class="card-body">
-          <form>
+          <form (ngSubmit)="addProduct()">
             <!-- Sección de información del cliente -->
             <div class="mb-4 client-info">
               <h3 class="mb-3">Información del Cliente</h3>
               <div class="row mb-3">
                 <div class="col-md-6">
                   <label for="clientName" class="form-label">Nombre del Cliente</label>
-                  <input type="text" class="form-control" id="clientName" placeholder="Nombre completo" [(ngModel)]="clientName" [ngModelOptions]="{standalone: true}" required>
+                  <input type="text" class="form-control" id="clientName" placeholder="Nombre completo"
+                    [(ngModel)]="clientName" [ngModelOptions]="{standalone: true}" required>
                 </div>
                 <div class="col-md-6">
                   <label for="clientPhone" class="form-label">Teléfono</label>
-                  <input type="tel" class="form-control" id="clientPhone" placeholder="Número de teléfono" [(ngModel)]="clientPhone" [ngModelOptions]="{standalone: true}" required>
+                  <input type="tel" class="form-control" id="clientPhone" placeholder="Número de teléfono"
+                    [(ngModel)]="clientPhone" [ngModelOptions]="{standalone: true}" required>
                 </div>
               </div>
               <div class="row mb-3">
                 <div class="col-md-6">
                   <label for="clientEmail" class="form-label">Correo Electrónico</label>
-                  <input type="email" class="form-control" id="clientEmail" placeholder="ejemplo@correo.com" [(ngModel)]="clientEmail" [ngModelOptions]="{standalone: true}">
+                  <input type="email" class="form-control" id="clientEmail" placeholder="ejemplo@correo.com"
+                    [(ngModel)]="clientEmail" [ngModelOptions]="{standalone: true}">
                 </div>
                 <div class="col-md-6">
                   <label for="clientCity" class="form-label">Ciudad</label>
-                  <input type="text" class="form-control" id="clientCity" placeholder="Neiva-Huila" [(ngModel)]="clientCity" [ngModelOptions]="{standalone: true}">
+                  <input type="text" class="form-control" id="clientCity" placeholder="Neiva-Huila"
+                    [(ngModel)]="clientCity" [ngModelOptions]="{standalone: true}">
                 </div>
               </div>
             </div>
@@ -69,24 +75,28 @@
               <div class="row mb-3">
                 <div class="col-md-6">
                   <label for="productId" class="form-label">Buscar Producto</label>
-                  <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search" (input)="filterProducts()"
-                   placeholder="Busca y selecciona" (focus)="isInputFocused = true" autocomplete="off" required>
+                  <input type="text" id="productId" name="search" class="form-control" [(ngModel)]="search"
+                    (input)="filterProducts()" placeholder="Busca y selecciona" (focus)="isInputFocused = true"
+                    autocomplete="off" required>
                   <ul class="autocomplete-list list-group mt-2" *ngIf="isInputFocused">
                     @for (product of filteredProducts; track product.id) {
-                      <li class="list-group-item autocomplete-item" (click)="selectProduct(product)">
-                        <span class="highlight">{{ product.id }}</span> - {{ product.name }}
-                      </li>
+                    <li class="list-group-item autocomplete-item" (click)="selectProduct(product)">
+                      <span class="highlight">{{ product.id }}</span> - {{ product.name }}
+                    </li>
                     }
                   </ul>
                 </div>
                 <div class="col-md-6">
                   <label for="cant" class="form-label">Cantidad</label>
-                  <input type="number" id="cant" class="form-control" [(ngModel)]="cant" placeholder="Cantidad" [ngModelOptions]="{standalone: true}" required>
+                  <input type="number" id="cant" class="form-control" [(ngModel)]="cant" placeholder="Cantidad"
+                    [ngModelOptions]="{standalone: true}" required>
                 </div>
               </div>
               <div class="row">
                 <div class="col text-end">
-                  <button type="submit" class="btn btn-primary mt-3 add-btn" (click)="addProduct()">Agregar</button>
+                  <button type="submit" class="btn btn-primary mt-3 add-btn">
+                    <i class="bi bi-plus-circle text-light fs-5"></i> Agregar
+                  </button>
                 </div>
               </div>
             </div>
@@ -94,7 +104,6 @@
         </div>
       </div>
     </div>
-
     <!-- Columna de Productos Seleccionados -->
     <div class="col-md-4 table-responsive" style="max-height: 600px; overflow-y: auto;">
       <h3 class="mb-3">Productos Seleccionados</h3>
@@ -112,23 +121,51 @@
         </thead>
         <tbody class="table-group-divider">
           @for (product of selectedProduct; track product.id) {
-            <tr>
-              <td>{{ selectedProduct.indexOf(product) + 1 }}</td>
-              <td>{{ product.id }}</td>
-              <td>{{ product.productName }}</td>
-              <td>{{ product.cant }}</td>
-              <td style="color: green;">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
-              <td style="color: green; font-weight: bold;">{{ product.totalPriceUnity | currency: 'USD':'symbol':'1.0-0' }}</td>
-              <td>
-                <button class="btn btn-danger remove-btn" (click)="removeProduct(product)">
-                  <i class="bi bi-trash3"></i>
-                </button>
-              </td>
-            </tr>
+          <tr>
+            <td>{{ selectedProduct.indexOf(product) + 1 }}</td>
+            <td>{{ product.id }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.cant }}</td>
+            <td style="color: green;">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+            <td style="color: green; font-weight: bold;">{{ product.totalPriceUnity | currency: 'USD':'symbol':'1.0-0'
+              }}</td>
+            <td>
+              <button class="btn btn-danger remove-btn" (click)="removeProduct(product)">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </td>
+          </tr>
           }
         </tbody>
       </table>
-      <button class="btn btn-primary" (click)="generateInvoicePDF()">Generar factura</button>
+      <button type="button" class="btn btn-primary mt-3" (click)="generateInvoicePDF()" [disabled]="isEmptyList()">
+        <i class="bi bi-file-earmark-pdf"></i> Generar recibo
+      </button>
+
     </div>
   </div>
+
+<!-- Modal de Alerta -->
+<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{'show d-block': alertModal}" aria-labelledby="alertModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="alertModalTitle">Alerta</h5>
+        <button type="button" class="close" (click)="closeAlertModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>{{ alertMessage }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeAlertModal()" aria-label="Cerrar">
+          <i class="bi bi-x-circle" aria-hidden="true"></i> Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 </section>
