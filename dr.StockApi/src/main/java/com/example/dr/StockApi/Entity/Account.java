@@ -1,28 +1,24 @@
-//Entity account class
-
 package com.example.dr.StockApi.Entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
 
-//Getters and setters
+// Getters and setters
 @Getter
 @Setter
 
-@Entity //Represent a table in a database
-@RequiredArgsConstructor //Represent a constructor with args
-@NoArgsConstructor //Represent an empty constructor
+@Entity // Represent a table in a database
+@RequiredArgsConstructor // Constructor with args
+@NoArgsConstructor // Empty constructor
+@Table(name = "account") // Name of the table in the database
 public class Account {
 
-    //Declaration of variables
+    // Declaration of variables
 
-    @Id //Represent a PK in a Db
-    @GeneratedValue(strategy = GenerationType.AUTO) //Automatically generates an id
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @NonNull

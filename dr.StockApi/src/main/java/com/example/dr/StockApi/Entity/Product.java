@@ -2,10 +2,7 @@
 
 package com.example.dr.StockApi.Entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 
 //Getters and setters
@@ -15,10 +12,11 @@ import lombok.*;
 @Entity //Represent a table in a database
 @RequiredArgsConstructor //Represent a constructor with args
 @NoArgsConstructor //Represent an empty constructor
+@Table(name = "product")
 public class Product {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id ;
 
     @NonNull

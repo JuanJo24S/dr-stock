@@ -3,7 +3,6 @@ package com.example.dr.StockApi.Controller;
 import com.example.dr.StockApi.Entity.Account;
 import com.example.dr.StockApi.Service.AccountAuthService;
 import com.example.dr.StockApi.Service.AccountService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,44 +24,34 @@ public class AccountAuthController {
     public ResponseEntity<Map<String, String>> login(@RequestBody Account form) {
         Map<String, String> response = new HashMap<>();
 
-        try {
-            // Buscar la cuenta por ID
-            Account storedAccount = accountService.findById(form.getId());
+        // Buscar la cuenta por nombre de usuario
+        Account storedAccount = accountService.findById(form.getId());
 
-            if (storedAccount == null) {
-                response.put("message", "User not found");
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-            }
-
-            // Verificar la contraseña
-            boolean passwordMatch = accountAuthService.checkPassword(form.getPassword(), storedAccount.getPassword());
-
-            if (passwordMatch) {
-                response.put("message", "Login successful");
-                // Aquí puedes agregar un token o información adicional si es necesario
-                return ResponseEntity.ok(response);
-            } else {
-                response.put("message", "Invalid credentials");
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-            }
-        } catch (EntityNotFoundException e) {
+        if (storedAccount == null) {
             response.put("message", "User not found");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        } catch (Exception e) {
-            // Log del error para ayudar a la depuración
-            System.err.println("Error during login: " + e.getMessage());
-            response.put("message", "An error occurred during login");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+
+        // Verificar la contraseña
+        boolean passwordMatch = accountAuthService.checkPassword(form.getPassword(), storedAccount.getPassword());
+
+        if (passwordMatch) {
+            response.put("message", "Login successful");
+            // Aquí puedes agregar un token o información adicional si es necesario
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("message", "Invalid credentials");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
-
-    // Método de registro de usuario
     @PostMapping("/create")
     public ResponseEntity<Map<String, Object>> signUp(@RequestBody Account account) {
         Map<String, Object> response = new HashMap<>();
 
         try {
+            System.out.println("Creating user: " + account.getUserName());
+
             Account savedAccount = accountAuthService.createUser(account);
 
             if (savedAccount != null && savedAccount.getId() != null) {
@@ -92,9 +81,9 @@ public class AccountAuthController {
             }
 
             // Llama al servicio para cambiar la contraseña
-            Account savedPassword = accountAuthService.changePassword(id, newPassword);
+            Account updatedAccount = accountAuthService.changePassword(id, newPassword);
 
-            if (savedPassword != null) {
+            if (updatedAccount != null) {
                 response.put("message", "Password changed successfully");
                 return ResponseEntity.ok(response);
             } else {

@@ -5,6 +5,7 @@ import com.example.dr.StockApi.Repository.AccountRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -16,21 +17,21 @@ public class AccountAuthService {
     public final PasswordEncoder passwordEncoder;
     public final AccountRepository accountRepository;
 
-    // CheckPassword method, check whether the rawPassword and the hashed password match
+    // CheckPassword method
     public boolean checkPassword(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
     }
 
     // CreateUser method
+    @Transactional
     public Account createUser(Account account) {
-        account.setUserName(String.valueOf(account.getUserName()));
         account.setCreatedAt(LocalDateTime.now());
         account.setPassword(passwordEncoder.encode(account.getPassword())); // Codificar la contraseña antes de guardar
         return accountRepository.save(account);
     }
 
-    public Account changePassword(Integer accountId, Account  form) {
-        // Buscar la cuenta por ID
+    // Change password method
+    public Account changePassword(Integer accountId, Account form) {
         Account accountFromDb = accountRepository.findById(accountId).orElse(null);
         if (accountFromDb == null) {
             return null; // Cuenta no encontrada
@@ -38,7 +39,6 @@ public class AccountAuthService {
         accountFromDb.setPassword(passwordEncoder.encode(form.getPassword()));
         return accountRepository.save(accountFromDb);
     }
-
 
 
 
