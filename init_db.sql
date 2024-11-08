@@ -51,7 +51,7 @@ CREATE TABLE invoice (
 -- Insertar datos en la tabla Business (solo un registro)
 INSERT INTO business (business_name, address, phone, city)
 VALUES
-('Dr. Stock', 'Cra 7ma 10w', 3155032088, 'Neiva-Huila');
+('Dr. Stock', 'Por favor llena este campo', 0, 'Por favor llena este campo');
 
 -- Insertar datos en la tabla Product (20 registros con precios variados)
 INSERT INTO product (name, description, price, stock_amount, category, provider)
