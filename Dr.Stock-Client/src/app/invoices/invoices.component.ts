@@ -7,6 +7,8 @@ import { ProductsService } from '../service/products.service';
 import { Invoice } from '../model/invoice.interface';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
+import { Business } from '../model/business.interface';
+import { BusinessService } from '../service/business.service';
 
 
 @Component({
@@ -33,6 +35,9 @@ export default class InvoicesComponent implements OnInit {
 
   // Invoice table data
   invoiceTable: any[] = [];
+
+  //Business data
+  business: Business[] = [];
 
   // Search query for filtering products
   search = '';
@@ -61,13 +66,36 @@ export default class InvoicesComponent implements OnInit {
   clientEmail: string = '';
   clientCity: string = '';
 
+  //Business data
+  businessName: string = '';
+  address: string = '';
+  phone: string = '';
+  city: string = '';
+  state: string = '';
+
   productToInvoide:  Product[] = [];
 
   alertModal: boolean = false;  // Variable para controlar la visibilidad del modal
   alertMessage: string = '';
 
   constructor(
-    private productsService: ProductsService ) {}
+    private productsService: ProductsService, private businessService: BusinessService ) {}
+
+    getBusiness() {
+      this.businessService.getBusiness().subscribe({
+        next: (business: Business) => {
+          this.businessName = business.businessName;
+          this.address = business.address;
+          this.phone = business.phone;
+          this.city = business.city;
+          this.state = business.state; // Asigna el objeto recibido como un array de negocios
+        },
+        error: (err) => {
+          console.error('Error al cargar los datos del negocio:', err);
+        }
+      });
+    }
+
 
     openAlertModal(message: string): void {
       this.alertMessage = message;
@@ -211,6 +239,7 @@ updateInventoryAfterSale() {
   // Lifecycle hook to load products on initialization
   ngOnInit(): void {
     this.loadProducts();
+    this.getBusiness();
   }
 
   // Prepares invoice data for submission
@@ -246,21 +275,23 @@ updateInventoryAfterSale() {
     doc.setFontSize(18);
     doc.text('Recibo de venta', 80, 10);
 
-    // Información de la factura
+    // Información de la empresa
     doc.setFontSize(12);
     const startY = 30; // Posición inicial en Y
     const offset = 10; // Espaciado entre líneas
 
-    // Fecha
-    doc.text(`Fecha: ${this.invoiceDate.toLocaleDateString()}`, 14, startY);
+    doc.text(`Empresa: ${this.businessName}`, 14, startY);
+    doc.text(`Dirección: ${this.address}`, 14, startY + offset);
+    doc.text(`Teléfono: ${this.phone}`, 14, startY + offset * 2);
+    doc.text(`Ubicacion: ${this.city} - ${this.state} `, 14, startY + offset * 3);
 
-    // Nombre y Teléfono
-    doc.text(`Nombre: ${this.clientName || "N/A"}`, 14, startY + offset);
-    doc.text(`Teléfono: ${this.clientPhone ? this.clientPhone.toString() : 'N/A'}`, 140, startY + offset);
-
-    // Email y Ciudad
-    doc.text(`Email: ${this.clientEmail || 'N/A'}`, 14, startY + offset * 2);
-    doc.text(`Ciudad: ${this.clientCity || 'N/A'}`, 140, startY + offset * 2);
+    // Información del cliente
+    const clientStartY = startY + offset * 5;
+    doc.text('Datos del Cliente:', 14, clientStartY);
+    doc.text(`Nombre: ${this.clientName || "N/A"}`, 14, clientStartY + offset);
+    doc.text(`Teléfono: ${this.clientPhone ? this.clientPhone.toString() : 'N/A'}`, 140, clientStartY + offset);
+    doc.text(`Email: ${this.clientEmail || 'N/A'}`, 14, clientStartY + offset * 2);
+    doc.text(`Ciudad: ${this.clientCity || 'N/A'}`, 140, clientStartY + offset * 2);
 
     // Tabla de productos
     (doc as any).autoTable({
@@ -272,7 +303,7 @@ updateInventoryAfterSale() {
             product.cant,
             this.formatCurrency(product.total)   // Formato correcto
         ]),
-        startY: startY + offset * 3 + 10, // Posición después de la información del cliente
+        startY: clientStartY + offset * 3 + 10, // Posición después de la información del cliente
         theme: 'striped',
         headStyles: { fillColor: [60, 141, 188] },
     });
@@ -288,9 +319,11 @@ updateInventoryAfterSale() {
     const pdfURL = URL.createObjectURL(pdfBlob);
     window.open(pdfURL);
 
+    // Actualizar inventario y limpiar campos
     this.updateInventoryAfterSale();
     this.clearFinalFields();
 }
+
 
 
 
@@ -304,7 +337,5 @@ updateInventoryAfterSale() {
           maximumFractionDigits: 0
       }).format(value).replace('€', '$'); // Reemplaza el símbolo del euro por el dólar
   }
-
-
 
 }
