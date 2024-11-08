@@ -20,10 +20,14 @@
               @for (product of productsList; track $index) {
                 <tr>
                   <td>{{ productsList.indexOf(product) + 1 }}</td>
-                  <td>{{ product.id}}</td>
+                  <td>{{ product.id }}</td>
                   <td>{{ product.name }}</td>
-                  <td [ngClass]="{'low-stock': product.stockAmount || 0 < 10, 'outOfStock' : product.stockAmount == 0}" >{{ product.stockAmount}}</td>
-                  <th [ngClass]="{'low-stock': product.stockAmount || 0 < 10, 'outOfStock' : product.stockAmount == 0}">{{(product.stockAmount || 0 > 10 ? "Stock bajo" : "Sin stock")}}</th>
+                  <td [ngClass]="{'low-stock': product.stockAmount || 0 < 10, 'outOfStock' : product.stockAmount == 0}">
+                    {{ product.stockAmount }}
+                  </td>
+                  <td [ngClass]="{'low-stock': product.stockAmount || 0 < 10, 'outOfStock' : product.stockAmount == 0}">
+                    {{ (product.stockAmount || 0 > 10 ? "Stock bajo" : "Sin stock") }}
+                  </td>
                 </tr>
               }
             </tbody>
@@ -31,6 +35,8 @@
         </div>
       </div>
     </div>
+
+
 
   </div>
 </section>

@@ -1,44 +1,27 @@
-/* Estilos adicionales para los modales */
-.modal-header, .modal-footer {
-  background-color: #f8f9fa; /* Fondo claro para encabezados de modal */
+.users-section h2 {
+  font-size: 2rem;
+  color: #333;
+  margin-bottom: 1.5rem;
 }
 
-.modal-title {
-  font-size: 1.5rem;
+.table {
+  border-radius: 8px;
 }
 
-.modal-body {
-  font-size: 1rem;
-}
-
-.btn-primary {
-  background-color: #007bff; /* Azul brillante */
-  border-color: #007bff;
-}
-
-.btn-warning {
-  background-color: #ffc107; /* Amarillo para editar */
-}
-
-.btn-danger {
-  background-color: #dc3545; /* Rojo para eliminar */
-}
-
-.btn-secondary {
-  background-color: #6c757d; /* Gris para los botones secundarios */
-}
-
-.text-danger {
-  margin-top: 0.5rem;
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
 }
 
 .suggestions-list {
-  list-style-type: none;
+  max-height: 200px;
+  overflow-y: auto;
+  position: absolute;
+  width: 100%;
   padding: 0;
+  margin-top: 0.5rem;
+  background-color: white;
   border: 1px solid #ced4da;
   border-radius: 0.25rem;
-  position: absolute;
-  background-color: white;
   z-index: 10;
 }
 
@@ -48,11 +31,30 @@
 }
 
 .suggestions-list li:hover {
-  background-color: #f8f9fa;
+  background-color: #e9ecef;
+}
+
+.modal-header {
+  padding: 1rem;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  padding: 1rem;
+  border-top: 1px solid #dee2e6;
 }
 
 @media (max-width: 768px) {
   .modal-dialog {
-    max-width: 90%;
+    max-width: 100%;
+    margin: 0;
   }
 }

@@ -1,6 +1,5 @@
 <section class="container my-5">
   <div class="Users" *ngIf="typeConfigForm">
-    <h2 class="text-center mb-4">Gestión de Usuarios</h2>
     <div class="table-responsive">
       <table class="table table-light table-striped table-hover">
         <thead class="table-dark">
@@ -20,148 +19,167 @@
               <td>{{ user.role }}</td>
               <td>{{ user.createdAt | date: 'MMM d, y, h:mm a' }}</td>
               <td class="text-center">
-                <button class="btn btn-warning" (click)="editUserModal(); selectedUser(user);">Editar</button>
+                <button class="btn btn-warning" (click)="editUserModal(); selectedUser(user);">
+                  <i class="bi bi-pencil"></i> Editar
+                </button>
               </td>
               <td class="text-center">
-                <button (click)="openConfirmDeleteModal(user.id || 0)" class="btn btn-danger">Eliminar</button>
+                <button (click)="openConfirmDeleteModal(user.id || 0)" class="btn btn-danger">
+                  <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                </button>
               </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-    <button (click)="openRegisterModal()" class="btn btn-primary mt-3">Crear Usuario</button>
+    <button (click)="openRegisterModal()" class="btn btn-primary mt-3">
+      <i class="bi bi-plus-circle text-light fs-5"></i>
+      Crear Usuario
+    </button>
 
     <!-- Modal de Registro -->
-    <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showRegisterModal}" role="dialog">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{typeForm ? "Registrar Usuario" : "Editar Usuario"}}</h5>
-            <button type="button" class="close" aria-label="Close" (click)="closeRegisterModal()">
-              <span aria-hidden="true">&times;</span>
-            </button>
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': showRegisterModal}" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-plus"></i> {{typeForm ? "Registrar Usuario" : "Editar Usuario"}}</h5>
+        <button type="button" class="close" aria-label="Close" (click)="closeRegisterModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="form-group">
+            <label for="id"><i class="bi bi-key"></i> Id</label>
+            <input type="number" class="form-control" id="id" [(ngModel)]="id" name="id" required disabled />
           </div>
-          <div class="modal-body">
-            <form>
-              <div class="form-group">
-                <label for="id">Id</label>
-                <input type="number" class="form-control" id="id" [(ngModel)]="id" name="id" required disabled />
-              </div>
-              <div class="form-group">
-                <label for="userName">Nombre de Usuario</label>
-                <input type="text" class="form-control" id="userName" [(ngModel)]="search" name="userName"
-                       (input)="filterUsers()" (click)="isInputFocused = true" required />
-                <ul *ngIf="!typeForm && isInputFocused" class="suggestions-list">
-                  @for (userF of filteredUsers; track $index) {
-                    <li (click)="selectedUser(userF)">
-                      {{userF.id}} - {{userF.userName}}
-                    </li>
-                  }
-                </ul>
-              </div>
-              <div class="form-group">
-                <label for="role">Rol</label>
-                <select class="form-select" id="role" [(ngModel)]="role" name="role" required>
-                  <option value="">Selecciona un rol</option>
-                  <option value="Admin">Admin</option>
-                  <option value="User">User</option>
-                </select>
-              </div>
-              <div class="form-group" *ngIf="typeForm">
-                <label for="password">Contraseña</label>
-                <input type="password" class="form-control" id="password" [(ngModel)]="password" name="password" required />
-              </div>
-              <div class="form-group" *ngIf="typeForm">
-                <label for="confirmPassword">Confirmar Contraseña</label>
-                <input type="password" class="form-control" id="confirmPassword" [(ngModel)]="confirmPassword" name="confirmPassword" required />
-              </div>
-              <button type="button" class="btn btn-secondary" *ngIf="!typeForm" (click)="closeRegisterModal(); openChangePasswordModal()">Cambiar Contraseña</button>
-              <div *ngIf="password !== confirmPassword && confirmPassword.length > 0" class="text-danger text-center">
-                <p>Las contraseñas no coinciden</p>
-              </div>
-            </form>
+          <div class="form-group">
+            <label for="userName"><i class="bi bi-person"></i> Nombre de Usuario</label>
+            <input type="text" class="form-control" id="userName" [(ngModel)]="search" name="userName"
+                   (input)="filterUsers()" (click)="isInputFocused = true" required />
+            <ul *ngIf="!typeForm && isInputFocused" class="suggestions-list">
+              @for (userF of filteredUsers; track $index) {
+                <li (click)="selectedUser(userF)">
+                  {{userF.id}} - {{userF.userName}}
+                </li>
+              }
+            </ul>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeRegisterModal()">Cancelar</button>
-            <button type="button" class="btn btn-primary"
-                    (click)="conditionalBtn()"
-                    [disabled]="(!typeForm && (!search || !role)) ||
-                                (typeForm && (!search || !role || !password || !confirmPassword || password !== confirmPassword))">
-              {{typeForm ? "Crear" : "Actualizar"}}
-            </button>
+          <div class="form-group">
+            <label for="role"><i class="bi bi-shield-lock"></i> Rol</label>
+            <select class="form-select" id="role" [(ngModel)]="role" name="role" required>
+              <option value="">Selecciona un rol</option>
+              <option value="Admin">Admin</option>
+              <option value="User">User</option>
+            </select>
           </div>
-        </div>
+          <div class="form-group" *ngIf="typeForm">
+            <label for="password"><i class="bi bi-lock"></i> Contraseña</label>
+            <input type="password" class="form-control" id="password" [(ngModel)]="password" name="password" required />
+          </div>
+          <div class="form-group" *ngIf="typeForm">
+            <label for="confirmPassword"><i class="bi bi-lock-fill"></i> Confirmar Contraseña</label>
+            <input type="password" class="form-control" id="confirmPassword" [(ngModel)]="confirmPassword" name="confirmPassword" required />
+          </div>
+          <button type="button" class="btn btn-secondary" *ngIf="!typeForm" (click)="closeRegisterModal(); openChangePasswordModal()">
+            <i class="bi bi-pencil"></i> Cambiar Contraseña
+          </button>
+          <div *ngIf="password !== confirmPassword && confirmPassword.length > 0" class="text-danger text-center">
+            <p>Las contraseñas no coinciden</p>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeRegisterModal()">
+          <i class="bi bi-x-circle"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-primary"
+                (click)="conditionalBtn()"
+                [disabled]="(!typeForm && (!search || !role)) ||
+                            (typeForm && (!search || !role || !password || !confirmPassword || password !== confirmPassword))">
+          <i class="bi bi-save"></i> {{typeForm ? "Crear" : "Actualizar"}}
+        </button>
       </div>
     </div>
+  </div>
+</div>
+
 
     <!-- Modal de Cambio de Contraseña -->
-    <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showChangePasswordModal}" role="dialog">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Cambiar Contraseña</h5>
-            <button type="button" class="close" aria-label="Close" (click)="closeChangePasswordModal()">
-              <span aria-hidden="true">&times;</span>
-            </button>
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': showChangePasswordModal}" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-key-fill"></i> Cambiar Contraseña</h5>
+        <button type="button" class="close" aria-label="Close" (click)="closeChangePasswordModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="form-group">
+            <label for="newPassword"><i class="bi bi-lock"></i> Nueva Contraseña</label>
+            <input type="password" class="form-control" id="newPassword" [(ngModel)]="password" name="newPassword" required />
           </div>
-          <div class="modal-body">
-            <form>
-              <div class="form-group">
-                <label for="newPassword">Nueva Contraseña</label>
-                <input type="password" class="form-control" id="newPassword" [(ngModel)]="password" name="newPassword" required />
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeChangePasswordModal()">Cancelar</button>
-            <button type="button" class="btn btn-primary" (click)="changePassword()">Confirmar</button>
-          </div>
-        </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeChangePasswordModal()">
+          <i class="bi bi-x-circle"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" (click)="changePassword()">
+          <i class="bi bi-check-circle"></i> Confirmar
+        </button>
       </div>
     </div>
+  </div>
+</div>
+
   </div>
 
   <div class="Business" *ngIf="!typeConfigForm">
-    <h2 class="text-center mb-4">{{ businessAlreadyCreated ? "Editar negocio" : "Registrar negocio" }}</h2>
-    <p *ngIf="!businessAlreadyCreated">
-      Hola, no tienes creada una cuenta.
-    </p>
-    <form>
-      <div class="form-group">
-        <label for="businessId">ID</label>
-        <input type="number" class="form-control" id="businessId" [(ngModel)]="id" name="id" required />
+
+    <form class="p-3 rounded shadow bg-white" style="max-width: 500px; margin: auto;">
+      <h2 class="text-center mb-3 text-primary">{{ !businessAlreadyCreated ? "Registrar Negocio" : "Actualizar Negocio" }}</h2>
+
+      <div class="form-group mb-3">
+        <label for="businessName" class="font-weight-bold text-secondary">Nombre del Negocio</label>
+        <input type="text" class="form-control form-control-sm" id="businessName" [(ngModel)]="businessName" name="businessName" required placeholder="Ingresa el nombre" />
       </div>
-      <div class="form-group">
-        <label for="businessName">Nombre del Negocio</label>
-        <input type="text" class="form-control" id="businessName" [(ngModel)]="businessName" name="businessName" required />
+
+      <div class="form-group mb-3">
+        <label for="address" class="font-weight-bold text-secondary">Dirección</label>
+        <input type="text" class="form-control form-control-sm" id="address" [(ngModel)]="address" name="address" required placeholder="Ingresa la dirección" />
       </div>
-      <div class="form-group">
-        <label for="address">Dirección</label>
-        <input type="text" class="form-control" id="address" [(ngModel)]="address" name="address" required />
+
+      <div class="form-group mb-3">
+        <label for="phone" class="font-weight-bold text-secondary">Teléfono</label>
+        <input type="tel" class="form-control form-control-sm" id="phone" [(ngModel)]="phone" name="phone" required placeholder="Ingresa el teléfono" />
       </div>
-      <div class="form-group">
-        <label for="phone">Teléfono</label>
-        <input type="tel" class="form-control" id="phone" [(ngModel)]="phone" name="phone" required />
+
+      <div class="form-group mb-3">
+        <label for="city" class="font-weight-bold text-secondary">Ciudad</label>
+        <input type="text" class="form-control form-control-sm" id="city" [(ngModel)]="city" name="city" required placeholder="Ingresa la ciudad" />
       </div>
-      <div class="form-group">
-        <label for="city">Ciudad</label>
-        <input type="text" class="form-control" id="city" [(ngModel)]="city" name="city" required />
+
+      <div class="form-group mb-4">
+        <label for="state" class="font-weight-bold text-secondary">Estado</label>
+        <input type="text" class="form-control form-control-sm" id="state" [(ngModel)]="state" name="state" required placeholder="Ingresa el estado" />
       </div>
-      <div class="form-group">
-        <label for="state">Estado</label>
-        <input type="text" class="form-control" id="state" [(ngModel)]="state" name="state" required />
-      </div>
-      <button type="submit" class="btn btn-primary mt-3" (click)="conditionalBusiness();">{{ !businessAlreadyCreated ? "Registrar negocio" : "Actualizar negocio"}}</button>
+
+      <button type="submit" (click)="updateBusinessData()" class="btn btn-primary btn-sm btn-block">
+        <i class="bi bi-download"></i> Guardar
+      </button>
     </form>
   </div>
 
-  <!-- Modal de Confirmación de Eliminación -->
+ <!-- Modal de Confirmación de Eliminación -->
 <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showConfirmDeleteModal}" role="dialog">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Confirmar Eliminación</h5>
+        <h5 class="modal-title"><i class="bi bi-trash"></i> Confirmar Eliminación</h5>
         <button type="button" class="close" aria-label="Close" (click)="closeModal()">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -170,11 +188,16 @@
         <p>¿Estás seguro de que deseas eliminar este ítem?</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
-        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Confirmar Eliminación</button>
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          <i class="bi bi-x"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          <i class="bi bi-check"></i> Confirmar Eliminación
+        </button>
       </div>
     </div>
   </div>
 </div>
+
 
 </section>

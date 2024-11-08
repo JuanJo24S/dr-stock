@@ -32,7 +32,7 @@ export default class AdminControllComponent implements OnInit {
 
   businessName: string = '';
   address: string = '';
-  phone: number | null = 0;
+  phone: string = '';
   city: string = '';
   state: string = '';
 
@@ -289,7 +289,7 @@ export default class AdminControllComponent implements OnInit {
     return {
       businessName: this.businessName || "",
       address: this.address || "",
-      phone: this.phone || 0,
+      phone: this.phone || "",
       city: this.city || "",
       state: this.state || "",
     }
@@ -329,7 +329,7 @@ export default class AdminControllComponent implements OnInit {
     return {
       businessName: this.businessName,
       address: this.address,
-      phone: this.phone || 0,
+      phone: this.phone,
       city: this.city,
       state: this.state,
     }
