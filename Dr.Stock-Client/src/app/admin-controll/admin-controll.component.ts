@@ -275,6 +275,7 @@ export default class AdminControllComponent implements OnInit {
 
     this.businessService.updateBusiness(busines).subscribe({
       next: () => {
+        alert("Negocio actualizado")
         this.businesCheckCreated();
       }
     });
