@@ -34,19 +34,10 @@
 
 
 
-        // Endpoint para crear el negocio (solo debe funcionar una vez)
-        @PostMapping
-        public ResponseEntity<Business> create(@RequestBody Business business) {
-            try {
-                Business nuevoBusiness = businessService.createBusiness(business);
-                return ResponseEntity.status(HttpStatus.CREATED).body(nuevoBusiness);
-            } catch (UnsupportedOperationException e) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);  // La empresa ya existe
-            }
-        }
+
 
         // Endpoint para actualizar el negocio existente
-        @PutMapping
+        @PutMapping("/update")
         public ResponseEntity<Business> update(@RequestBody Business business) {
             try {
                 Business businessUpdate = businessService.updateBusiness(business);

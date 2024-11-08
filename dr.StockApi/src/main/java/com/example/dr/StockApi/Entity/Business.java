@@ -26,7 +26,7 @@ public class Business {
     private String address;
 
     @NonNull
-    private Integer phone;
+    private String phone;
 
     @NonNull
     private String city;

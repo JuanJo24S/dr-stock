@@ -18,7 +18,6 @@ public class BusinessService {
         return businessRepository.findById(1).orElse(null);
     }
 
-    @Transactional
     public Business createBusiness(Business business) {
         // Solo permitimos crear el negocio si no existe
         if (businessRepository.existsById(1)) {
@@ -27,7 +26,6 @@ public class BusinessService {
         return businessRepository.save(business);  // No es necesario setId(1)
     }
 
-    @Transactional
     public Business updateBusiness(Business business) {
         // Verificamos que el negocio ya exista
         if (!businessRepository.existsById(1)) {
