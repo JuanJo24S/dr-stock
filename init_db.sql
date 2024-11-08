@@ -1,5 +1,6 @@
 -- Crear la base de datos
-CREATE DATABASE IF NOT EXISTS dr_stock;USE dr_stock;
+CREATE DATABASE IF NOT EXISTS dr_stock;
+USE dr_stock;
 
 -- Crear tabla Business
 CREATE TABLE business (
