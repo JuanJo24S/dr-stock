@@ -7,8 +7,7 @@ CREATE TABLE business (
     business_name VARCHAR(100) NOT NULL,
     address VARCHAR(255) NOT NULL,
     phone INT NOT NULL,
-    city VARCHAR(100) NOT NULL,
-    state VARCHAR(100) NOT NULL
+    city VARCHAR(100) NOT NULL
 );
 
 -- Crear tabla Product
@@ -50,9 +49,9 @@ CREATE TABLE invoice (
 );
 
 -- Insertar datos en la tabla Business (solo un registro)
-INSERT INTO business (business_name, address, phone, city, state)
+INSERT INTO business (business_name, address, phone, city)
 VALUES
-('Soluciones Tecnológicas S.A.', 'Av. Central 123, San Salvador', 22223344, 'San Salvador', 'San Salvador');
+('Dr. Stock', 'Cra 7ma 10w', 3155032088, 'Neiva-Huila');
 
 -- Insertar datos en la tabla Product (20 registros con precios variados)
 INSERT INTO product (name, description, price, stock_amount, category, provider)
@@ -95,16 +94,16 @@ VALUES
 -- Insertar datos en la tabla Account (usuarios con roles "Admin" y "User")
 INSERT INTO account (user_name, role, password, created_at)
 VALUES
-('admin', 'Admin', 'hashed_password_1', NOW()),
-('juan_perez', 'User', 'hashed_password_2', NOW()),
-('maria_lopez', 'User', 'hashed_password_3', NOW()),
-('carlos_martinez', 'User', 'hashed_password_4', NOW()),
-('ana_gomez', 'User', 'hashed_password_5', NOW()),
-('luis_rodriguez', 'User', 'hashed_password_6', NOW()),
-('laura_fernandez', 'User', 'hashed_password_7', NOW()),
-('pedro_sanchez', 'User', 'hashed_password_8', NOW()),
-('sofia_ruiz', 'User', 'hashed_password_9', NOW()),
-('jorge_diaz', 'User', 'hashed_password_10', NOW());
+('admin', 'Admin', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('juan_perez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('maria_lopez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('carlos_martinez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('ana_gomez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('luis_rodriguez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('laura_fernandez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('pedro_sanchez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('sofia_ruiz', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('jorge_diaz', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW());
 
 -- Insertar datos en la tabla Invoice (10 registros de ejemplo)
 INSERT INTO invoice (product_name, cant, price, total, invoice_date)
