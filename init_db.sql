@@ -8,7 +8,8 @@ CREATE TABLE business (
     business_name VARCHAR(100) NOT NULL,
     address VARCHAR(255) NOT NULL,
     phone INT NOT NULL,
-    city VARCHAR(100) NOT NULL
+    city VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL
 );
 
 -- Crear tabla Product
@@ -50,9 +51,9 @@ CREATE TABLE invoice (
 );
 
 -- Insertar datos en la tabla Business (solo un registro)
-INSERT INTO business (business_name, address, phone, city)
+INSERT INTO business (business_name, address, phone, city, state)
 VALUES
-('Dr. Stock', 'Por favor llena este campo', 0, 'Por favor llena este campo');
+('Dr. Stock', 'Por favor llena este campo', 0, 'Por favor llena este campo', 'Por favor llena este campo');
 
 -- Insertar datos en la tabla Product (20 registros con precios variados)
 INSERT INTO product (name, description, price, stock_amount, category, provider)
