@@ -1,10 +1,260 @@
 # Dr.Stock
 
-## Instrucciones para agregar la base de datos
+Sistema de gestión de inventario y punto de venta para pequeños negocios. Permite
+llevar el control de productos y stock, registrar ventas generando el recibo en
+PDF, alertar sobre productos por reponer y administrar los usuarios que acceden
+al sistema.
 
-1. Asegúrate de tener una base de datos MariaDB corriendo.
-2. Descarga el repositorio.
-3. Conéctate a la base de datos usando el cliente de MariaDB.
-4. Añada el script "init_dt.sql" y ejecutelo en MariaDB.
-5. Como ultimo paso, cambie los datos como usuario y contraseña de la siguiente ruta: src/main/resources/application.properties
+**Stack:** Angular 17 + Tailwind · Spring Boot 3.3 + Java 17 · PostgreSQL 16 · Docker
 
+---
+
+# La aplicación
+
+## Inicio de sesión
+
+![Pantalla de inicio de sesión](images/login.png)
+
+El acceso está restringido: **no hay registro público**. Las cuentas las crea un
+administrador desde el panel, y la propia pantalla lo aclara — *"¿No tienes
+cuenta? Solicítala a un administrador"* — de modo que nadie puede darse de alta
+por su cuenta ni asignarse permisos.
+
+Al iniciar sesión el servidor entrega un token que identifica al usuario durante
+las siguientes 24 horas. Si el token vence, la aplicación cierra la sesión y
+vuelve acá avisando qué pasó, en lugar de quedarse en blanco.
+
+## Inventario
+
+![Pantalla de inventario](images/inventory.png)
+
+Es la pantalla principal. Arriba, cuatro indicadores dan el estado del negocio de
+un vistazo: cuántos productos hay, cuánto vale el inventario completo, cuántos
+están por agotarse y cuántos ya se agotaron.
+
+La tabla lista todo el catálogo con un buscador que filtra por nombre, categoría
+o proveedor. El stock no se muestra como un número suelto: lleva color e ícono
+según su estado — disponible, bajo o agotado — así que se entiende de un vistazo
+sin tener que interpretar la cifra.
+
+Desde acá se crean y editan productos. Eliminarlos está reservado a los
+administradores.
+
+### Alta y edición de productos
+
+![Formulario de nuevo producto](images/create-product.png)
+
+El formulario se abre sobre la tabla, sin perder de vista el listado. Incluye una
+**calculadora de precio sugerido** (el ícono de bombilla junto al precio): se
+ingresa el costo por unidad y el margen de ganancia deseado, y devuelve el precio
+de venta. El campo de stock recuerda a partir de qué cantidad se dispara la
+alerta de reposición.
+
+El mismo formulario sirve para editar: al abrirlo desde una fila llega con los
+datos cargados.
+
+## Punto de venta
+
+![Pantalla de punto de venta](images/invoices.png)
+
+Organizada como una caja registradora. A la izquierda el catálogo buscable; a la
+derecha los datos del cliente y el carrito, con el total siempre visible tanto en
+el panel como en la cabecera.
+
+Al agregar un producto se valida que haya stock suficiente **contando lo que ya
+está en el carrito**. Si se agrega dos veces el mismo producto, se acumula en la
+misma línea en lugar de duplicarla.
+
+Al generar el recibo se produce un PDF con los datos del negocio, los del cliente
+y el detalle de la venta, y **se descuenta el stock automáticamente**.
+
+## Gestión de stock
+
+![Pantalla de gestión de stock](images/management.png)
+
+Concentra los productos que necesitan reposición, ordenados de más a menos
+crítico: primero los agotados, después los de stock bajo. Suma además cuántas
+unidades faltan en total para volver a un nivel saludable, que sirve como
+referencia rápida al momento de hacer un pedido.
+
+## Administración
+
+![Panel de control de usuarios](images/admin-control-users.png)
+
+Solo para administradores. Lista las cuentas con su rol y fecha de creación,
+marcando cuál es la propia para no eliminarla por error.
+
+![Formulario de registro de usuario](images/create-user.png)
+
+Al crear una cuenta se define el nombre de usuario, el rol y la contraseña. Hay
+dos roles:
+
+| Acción | Usuario | Administrador |
+|---|---|---|
+| Ver inventario, vender, ver alertas | ✅ | ✅ |
+| Crear y editar productos | ✅ | ✅ |
+| Eliminar productos | ❌ | ✅ |
+| Crear, editar y eliminar usuarios | ❌ | ✅ |
+| Cambiar contraseñas | ❌ | ✅ |
+| Configurar el negocio | ❌ | ✅ |
+
+### Datos de la empresa
+
+![Configuración de la empresa](images/admin-control-enterprise.png)
+
+Nombre, dirección, teléfono y ubicación del negocio: los datos que encabezan cada
+recibo emitido. La etiqueta *Configurado* indica que ya están cargados.
+
+---
+
+# Detalles técnicos
+
+## Arquitectura
+
+```
+Angular (SPA)  ──HTTP + JWT──>  Spring Boot API  ──JPA──>  PostgreSQL
+```
+
+El backend expone una API REST **sin estado**: no guarda sesiones en memoria,
+cada petición se autentica con un token JWT firmado que el cliente envía en la
+cabecera `Authorization`. El frontend es una SPA que resuelve el enrutado en el
+navegador.
+
+### Capas del backend
+
+```
+Controller  →  Service  →  Repository  →  Entity
+     ↓
+    DTO
+```
+
+Los controladores nunca exponen las entidades JPA: cada endpoint traduce a un DTO
+de entrada o salida. Esto evita, por ejemplo, que el hash de la contraseña viaje
+en las respuestas de usuarios. Los errores se manejan de forma centralizada con
+un `@RestControllerAdvice` que devuelve siempre el mismo formato JSON.
+
+### Autenticación
+
+1. `POST /api/auth/logIn` valida las credenciales contra el hash BCrypt guardado.
+2. Si son correctas devuelve un JWT firmado con HS512, junto al id, usuario y rol.
+3. El frontend guarda el token y un interceptor lo adjunta a cada petición.
+4. Un guard de rutas impide entrar a pantallas internas sin sesión.
+5. Si el token vence, el interceptor cierra la sesión y redirige al login.
+
+La clave de firma se deriva del secreto con SHA-512, de modo que siempre se firma
+con HS512 sin importar la longitud del valor configurado.
+
+## API
+
+Todos los endpoints requieren `Authorization: Bearer <token>` salvo el login.
+
+| Método | Ruta | Rol | Descripción |
+|---|---|---|---|
+| POST | `/api/auth/logIn` | público | Iniciar sesión |
+| POST | `/api/auth/create` | Admin | Crear usuario |
+| PUT | `/api/auth/changePassword/{id}` | Admin | Cambiar contraseña |
+| GET | `/api/account` | autenticado | Listar usuarios |
+| GET | `/api/account/getUser/{id}` | autenticado | Consultar usuario |
+| PUT | `/api/account/update/{id}` | Admin | Editar usuario |
+| DELETE | `/api/account/delete/{id}` | Admin | Eliminar usuario |
+| GET | `/api/product` | autenticado | Listar productos |
+| GET | `/api/product/{id}` | autenticado | Consultar producto |
+| POST | `/api/product/create` | autenticado | Crear producto |
+| PUT | `/api/product/update/{id}` | autenticado | Editar producto |
+| PUT | `/api/product/update-batch` | autenticado | Actualizar varios productos |
+| DELETE | `/api/product/delete/{id}` | autenticado | Eliminar producto |
+| POST | `/api/invoice/create` | autenticado | Registrar venta |
+| GET | `/api/invoice/{id}` | autenticado | Consultar venta |
+| GET | `/api/business` | autenticado | Datos del negocio |
+| POST | `/api/business/create` | autenticado | Crear el negocio |
+| PUT | `/api/business/update` | autenticado | Actualizar el negocio |
+
+## Modelo de datos
+
+| Entidad | Descripción |
+|---|---|
+| `Account` | Usuarios del sistema, con rol y contraseña hasheada |
+| `Product` | Productos del inventario: precio, stock, categoría y proveedor |
+| `Invoice` | Ventas registradas |
+| `Client` | Clientes |
+| `Business` | Datos del negocio. Fila única, encabeza los recibos |
+
+## Cómo ejecutarlo
+
+Requiere Docker.
+
+```bash
+git clone git@github.com:JuanJo24S/Dr.Stock.git
+cd Dr.Stock
+cp .env.example .env
+docker compose up -d --build
+```
+
+Levanta tres servicios: PostgreSQL (con datos de ejemplo), el backend en
+`localhost:8080` y el frontend en `localhost:4200`.
+
+Credenciales iniciales: **`admin` / `admin123`** — conviene cambiarlas al entrar.
+
+```bash
+docker compose logs -f backend     # ver logs
+docker compose down                # detener (con -v borra también los datos)
+```
+
+### Tests
+
+```bash
+cd dr.StockApi     && ./mvnw test                                          # 15 tests
+cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 8 tests
+```
+
+## Configuración
+
+Todo lo que cambia entre entornos se controla por variables de entorno; no hace
+falta modificar código para desplegar.
+
+| Variable | Default | Descripción |
+|---|---|---|
+| `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | base local | Conexión a PostgreSQL |
+| `JWT_SECRET` | secreto de desarrollo | Clave de firma. **Mínimo 32 caracteres**; en producción debe definirse uno propio |
+| `JWT_EXPIRATION_MS` | `86400000` | Vigencia del token (24 h) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Dominios autorizados, separados por coma |
+| `DDL_AUTO` | `update` | Estrategia de esquema de Hibernate |
+| `SHOW_SQL` | `false` | Log del SQL generado |
+| `PORT` | `8080` | Puerto de escucha |
+
+Si se arranca sin definir `JWT_SECRET`, la aplicación avisa en el log que está
+usando el secreto de desarrollo, que es público.
+
+En el frontend, la URL de la API se compila dentro del bundle: se configura en
+`src/environments/environment.prod.ts` y requiere reconstruir para cambiarla.
+
+## Estructura
+
+```
+Dr.Stock/
+├── dr.StockApi/                 # Backend (Spring Boot)
+│   └── src/main/java/.../
+│       ├── Controller/          # Endpoints REST + DTOs
+│       ├── Service/             # Lógica de negocio
+│       ├── Repository/          # Acceso a datos (JPA)
+│       ├── Entity/              # Modelo
+│       ├── Security/            # JWT, filtro, CORS y reglas de acceso
+│       └── Exception/           # Manejo centralizado de errores
+├── Dr.Stock-Client/             # Frontend (Angular)
+│   └── src/app/
+│       ├── auth/                # Login
+│       ├── home-inventory/      # Inventario
+│       ├── invoices/            # Punto de venta
+│       ├── management/          # Alertas de stock
+│       ├── admin-controll/      # Gestión de usuarios
+│       ├── business-settings/   # Datos del negocio
+│       ├── navigator/           # Barra de navegación
+│       └── service/             # Servicios HTTP, guard e interceptor
+├── images/                      # Capturas del README
+├── docker-compose.yml
+└── init_db.sql                  # Esquema y datos de ejemplo
+```
+
+Los estilos están centralizados en `src/styles.css`: botones, formularios,
+tablas, tarjetas y modales son clases globales, así que cambiar un control se
+hace en un solo lugar y se refleja en toda la aplicación.
