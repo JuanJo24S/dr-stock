@@ -56,10 +56,12 @@ Esto levanta Postgres, compila y arranca el backend (`localhost:8080`) y arranca
 
 **Verificado end-to-end:** crear factura vía `POST /api/invoice/create` ya no rompe (antes daba NPE por el repositorio nulo), `GET /api/product/{id}` devuelve 200 con el producto correcto, y `/api/products/formulas` ya no existe.
 
-## Fase 3 — Configuración por entorno
+## Fase 3 — Configuración por entorno (hecho)
 
-- [ ] Crear `environment.ts` / `environment.prod.ts` en Angular con la base URL de la API.
-- [ ] Reemplazar las URLs hardcodeadas (`http://localhost:8080/...`) en los 6 servicios (`auth`, `products`, `invoice`, `business`, `user`, y el que falte) por el environment.
+- [x] Creados `src/environments/environment.ts` (dev, `apiUrl: http://localhost:8080/api`) y `environment.prod.ts` (`apiUrl: /api`, pensado para detrás de un reverse proxy). `angular.json` ya tenía `fileReplacements` de la config `production` apuntando al environment correcto (se agregó); `ng serve` sigue usando la config `development` sin reemplazo.
+- [x] Reemplazadas las URLs hardcodeadas en los 5 servicios que las tenían: `auth.service.ts`, `products.service.ts`, `invoice.service.ts`, `business.service.ts`, `user.service.ts` — todos arman su URL a partir de `environment.apiUrl` en vez de repetir `http://localhost:8080/...` (`shared.service.ts` no hace llamadas HTTP, no tenía nada que cambiar).
+
+**Verificado:** `tsc --noEmit` sin errores, contenedor del frontend recompiló sin errores (hot-reload), y `docker exec dr-stock-client cat .../environment.ts` confirma que el contenedor sirve el archivo correcto.
 
 ## Fase 4 — DTOs y manejo de errores
 

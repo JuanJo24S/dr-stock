@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Business } from '../model/business.interface';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -8,17 +9,18 @@ import { Business } from '../model/business.interface';
 export class BusinessService {
 
   private http = inject(HttpClient);
+  private apiUrl = `${environment.apiUrl}/business`;
 
   getBusiness() {
-    return this.http.get<Business>('http://localhost:8080/api/business'); // Replace with your API endpoint
+    return this.http.get<Business>(this.apiUrl);
   }
 
   updateBusiness(business: Business) {
-    return this.http.put<Business>('http://localhost:8080/api/business/update', business);
+    return this.http.put<Business>(`${this.apiUrl}/update`, business);
   }
 
   createBusiness(business: Business) {
-    return this.http.post<Business>('http://localhost:8080/api/business/create', business);
+    return this.http.post<Business>(`${this.apiUrl}/create`, business);
   }
 
   constructor() { }

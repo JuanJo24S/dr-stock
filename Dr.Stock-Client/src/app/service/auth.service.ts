@@ -2,6 +2,7 @@ import { LoginResponse, User } from '../model/user.interface';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { catchError, throwError, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 const TOKEN_KEY = 'authToken';
 
@@ -10,10 +11,12 @@ const TOKEN_KEY = 'authToken';
 })
 export class AuthService {
   private http = inject(HttpClient);
+  private authUrl = `${environment.apiUrl}/auth`;
+  private accountUrl = `${environment.apiUrl}/account`;
 
   // Login method, make the request to the backend
   login(account: User) {
-    return this.http.post<LoginResponse>('http://localhost:8080/api/auth/logIn', account).pipe(
+    return this.http.post<LoginResponse>(`${this.authUrl}/logIn`, account).pipe(
       tap((response) => {
         this.setSession(response);
       }),
@@ -26,7 +29,7 @@ export class AuthService {
 
   // Sing up method, make the request to the backend
   createAccount(user: User) {
-    return this.http.post<User>('http://localhost:8080/api/auth/create', user).pipe(
+    return this.http.post<User>(`${this.authUrl}/create`, user).pipe(
       catchError((error) => {
         console.error('Creación de cuenta error', error);
         return throwError(error);
@@ -69,11 +72,11 @@ export class AuthService {
   }
 
   getUserById(id: number) {
-    return this.http.get<User>(`http://localhost:8080/api/account/getUser/${id}`);
+    return this.http.get<User>(`${this.accountUrl}/getUser/${id}`);
   }
 
   changePassword(id: number, user: User){
-    return this.http.put<User>(`http://localhost:8080/api/auth/changePassword/${id}`, user);
+    return this.http.put<User>(`${this.authUrl}/changePassword/${id}`, user);
   }
 
 }
