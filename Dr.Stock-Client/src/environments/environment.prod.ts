@@ -1,6 +1,6 @@
-// Reemplaza esta URL por la del backend en producción antes de desplegar
-// (o sirve el frontend detrás de un reverse proxy que enrute /api al backend).
+// URL del backend en producción. Angular la incrusta al compilar, así que
+// cambiarla exige volver a construir y desplegar el frontend.
 export const environment = {
   production: true,
-  apiUrl: '/api',
+  apiUrl: 'https://dr-stock.onrender.com/api',
 };
