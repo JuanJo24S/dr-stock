@@ -1,11 +1,14 @@
 package com.example.dr.StockApi.Service;
 
+import com.example.dr.StockApi.Controller.dto.ProductBatchItem;
 import com.example.dr.StockApi.Entity.Product;
 import com.example.dr.StockApi.Repository.ProductRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -14,14 +17,12 @@ public class ProductService {
     private final ProductRepository productRepository;
 
     public Iterable<Product> findAll() {
-
         return productRepository.findAll();
     }
 
-    public Product findById(Integer id){
-        return productRepository.
-                findById(id).
-                orElse(null);
+    public Product findById(Integer id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado: " + id));
     }
 
     public Product createProduct(Product product){
@@ -30,10 +31,6 @@ public class ProductService {
 
     public Product updateProduct(Integer id, Product form){
         Product productFromDb = findById(id);
-
-        if (productFromDb == null) {
-            throw new RuntimeException("Producto no encontrado");  // O maneja el error de otra manera
-        }
 
         productFromDb.setName(form.getName());
         productFromDb.setDescription(form.getDescription());
@@ -51,20 +48,20 @@ public class ProductService {
         productRepository.delete(productFromDb);
     }
 
-    public void updateProductsBatch(List<Product> products) {
-        for (Product updatedProduct : products) {
-            Product existingProduct = findById(updatedProduct.getId());
+    public void updateProductsBatch(List<ProductBatchItem> products) {
+        for (ProductBatchItem updatedProduct : products) {
+            Optional<Product> existingProduct = productRepository.findById(updatedProduct.id());
 
-            if (existingProduct != null) {
-                existingProduct.setStockAmount(updatedProduct.getStockAmount());
-                existingProduct.setName(updatedProduct.getName());
-                existingProduct.setDescription(updatedProduct.getDescription());
-                existingProduct.setPrice(updatedProduct.getPrice());
-                existingProduct.setCategory(updatedProduct.getCategory());
-                existingProduct.setProvider(updatedProduct.getProvider());
+            existingProduct.ifPresent(product -> {
+                product.setStockAmount(updatedProduct.stockAmount());
+                product.setName(updatedProduct.name());
+                product.setDescription(updatedProduct.description());
+                product.setPrice(updatedProduct.price());
+                product.setCategory(updatedProduct.category());
+                product.setProvider(updatedProduct.provider());
 
-                productRepository.save(existingProduct); // Guarda cada producto actualizado
-            }
+                productRepository.save(product);
+            });
         }
     }
 

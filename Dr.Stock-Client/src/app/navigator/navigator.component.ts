@@ -106,7 +106,7 @@ export default class NavigatorComponent implements OnInit {
   }
 
   logOut() {
-    localStorage.clear();
+    this.authService.logOut();
     this.router.navigate(['/auth']);
   }
 

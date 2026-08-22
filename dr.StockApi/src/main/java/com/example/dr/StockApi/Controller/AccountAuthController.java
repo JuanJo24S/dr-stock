@@ -1,15 +1,14 @@
 package com.example.dr.StockApi.Controller;
 
+import com.example.dr.StockApi.Controller.dto.*;
 import com.example.dr.StockApi.Entity.Account;
+import com.example.dr.StockApi.Security.JwtService;
 import com.example.dr.StockApi.Service.AccountAuthService;
 import com.example.dr.StockApi.Service.AccountService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @CrossOrigin
 @AllArgsConstructor
@@ -19,84 +18,37 @@ public class AccountAuthController {
 
     private final AccountAuthService accountAuthService;
     private final AccountService accountService;
+    private final JwtService jwtService;
 
     @PostMapping("/logIn")
-    public ResponseEntity<Map<String, String>> login(@RequestBody Account form) {
-        Map<String, String> response = new HashMap<>();
-
-        // Buscar la cuenta por nombre de usuario
-        Account storedAccount = accountService.findById(form.getId());
+    public ResponseEntity<?> login(@RequestBody LoginRequest form) {
+        Account storedAccount = accountService.findByUser(form.userName()).orElse(null);
 
         if (storedAccount == null) {
-            response.put("message", "User not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse("User not found"));
         }
 
-        // Verificar la contraseña
-        boolean passwordMatch = accountAuthService.checkPassword(form.getPassword(), storedAccount.getPassword());
+        boolean passwordMatch = accountAuthService.checkPassword(form.password(), storedAccount.getPassword());
 
-        if (passwordMatch) {
-            response.put("message", "Login successful");
-            // Aquí puedes agregar un token o información adicional si es necesario
-            return ResponseEntity.ok(response);
-        } else {
-            response.put("message", "Invalid credentials");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        if (!passwordMatch) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Invalid credentials"));
         }
+
+        String token = jwtService.generateToken(storedAccount.getId(), storedAccount.getUserName(), storedAccount.getRole());
+        return ResponseEntity.ok(new LoginResponse(token, storedAccount.getId(), storedAccount.getUserName(), storedAccount.getRole()));
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Map<String, Object>> signUp(@RequestBody Account account) {
-        Map<String, Object> response = new HashMap<>();
-
-        try {
-            System.out.println("Creating user: " + account.getUserName());
-
-            Account savedAccount = accountAuthService.createUser(account);
-
-            if (savedAccount != null && savedAccount.getId() != null) {
-                response.put("message", "User registered successfully");
-                response.put("id", savedAccount.getId());
-                return new ResponseEntity<>(response, HttpStatus.CREATED);
-            } else {
-                response.put("message", "User could not be registered");
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-            }
-        } catch (Exception e) {
-            response.put("message", "An error occurred during registration");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        }
+    public ResponseEntity<SignUpResponse> signUp(@RequestBody SignUpRequest form) {
+        Account savedAccount = accountAuthService.createUser(form.toEntity());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new SignUpResponse(savedAccount.getId(), "User registered successfully"));
     }
 
     @PutMapping("/changePassword/{id}")
-    public ResponseEntity<Map<String, String>> changePassword(@PathVariable Integer id, @RequestBody Account newPassword) {
-        Map<String, String> response = new HashMap<>();
-
-        try {
-            // Verifica si la cuenta existe antes de intentar cambiar la contraseña
-            Account existingAccount = accountService.findById(id);
-            if (existingAccount == null) {
-                response.put("message", "User not found");
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-            }
-
-            // Llama al servicio para cambiar la contraseña
-            Account updatedAccount = accountAuthService.changePassword(id, newPassword);
-
-            if (updatedAccount != null) {
-                response.put("message", "Password changed successfully");
-                return ResponseEntity.ok(response);
-            } else {
-                response.put("message", "Password could not be changed");
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-            }
-        } catch (Exception e) {
-            // Log del error para ayudar a la depuración
-            System.err.println("Error during password change: " + e.getMessage());
-            response.put("message", "An error occurred while changing the password");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        }
+    public MessageResponse changePassword(@PathVariable Integer id, @RequestBody ChangePasswordRequest form) {
+        accountAuthService.changePassword(id, form.password());
+        return new MessageResponse("Password changed successfully");
     }
-
 
 }

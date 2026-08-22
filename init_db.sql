@@ -1,6 +1,5 @@
--- Crear la base de datos
-CREATE DATABASE IF NOT EXISTS dr_stock;
-USE dr_stock;
+-- Este script se ejecuta automáticamente al crear el contenedor de Postgres
+-- (docker-entrypoint-initdb.d). La base de datos ya la crea POSTGRES_DB.
 
 -- Crear tabla Business
 CREATE TABLE business (
@@ -14,7 +13,7 @@ CREATE TABLE business (
 
 -- Crear tabla Product
 CREATE TABLE product (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(255) NOT NULL,
     price INT NOT NULL,
@@ -25,7 +24,7 @@ CREATE TABLE product (
 
 -- Crear tabla Client
 CREATE TABLE client (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     email VARCHAR(100) NOT NULL
@@ -33,21 +32,21 @@ CREATE TABLE client (
 
 -- Crear tabla Account
 CREATE TABLE account (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     user_name VARCHAR(50) NOT NULL,
-    role ENUM('User', 'Admin') NOT NULL,
+    role VARCHAR(10) NOT NULL CHECK (role IN ('User', 'Admin')),
     password VARCHAR(255) NOT NULL,
-    created_at DATETIME NOT NULL
+    created_at TIMESTAMP NOT NULL
 );
 
 -- Crear tabla Invoice
 CREATE TABLE invoice (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     product_name VARCHAR(100) NOT NULL,
     cant INT NOT NULL,
     price INT NOT NULL,
     total INT NOT NULL,
-    invoice_date DATETIME NOT NULL
+    invoice_date TIMESTAMP NOT NULL
 );
 
 -- Insertar datos en la tabla Business (solo un registro)
@@ -94,9 +93,10 @@ VALUES
 ('Carmen Herrera', '555012345', 'carmenh@example.com');
 
 -- Insertar datos en la tabla Account (usuarios con roles "Admin" y "User")
+-- Cuenta admin "quemada": userName=admin / password=admin123 (cambiar en un entorno real)
 INSERT INTO account (user_name, role, password, created_at)
 VALUES
-('admin', 'Admin', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('admin', 'Admin', '$2a$10$imhVcbVnfLsqvUePS5Wrx.8/DP4WdBcV4iLSFdu8tQN4vv4zIRHx2', NOW()),
 ('juan_perez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
 ('maria_lopez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
 ('carlos_martinez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),

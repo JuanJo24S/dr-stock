@@ -5,10 +5,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductsService } from '../service/products.service';
 import { Invoice } from '../model/invoice.interface';
-import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
 import { Business } from '../model/business.interface';
 import { BusinessService } from '../service/business.service';
+import { InvoicePdfService } from '../service/invoice-pdf.service';
 
 
 @Component({
@@ -79,7 +78,8 @@ export default class InvoicesComponent implements OnInit {
   alertMessage: string = '';
 
   constructor(
-    private productsService: ProductsService, private businessService: BusinessService ) {}
+    private productsService: ProductsService, private businessService: BusinessService,
+    private invoicePdfService: InvoicePdfService ) {}
 
     getBusiness() {
       this.businessService.getBusiness().subscribe({
@@ -269,73 +269,23 @@ updateInventoryAfterSale() {
   }
 
   generateInvoicePDF(): void {
-    const doc = new jsPDF();
+    const business: Business = {
+      businessName: this.businessName,
+      address: this.address,
+      phone: this.phone,
+      city: this.city,
+      state: this.state,
+    };
 
-    // Título
-    doc.setFontSize(18);
-    doc.text('Recibo de venta', 80, 10);
+    this.invoicePdfService.generate(
+      business,
+      { name: this.clientName, phone: this.clientPhone, email: this.clientEmail, city: this.clientCity },
+      this.selectedProduct,
+      this.total
+    );
 
-    // Información de la empresa
-    doc.setFontSize(12);
-    const startY = 30; // Posición inicial en Y
-    const offset = 10; // Espaciado entre líneas
-
-    doc.text(`Empresa: ${this.businessName}`, 14, startY);
-    doc.text(`Dirección: ${this.address}`, 14, startY + offset);
-    doc.text(`Teléfono: ${this.phone}`, 14, startY + offset * 2);
-    doc.text(`Ubicacion: ${this.city} - ${this.state} `, 14, startY + offset * 3);
-
-    // Información del cliente
-    const clientStartY = startY + offset * 5;
-    doc.text('Datos del Cliente:', 14, clientStartY);
-    doc.text(`Nombre: ${this.clientName || "N/A"}`, 14, clientStartY + offset);
-    doc.text(`Teléfono: ${this.clientPhone ? this.clientPhone.toString() : 'N/A'}`, 140, clientStartY + offset);
-    doc.text(`Email: ${this.clientEmail || 'N/A'}`, 14, clientStartY + offset * 2);
-    doc.text(`Ciudad: ${this.clientCity || 'N/A'}`, 140, clientStartY + offset * 2);
-
-    // Tabla de productos
-    (doc as any).autoTable({
-        head: [['#', 'Producto', 'Precio Unitario', 'Cantidad', 'Subtotal']],
-        body: this.selectedProduct.map((product, index) => [
-            index + 1,
-            product.productName,
-            this.formatCurrency(product.price),  // Formato correcto
-            product.cant,
-            this.formatCurrency(product.total)   // Formato correcto
-        ]),
-        startY: clientStartY + offset * 3 + 10, // Posición después de la información del cliente
-        theme: 'striped',
-        headStyles: { fillColor: [60, 141, 188] },
-    });
-
-    // Total
-    const finalY = (doc as any).lastAutoTable.finalY + 10;
-    doc.text(`Total: ${this.formatCurrency(this.total)}`, 14, finalY); // Usa el formato correcto
-
-    // Convertir el PDF a Blob
-    const pdfBlob = doc.output('blob');
-
-    // Crear una URL temporal para el Blob y abrirla en una nueva pestaña
-    const pdfURL = URL.createObjectURL(pdfBlob);
-    window.open(pdfURL);
-
-    // Actualizar inventario y limpiar campos
     this.updateInventoryAfterSale();
     this.clearFinalFields();
-}
-
-
-
-
-
-  // Método para formatear precios
-  private formatCurrency(value: number): string {
-      return new Intl.NumberFormat('es-ES', {
-          style: 'currency',
-          currency: 'EUR', // Puedes ajustar esto a 'USD' o a la moneda que necesites
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0
-      }).format(value).replace('€', '$'); // Reemplaza el símbolo del euro por el dólar
   }
 
 }

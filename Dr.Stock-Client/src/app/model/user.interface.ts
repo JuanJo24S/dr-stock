@@ -5,3 +5,10 @@ export interface User {
   password: string;
   createdAt?: Date;
 }
+
+export interface LoginResponse {
+  token: string;
+  id: number;
+  userName: string;
+  role: string;
+}

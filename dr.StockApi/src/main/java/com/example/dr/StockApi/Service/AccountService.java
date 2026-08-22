@@ -2,6 +2,7 @@ package com.example.dr.StockApi.Service;
 
 import com.example.dr.StockApi.Entity.Account;
 import com.example.dr.StockApi.Repository.AccountRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -41,9 +42,8 @@ public class AccountService implements UserDetailsService {
 
     //Find user by id
     public Account findById(Integer id) {
-        return accountRepository
-                .findById(id)
-                .orElse(null);
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cuenta no encontrada: " + id));
     }
 
     //Find user by username
@@ -57,14 +57,14 @@ public class AccountService implements UserDetailsService {
         Account accountFromDb = findById(id);
         accountFromDb.setUserName(form.getUserName());
         accountFromDb.setRole(form.getRole());
-        if (!form.getPassword().isEmpty()) {
+        if (form.getPassword() != null && !form.getPassword().isEmpty()) {
             accountFromDb.setPassword(accountAuthService.passwordEncoder.encode(form.getPassword())); // Codificar la nueva contraseña
         }
 
         return accountRepository.save(accountFromDb);
     }
-    
-    
+
+
     //Delete user method
     public void deleteAccount(Integer id) {
         Account accountFromDb = findById(id);

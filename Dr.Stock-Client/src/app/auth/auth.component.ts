@@ -1,6 +1,6 @@
 import { Router } from '@angular/router';
 import { User } from '../model/user.interface';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -11,16 +11,11 @@ import { CommonModule } from '@angular/common';
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
 })
-export default class AuthComponent implements OnInit {
+export default class AuthComponent {
 
-  // Variables for auth
-  id: number | null = null;
   userName: string = '';
-  role: string = '';
   password: string = '';
-  confirmPassword: string = '';
 
-  isLoginForm = true; // Controll form to show
   showLoginError = false; // Error alert
 
   constructor(private authService: AuthService, private router: Router) {} // constructor
@@ -39,82 +34,14 @@ export default class AuthComponent implements OnInit {
     });
   }
 
-  // singUp method
-  signUp() {
-    if (!this.userName || !this.role || !this.password || !this.confirmPassword) {
-      alert('All fields are required');
-      return;
-    }
-
-    if (this.password !== this.confirmPassword) {
-      alert('Passwords do not match');
-      return;
-    }
-
-    const account: User = this.createAccount();
-    this.authService.createAccount(account).subscribe({
-      next: (response) => {
-        this.goToHomeInventory(); // Redirigir después del registro
-        this.clearFields(); // Limpia los campos después del registro
-      },
-      error: (error) => {
-        console.error('Error en el registro', error);
-        alert('Error en el registro: ' + error.message);
-      },
-    });
-  }
-
-
-  // Método para limpiar campos
-  clearFields() {
-    this.id = null;
-    this.userName = '';
-    this.role = '';
-    this.password = '';
-    this.confirmPassword = '';
-  }
-
-
   // Method to redirect to HomeInventoryComponent
   goToHomeInventory() {
     this.router.navigate(['/home-inventory']);
   }
 
-  // Method to toggle between login and signup form
-  toggleForm() {
-    this.isLoginForm = !this.isLoginForm;
-    this.showLoginError = false; // Reset error message in login-form
-  }
-
-  // Method to check if login form is valid
-  isSignUpValid(): boolean {
-    return (
-      this.password === this.confirmPassword &&
-      !!this.userName &&
-      !!this.role &&
-      !!this.password &&
-      !!this.confirmPassword
-    );
-  }
-
-  // Initializer
-  ngOnInit(): void {
-  }
-
   // interface for login
   private auth() {
-    return { id: this.id, password: this.password };
-  }
-
-
-  // interface for sing up
-  private createAccount(): any {
-    return {
-      id: this.id,
-      userName: this.userName,
-      role: this.role,
-      password: this.password,
-    };
+    return { userName: this.userName, password: this.password };
   }
 
 }

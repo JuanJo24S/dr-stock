@@ -1,49 +1,42 @@
-    package com.example.dr.StockApi.Controller;
+package com.example.dr.StockApi.Controller;
 
-    import com.example.dr.StockApi.Entity.Business;
-    import com.example.dr.StockApi.Service.BusinessService;
-    import lombok.AllArgsConstructor;
-    import org.springframework.http.HttpStatus;
-    import org.springframework.http.ResponseEntity;
-    import org.springframework.web.bind.annotation.*;
+import com.example.dr.StockApi.Controller.dto.BusinessRequest;
+import com.example.dr.StockApi.Controller.dto.BusinessResponse;
+import com.example.dr.StockApi.Entity.Business;
+import com.example.dr.StockApi.Service.BusinessService;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-    import java.util.Optional;
+@CrossOrigin
+@AllArgsConstructor
+@RestController
+@RequestMapping("/api/business")
+public class BusinessController {
 
-    @CrossOrigin
-    @RestController
-    @RequestMapping("/api/business")
-    public class BusinessController {
+    private final BusinessService businessService;
 
-        private final BusinessService businessService;
-
-        public BusinessController(BusinessService businessService) {
-            this.businessService = businessService;
-        }
-
-        // Endpoint para obtener la información del negocio
-        // Endpoint para obtener la información del negocio
-        @GetMapping
-        public ResponseEntity<Business> get() {
-            Business business = businessService.getBusiness(); // Obtiene el negocio
-            if (business == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null); // Negocio no encontrado
-            }
-            return ResponseEntity.ok(business); // Retorna el negocio si existe
-        }
-
-
-
-
-
-
-        // Endpoint para actualizar el negocio existente
-        @PutMapping("/update")
-        public ResponseEntity<Business> update(@RequestBody Business business) {
-            try {
-                Business businessUpdate = businessService.updateBusiness(business);
-                return ResponseEntity.ok(businessUpdate);
-            } catch (IllegalStateException e) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);  // El negocio no existe para actualizarlo
-            }
-        }
+    @GetMapping
+    public BusinessResponse get() {
+        return BusinessResponse.from(businessService.getBusiness());
     }
+
+    @PostMapping("/create")
+    public ResponseEntity<BusinessResponse> create(@RequestBody BusinessRequest form) {
+        Business business = toEntity(form);
+        Business created = businessService.createBusiness(business);
+        return ResponseEntity.status(HttpStatus.CREATED).body(BusinessResponse.from(created));
+    }
+
+    @PutMapping("/update")
+    public BusinessResponse update(@RequestBody BusinessRequest form) {
+        Business business = toEntity(form);
+        Business updated = businessService.updateBusiness(business);
+        return BusinessResponse.from(updated);
+    }
+
+    private Business toEntity(BusinessRequest form) {
+        return new Business(null, form.businessName(), form.address(), form.phone(), form.city(), form.state());
+    }
+}
