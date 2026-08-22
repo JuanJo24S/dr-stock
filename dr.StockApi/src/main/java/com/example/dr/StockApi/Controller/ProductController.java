@@ -25,7 +25,7 @@ public class ProductController {
 
     }
 
-    @GetMapping({"id"})
+    @GetMapping("/{id}")
     public Product get(@PathVariable Integer id) { return productService.findById(id);}
 
     @PostMapping("/create")

@@ -10,7 +10,7 @@ export class InvoiceService {
   private http = inject(HttpClient);
 
   createInvoice(invoice: Invoice){
-    return this.http.post<Invoice>('htttp://localhost:8080/api/invoice/create', invoice);
+    return this.http.post<Invoice>('http://localhost:8080/api/invoice/create', invoice);
   }
 
   getInvoice(id: number){

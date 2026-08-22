@@ -15,7 +15,7 @@ public class InvoiceController {
 
 
 
-    @GetMapping("/create")
+    @PostMapping("/create")
     public Invoice create(@RequestBody Invoice invoice){
         return invoiceService.createInvoice(invoice);
     }

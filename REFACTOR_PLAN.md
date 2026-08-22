@@ -46,13 +46,15 @@ Esto levanta Postgres, compila y arranca el backend (`localhost:8080`) y arranca
 
 **Credenciales de la cuenta admin quemada (solo dev local):** `admin` / `admin123` — cambiar el password real desde el propio panel de admin antes de usar esto en un entorno que no sea tu máquina local.
 
-## Fase 2 — Bugs funcionales
+## Fase 2 — Bugs funcionales (hecho)
 
-- [ ] `InvoiceService`: agregar `@AllArgsConstructor`/inyección del repositorio (hoy es `null`, rompe crear/buscar facturas).
-- [ ] `invoice.service.ts`: corregir typo `htttp://` → `http://`.
-- [ ] `InvoiceController.create`: cambiar `@GetMapping` con `@RequestBody` por `@PostMapping`.
-- [ ] `ProductController` / `ProductPriceControler`: corregir `@GetMapping({"id"})` → `@GetMapping("/{id}")`.
-- [ ] `ProductPriceControler`: decidir si se implementa lógica real de "precio sugerido" o se elimina el endpoint (hoy reutiliza `updateProduct` y modifica datos en un GET).
+- [x] `InvoiceService`: agregado `@AllArgsConstructor` + campo `final` — el repositorio ya se inyecta (antes era `null`, rompía crear/buscar facturas).
+- [x] `invoice.service.ts`: corregido el typo `htttp://` → `http://`.
+- [x] `InvoiceController.create`: cambiado de `@GetMapping` con `@RequestBody` a `@PostMapping`.
+- [x] `ProductController.get`: corregido `@GetMapping({"id"})` → `@GetMapping("/{id}")` (el `@PathVariable` ahora sí hace bind).
+- [x] `ProductPriceControler` eliminado por completo: se confirmó que el frontend calcula el "precio sugerido" enteramente en el cliente (`home-inventory.component.ts` → `calculateSuggestedPrice`) y nunca llamó a `/api/products/formulas`. Era código muerto cuyo único endpoint reutilizaba `updateProduct` dentro de un GET (efecto secundario peligroso). Se eliminó en vez de arreglarlo.
+
+**Verificado end-to-end:** crear factura vía `POST /api/invoice/create` ya no rompe (antes daba NPE por el repositorio nulo), `GET /api/product/{id}` devuelve 200 con el producto correcto, y `/api/products/formulas` ya no existe.
 
 ## Fase 3 — Configuración por entorno
 
