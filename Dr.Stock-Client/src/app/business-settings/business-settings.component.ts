@@ -20,6 +20,10 @@ export default class BusinessSettingsComponent implements OnInit {
   state: string = '';
 
   businessAlreadyCreated: boolean = false;
+  isSaving = false;
+
+  /** Mensaje de resultado mostrado bajo el formulario. */
+  feedback: { type: 'success' | 'error'; text: string } | null = null;
 
   constructor(private businessService: BusinessService) {}
 
@@ -50,29 +54,48 @@ export default class BusinessSettingsComponent implements OnInit {
 
   createBusiness() {
     const business: Business = this.buildBusiness();
+    this.isSaving = true;
 
     this.businessService.createBusiness(business).subscribe({
       next: () => {
         this.businessAlreadyCreated = true;
+        this.isSaving = false;
+        this.showFeedback('success', 'Negocio creado correctamente');
         this.businesCheckCreated();
-        alert('Negocio creado exitosamente');
-      }
+      },
+      error: (error) => {
+        console.error('Error al crear el negocio:', error);
+        this.isSaving = false;
+        this.showFeedback('error', 'No se pudo crear el negocio');
+      },
     });
   }
 
   updateBusinessData() {
     const business: Business = this.buildBusiness();
+    this.isSaving = true;
 
     this.businessService.updateBusiness(business).subscribe({
       next: () => {
-        alert('Negocio actualizado');
+        this.isSaving = false;
+        this.showFeedback('success', 'Cambios guardados correctamente');
         this.businesCheckCreated();
-      }
+      },
+      error: (error) => {
+        console.error('Error al actualizar el negocio:', error);
+        this.isSaving = false;
+        this.showFeedback('error', 'No se pudieron guardar los cambios');
+      },
     });
   }
 
   conditionalBusiness() {
     (!this.businessAlreadyCreated) ? this.createBusiness() : this.updateBusinessData();
+  }
+
+  private showFeedback(type: 'success' | 'error', text: string) {
+    this.feedback = { type, text };
+    setTimeout(() => (this.feedback = null), 4000);
   }
 
   private buildBusiness(): Business {

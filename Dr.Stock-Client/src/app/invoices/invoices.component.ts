@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { Product } from '../model/product.interface';
 import { CommonModule } from '@angular/common';
@@ -19,12 +20,18 @@ import { InvoicePdfService } from '../service/invoice-pdf.service';
 })
 export default class InvoicesComponent implements OnInit {
 
-  selectedProductTemp: Product | null = null; // Para almacenar temporalmente el producto seleccionado
+  /** Umbral a partir del cual un producto se considera con stock bajo. */
+  readonly LOW_STOCK_THRESHOLD = 40;
 
-  cantCounterArray: number[] = [];
+  selectedProductTemp: Product | null = null; // Para almacenar temporalmente el producto seleccionado
 
   // List of products for invoicing
   productsList: any[] = [];
+
+  // Catálogo filtrable de la columna izquierda
+  catalogSearch = '';
+  visibleProducts: any[] = [];
+  isLoading = true;
 
   // Focus state of the search input
   isInputFocused: boolean = false;
@@ -131,15 +138,49 @@ export default class InvoicesComponent implements OnInit {
 
   // Loads the list of products from the service
   loadProducts() {
+    this.isLoading = true;
     this.productsService.list().subscribe({
       next: (products: Product[]) => {
         this.productsList = products;
-        console.log('Products loaded:', this.productsList);
+        this.applyCatalogFilter();
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error loading products:', error);
+        this.isLoading = false;
       },
     });
+  }
+
+  /** Filtra el catálogo por id, nombre o categoría. */
+  applyCatalogFilter() {
+    const query = this.catalogSearch.trim().toLowerCase();
+
+    this.visibleProducts = !query
+      ? [...this.productsList]
+      : this.productsList.filter((product) =>
+          product.id?.toString().includes(query) ||
+          product.name?.toLowerCase().includes(query) ||
+          product.category?.toLowerCase().includes(query)
+        );
+  }
+
+  clearCatalogSearch() {
+    this.catalogSearch = '';
+    this.applyCatalogFilter();
+  }
+
+  /** Estado de stock, usado para el color y la etiqueta del indicador. */
+  stockState(stock: number | null | undefined): 'out' | 'low' | 'ok' {
+    const value = stock ?? 0;
+    if (value === 0) return 'out';
+    if (value <= this.LOW_STOCK_THRESHOLD) return 'low';
+    return 'ok';
+  }
+
+  /** Cantidad total de unidades en el carrito. */
+  get totalUnits(): number {
+    return this.selectedProduct.reduce((sum, product) => sum + (product.cant || 0), 0);
   }
 
   selectProduct(product: Product) {
@@ -150,40 +191,49 @@ export default class InvoicesComponent implements OnInit {
     console.log('Product selected:', this.selectedProductTemp);
 }
 
-// Agrega este método para manejar el evento del botón "Agregar"
+// Agrega el producto seleccionado al carrito.
 addProduct() {
 
-  if (this.selectedProductTemp?.stockAmount === null) {return}
-
-
   if (!this.selectedProductTemp) {
-    return this.openAlertModal('Producto no seleccionado'); return
+    return this.openAlertModal('Selecciona un producto del catálogo antes de agregarlo.');
   }
 
-  if (this.selectedProductTemp.stockAmount === 0) {
-    return this.openAlertModal("Este producto no tiene stock disponible.");
+  const stock = this.selectedProductTemp.stockAmount ?? 0;
+
+  if (stock === 0) {
+    return this.openAlertModal('Este producto no tiene stock disponible.');
   }
 
   if (this.cant === null || this.cant <= 0) {
-    return this.openAlertModal("La cantidad debe ser mayor a 0");
+    return this.openAlertModal('La cantidad debe ser mayor a 0.');
   }
 
-  if (this.selectedProductTemp.stockAmount < this.cant) {
-    return this.openAlertModal("No hay stock suficiente para este producto");
+  // Si el producto ya está en el carrito se acumula la cantidad en la misma
+  // línea: dos filas con el mismo id romperían el `track` de la tabla.
+  const existing = this.selectedProduct.find((item) => item.id === this.selectedProductTemp!.id);
+  const alreadyInCart = existing?.cant ?? 0;
+
+  if (stock < alreadyInCart + this.cant) {
+    return this.openAlertModal(
+      `No hay stock suficiente. Disponible: ${stock}, ya en el carrito: ${alreadyInCart}.`
+    );
   }
 
-  console.log("Cantidad en stock:", this.selectedProductTemp.stockAmount);
+  if (existing) {
+    existing.cant += this.cant;
+    existing.total = existing.price * existing.cant;
+    existing.totalPriceUnity = existing.price * existing.cant;
+  } else {
+    this.selectedProduct.push(this.dataInvoice(this.selectedProductTemp));
+  }
 
-  const newProductInvoice = this.dataInvoice(this.selectedProductTemp);
-  this.selectedProduct.push(newProductInvoice); // Agrega el producto a la lista de productos seleccionados
-  this.cantCounterArray.push(newProductInvoice.cant); // Agrega la cantidad al contador de cantidades
-  this.calculateTotal(); // Recalcula el total de la factura
+  this.calculateTotal();
 
-  // Reinicia el valor de cantidad y el producto seleccionado temporalmente
+  // Reinicia la selección para la siguiente carga.
   this.cant = 1;
   this.search = '';
-  this.selectedProductTemp = null; // Limpia el producto temporal
-  this.productName = ''; // Limpia el campo de búsqueda
+  this.selectedProductTemp = null;
+  this.productName = '';
 }
 
 
@@ -198,38 +248,41 @@ removeProduct(product: Product) {
 }
 
 updateInventoryAfterSale() {
-  const productosActualizados: Product[] = []; // Almacena solo los productos que necesitan actualización
+  const updates: Product[] = [];
 
-  this.selectedProduct.forEach((soldProduct, index) => {
-    // Encuentra el producto en el inventario
-    const inventoryProduct = this.productsList.find(product => product.id === soldProduct.id) as Product;
+  this.selectedProduct.forEach((soldProduct) => {
+    const inventoryProduct = this.productsList.find(product => product.id === soldProduct.id);
 
-    // Si el producto existe en el inventario y el índice es válido
-    if (inventoryProduct && this.cantCounterArray[index] !== undefined) {
-      const quantitySold = this.cantCounterArray[index];
+    if (!inventoryProduct) { return; }
 
-      // Resta la cantidad vendida del inventario
-      inventoryProduct.stockAmount = (inventoryProduct.stockAmount || 0) - quantitySold;
+    // La cantidad vendida se lee de la propia línea del carrito. Antes venía
+    // de un array paralelo que se desincronizaba al quitar productos.
+    const quantitySold = soldProduct.cant ?? 0;
 
-      // Asegúrate de que la cantidad no sea negativa
-      if (inventoryProduct.stockAmount < 0) {
-        inventoryProduct.stockAmount = 0;
-      }
-
-      // Agrega el producto actualizado a la lista
-      productosActualizados.push(inventoryProduct);
-
-      // Muestra el cambio en la consola
-      console.log(`Producto ${inventoryProduct.name}: cantidad restante en inventario es ${inventoryProduct.stockAmount}`);
-    }
-  });
-
-  // Actualizar solo los productos modificados en la base de datos
-  productosActualizados.forEach(product => {
-    this.productsService.updateProduct(product.id || 0, product).subscribe(response => {
-      console.log("Producto actualizado en la base de datos", response);
+    // Se arma una copia con el stock descontado en vez de mutar la lista
+    // local: así la vista nunca muestra un descuento que el servidor no
+    // llegó a confirmar.
+    updates.push({
+      ...inventoryProduct,
+      stockAmount: Math.max(0, (inventoryProduct.stockAmount || 0) - quantitySold),
     });
   });
+
+  if (!updates.length) { return; }
+
+  forkJoin(updates.map(product => this.productsService.updateProduct(product.id || 0, product)))
+    .subscribe({
+      // En ambos casos se recarga desde el backend, de modo que el inventario
+      // en pantalla siempre refleje lo que quedó realmente guardado.
+      next: () => this.loadProducts(),
+      error: (error) => {
+        console.error('Error al descontar stock tras la venta', error);
+        this.openAlertModal(
+          'La venta se generó, pero el stock no se actualizó por completo. Revisa el inventario.'
+        );
+        this.loadProducts();
+      },
+    });
 }
 
 
@@ -262,6 +315,10 @@ updateInventoryAfterSale() {
     this.clientCity = '';
 
     this.selectedProduct = [];
+    this.total = 0;
+    this.selectedProductTemp = null;
+    this.cant = 1;
+    this.search = '';
   }
 
   isEmptyList(): boolean {

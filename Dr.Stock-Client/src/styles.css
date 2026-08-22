@@ -1,1 +1,281 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    height: 100%;
+  }
+
+  /* La app ocupa exactamente el viewport: el scroll vive dentro de las
+     regiones que lo necesitan, nunca en la página completa. */
+  body {
+    @apply h-full overflow-hidden bg-slate-100 text-slate-800 font-sans antialiased;
+  }
+
+  /* Los componentes de ruta llenan el alto disponible del shell. */
+  app-home-inventory,
+  app-invoices,
+  app-admin-controll,
+  app-management,
+  app-auth {
+    @apply block h-full;
+  }
+
+  /* Scrollbars discretas dentro de las regiones scrolleables. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.slate.300') transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/*
+ * Clases de componente globales. Editar acá cambia el estilo en TODA la
+ * aplicación (botones, inputs, tablas, cards, modales, badges, stat tiles).
+ */
+@layer components {
+
+  /* ---------- Layout de página ---------- */
+  /* Cada pantalla es una columna de alto completo: cabecera fija arriba y
+     una única región interna scrolleable. */
+  .page {
+    @apply flex h-full flex-col gap-4 overflow-hidden px-4 py-4 sm:px-6;
+  }
+  .page-header {
+    @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
+  }
+  .page-title {
+    @apply text-xl font-bold tracking-tight text-slate-900;
+  }
+  .page-subtitle {
+    @apply text-sm text-slate-500;
+  }
+  /* Región que absorbe el alto restante y scrollea internamente. */
+  .page-body {
+    @apply min-h-0 flex-1;
+  }
+
+  /* ---------- Botones ---------- */
+  .btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5
+           text-sm font-semibold shadow-soft transition-all duration-200
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
+           active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-slate-400;
+  }
+  .btn-danger {
+    @apply btn bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500;
+  }
+  .btn-success {
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500;
+  }
+  .btn-warning {
+    @apply btn bg-amber-500 text-white hover:bg-amber-600 focus-visible:ring-amber-400;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-slate-600 shadow-none hover:bg-slate-200/70;
+  }
+
+  /* Modificadores de tamaño/forma — van DESPUÉS de las variantes de color
+     para ganar la cascada al combinarse, ej: class="btn-danger btn-sm" */
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .btn-icon {
+    @apply aspect-square rounded-lg p-2;
+  }
+  .btn-icon.btn-sm {
+    @apply p-1.5;
+  }
+
+  /* ---------- Cards / superficies ---------- */
+  .card {
+    @apply rounded-xl border border-slate-200/80 bg-white shadow-card;
+  }
+  /* Card que participa de un layout de alto completo. */
+  .card-fill {
+    @apply card flex h-full min-h-0 flex-col overflow-hidden;
+  }
+  .card-header {
+    @apply flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5;
+  }
+  .card-body {
+    @apply p-5;
+  }
+  /* Cuerpo scrolleable dentro de una .card-fill */
+  .card-scroll {
+    @apply min-h-0 flex-1 overflow-y-auto;
+  }
+
+  /* ---------- Stat tiles (KPI) ---------- */
+  .stat-grid {
+    @apply grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4;
+  }
+  .stat-tile {
+    @apply flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-soft
+           transition-shadow hover:shadow-card;
+  }
+  .stat-icon {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg;
+  }
+  .stat-label {
+    @apply text-xs font-medium uppercase tracking-wide text-slate-500;
+  }
+  .stat-value {
+    @apply text-2xl font-bold leading-tight text-slate-900;
+  }
+
+  /* ---------- Formularios ---------- */
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-slate-600;
+  }
+  .field-input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
+           text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400
+           focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20
+           disabled:bg-slate-100 disabled:text-slate-400;
+  }
+  textarea.field-input {
+    @apply resize-none;
+  }
+  /* Input con ícono a la izquierda */
+  .field-icon {
+    @apply pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400;
+  }
+  .field-input-icon {
+    @apply field-input pl-10;
+  }
+  .field-hint {
+    @apply mt-1.5 text-xs text-slate-400;
+  }
+
+  /* ---------- Tablas ---------- */
+  .table-shell {
+    @apply overflow-auto rounded-lg border border-slate-200;
+  }
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base thead {
+    @apply sticky top-0 z-10 bg-slate-50 text-xs uppercase tracking-wide text-slate-500;
+  }
+  .table-base thead th {
+    @apply whitespace-nowrap border-b border-slate-200 px-4 py-2.5 font-semibold;
+  }
+  .table-base tbody tr {
+    @apply border-b border-slate-100 transition-colors last:border-b-0 hover:bg-brand-50/50;
+  }
+  .table-base tbody td {
+    @apply px-4 py-2.5 align-middle text-slate-700;
+  }
+  /* Columnas numéricas: cifras alineadas verticalmente. */
+  .num {
+    @apply tabular-nums;
+  }
+  .table-empty {
+    @apply px-4 py-12 text-center text-slate-400;
+  }
+
+  /* ---------- Badges / estados ----------
+     Los estados siempre combinan color + ícono + etiqueta, nunca color solo. */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .badge-success {
+    @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20;
+  }
+  .badge-warning {
+    @apply badge bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20;
+  }
+  .badge-danger {
+    @apply badge bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20;
+  }
+  .badge-neutral {
+    @apply badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15;
+  }
+  .badge-brand {
+    @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-600/20;
+  }
+
+  /* ---------- Modales ---------- */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm
+           animate-fade-in;
+  }
+  .modal-panel {
+    @apply flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-popover
+           animate-scale-in;
+  }
+  .modal-header {
+    @apply flex shrink-0 items-center justify-between px-5 py-3.5 text-white;
+  }
+  .modal-close {
+    @apply rounded-lg p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white;
+  }
+  .modal-body {
+    @apply min-h-0 flex-1 overflow-y-auto px-5 py-4 text-slate-700;
+  }
+  .modal-footer {
+    @apply flex shrink-0 items-center justify-end gap-3 border-t border-slate-100 px-5 py-3.5;
+  }
+
+  /* ---------- Navegación (navbar principal) ---------- */
+  .nav-link {
+    @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/75
+           transition-colors hover:bg-white/10 hover:text-white
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60;
+  }
+  .nav-link-active {
+    @apply bg-white/15 text-white shadow-sm;
+  }
+
+  /* ---------- Listas de autocompletado ---------- */
+  .autocomplete-panel {
+    @apply absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white
+           shadow-popover;
+  }
+  .autocomplete-item {
+    @apply cursor-pointer px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-brand-50;
+  }
+
+  /* ---------- Paginación (ngx-pagination genera su propio HTML) ---------- */
+  .ngx-pagination {
+    @apply m-0 flex flex-wrap items-center justify-center gap-1 p-0 text-sm;
+  }
+  .ngx-pagination li {
+    @apply list-none;
+  }
+  .ngx-pagination a,
+  .ngx-pagination button {
+    @apply flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-medium text-slate-600
+           transition hover:bg-brand-50 hover:text-brand-700;
+  }
+  .ngx-pagination .current {
+    @apply flex h-8 min-w-8 items-center justify-center rounded-lg bg-brand-600 px-2 font-semibold text-white;
+  }
+  .ngx-pagination .disabled {
+    @apply flex h-8 min-w-8 items-center justify-center px-2 text-slate-300;
+  }
+}

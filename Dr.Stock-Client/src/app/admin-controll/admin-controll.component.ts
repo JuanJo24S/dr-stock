@@ -19,6 +19,14 @@ import BusinessSettingsComponent from '../business-settings/business-settings.co
 export default class AdminControllComponent implements OnInit {
   users: User[] = [];
 
+  // Búsqueda de la tabla principal
+  tableSearch: string = '';
+  visibleUsers: User[] = [];
+  isLoading = true;
+
+  /** Error de validación mostrado dentro del modal. */
+  formError: string = '';
+
   //User variables
   id: number | null = null;
   search: string = ''; //Also can be userName
@@ -78,14 +86,36 @@ export default class AdminControllComponent implements OnInit {
   }
 
   loadUsers() {
+    this.isLoading = true;
     this.userService.list().subscribe({
       next: (users: User[]) => {
         this.users = users;
+        this.applyTableFilter();
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error al obtener usuarios:', error);
+        this.isLoading = false;
       },
     });
+  }
+
+  /** Filtra la tabla de usuarios por id, nombre o rol. */
+  applyTableFilter() {
+    const query = this.tableSearch.trim().toLowerCase();
+
+    this.visibleUsers = !query
+      ? [...this.users]
+      : this.users.filter((user) =>
+          user.id?.toString().includes(query) ||
+          user.userName?.toLowerCase().includes(query) ||
+          user.role?.toLowerCase().includes(query)
+        );
+  }
+
+  clearTableSearch() {
+    this.tableSearch = '';
+    this.applyTableFilter();
   }
 
 
@@ -107,12 +137,14 @@ export default class AdminControllComponent implements OnInit {
   }
 
   create() {
+    this.formError = '';
+
     if (!this.search || !this.role || !this.password || !this.confirmPassword) {
-      alert('Todos los campos son obligatorios');
+      this.formError = 'Todos los campos son obligatorios';
       return;
     }
     if (this.password !== this.confirmPassword) {
-      alert('Las contraseñas no coinciden');
+      this.formError = 'Las contraseñas no coinciden';
       return;
     }
 
@@ -126,7 +158,7 @@ export default class AdminControllComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error en el registro', error);
-        alert('Error en el registro: ' + error.message);
+        this.formError = 'No se pudo crear el usuario. Intenta de nuevo.';
       },
     });
   }
@@ -196,17 +228,22 @@ export default class AdminControllComponent implements OnInit {
 
 
   editUserModal() {
+    this.formError = '';
     this.typeForm = false;
     this.showRegisterModal = true;
   }
 
   openRegisterModal() {
+    this.formError = '';
+    this.clearFields();
     this.typeForm = true;
     this.showRegisterModal = true;
   }
 
   closeRegisterModal() {
     this.showRegisterModal = false;
+    this.formError = '';
+    this.isInputFocused = false;
   }
 
   openChangePasswordModal() {

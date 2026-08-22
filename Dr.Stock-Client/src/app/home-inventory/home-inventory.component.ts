@@ -5,7 +5,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { AuthService } from '../service/auth.service';
-import { User } from '../model/user.interface';
+
+type StockState = 'out' | 'low' | 'ok';
 
 @Component({
   selector: 'app-home-inventory',
@@ -16,7 +17,10 @@ import { User } from '../model/user.interface';
 })
 export default class HomeInventoryComponent implements OnInit {
 
-  // Variables for products
+  /** Umbral a partir del cual un producto se considera con stock bajo. */
+  readonly LOW_STOCK_THRESHOLD = 40;
+
+  // Campos del formulario de producto
   id: number | null = null;
   name: string = '';
   description: string = '';
@@ -25,155 +29,133 @@ export default class HomeInventoryComponent implements OnInit {
   category: string = '';
   provider: string = '';
 
-  // Variable for paginate
+  // Paginación
   p: number = 1;
+  readonly pageSize = 12;
 
-  // Variable for searching for products
+  // Búsqueda del autocompletado dentro del modal
   search = '';
-
-  // Array for list of products
-  productsList: any[] = [];
-
-  editProductCheck: boolean = false;
-
+  filteredProducts: Product[] = [];
   isInputFocused: boolean = false;
 
-  filteredProducts: any[] = [];
+  // Búsqueda de la tabla principal
+  tableSearch = '';
+  productsList: Product[] = [];
+  visibleProducts: Product[] = [];
+  isLoading = true;
 
-  suggestedPriceModal: boolean = false;
+  // Indicadores del encabezado
+  totalProducts = 0;
+  inventoryValue = 0;
+  lowStockCount = 0;
+  outOfStockCount = 0;
 
+  // Datos del usuario en sesión
+  userId: number | null = null;
   role: string = '';
 
-  unitCost: number | null = null;
-
-  benefitMargin: number | null = null;
-
-  // Variable para mostrar el modal de confirmación
+  // Modales
+  editProductCheck: boolean = false;
+  showProductModal: boolean = false;
+  suggestedPriceModal: boolean = false;
   confirmModal: boolean = false;
-  productIdToDelete: number | null = null;  // Almacena el ID del producto a eliminar
+  productIdToDelete: number | null = null;
 
+  // Calculadora de precio sugerido
+  unitCost: number | null = null;
+  benefitMargin: number | null = null;
 
   constructor(private productsService: ProductsService, private authService: AuthService) {}
 
+  ngOnInit(): void {
+    // El rol decide si se muestran las acciones de administrador.
+    this.userId = this.authService.getId();
+    this.role = this.authService.getRole();
 
-  // Método para abrir el modal de confirmación
-  openConfirmModal(id: number) {
-    this.productIdToDelete = id;
-    this.confirmModal = true;
+    this.loadProducts();
   }
 
-  // Método para cerrar el modal
-  closeConfirmModal() {
-    this.confirmModal = false;
-    this.productIdToDelete = null;
-  }
+  // ---------- Carga y derivados ----------
 
-  // Método para confirmar la eliminación
-  confirmDelete() {
-    if (this.productIdToDelete !== null) {
-      this.deleteProduct(this.productIdToDelete);
-      this.closeConfirmModal();  // Cierra el modal después de eliminar
-    }
-  }
-
-
-  //
-
-  sendSuggestedPrice(){
-
-    if(this.unitCost === null || this.benefitMargin === null) { return; }
-
-    this.price = this.calculateSuggestedPrice(this.unitCost, this.benefitMargin);
-    this.closeSuggestionModal();
-  }
-
-
-  openSuggestionModal(){
-    this.suggestedPriceModal = true;
-  }
-
-  closeSuggestionModal(){
-    this.suggestedPriceModal = false;
-    this.unitCost = null;
-    this.benefitMargin = null;
-  }
-
-  // Método para filtrar productos a medida que el usuario escribe
-  filterProducts() {
-    const query = this.search.toLowerCase();
-    this.filteredProducts = this.productsList.filter(
-      (product) =>
-        product.id.toString().includes(query) ||
-        product.name.toLowerCase().includes(query)
-    );
-  }
-
-  // Method to get products
   loadProducts() {
+    this.isLoading = true;
     this.productsService.list().subscribe({
       next: (products: Product[]) => {
         this.productsList = products;
-        this.id = this.productsList.length + 1;
-        console.log('Productos obtenidos:', this.productsList); // Imprimir los productos en la consola
+        this.applyTableFilter();
+        this.recalculateStats();
+        this.isLoading = false;
       },
       error: (error) => {
-        console.error('Error al obtener productos:', error); // Manejo de errores
+        console.error('Error al obtener productos:', error);
+        this.isLoading = false;
       },
     });
   }
 
-  createProduct() {
-    const product: any = this.buildProduct();
-    this.productsService.createProduct(product).subscribe({
-      next: (response) => {
-        console.log('Producto creado exitosamente', this.name, response);
-        this.loadProducts(); // Recargar la lista de productos
-        this.clearFields(); // Limpia los campos después de crear el producto
-      },
-      error: (error) => {
-        console.error('Error al crear el producto', error);
-      },
-    });
+  /** Filtra la tabla por id, nombre, categoría o proveedor. */
+  applyTableFilter() {
+    const query = this.tableSearch.trim().toLowerCase();
+
+    this.visibleProducts = !query
+      ? [...this.productsList]
+      : this.productsList.filter((product) =>
+          product.id?.toString().includes(query) ||
+          product.name?.toLowerCase().includes(query) ||
+          product.category?.toLowerCase().includes(query) ||
+          product.provider?.toLowerCase().includes(query)
+        );
+
+    this.p = 1;
   }
 
-  updateProduct() {
-    if (this.id === null) {
-      console.error(
-        'No se ha seleccionado un producto para actualizar',
-        console.log(this.id, this.search)
-      );
-      return;
-    }
-
-    const product: Product = this.updatingProduct(); // Asegúrate de construir el producto correctamente
-    this.productsService.updateProduct(this.id, product).subscribe({
-      next: (response) => {
-        console.log('Producto actualizado exitosamente', response);
-        this.loadProducts(); // Recargar la lista de productos
-        this.clearFields(); // Limpia los campos después de actualizar el producto
-      },
-      error: (error) => {
-        console.error('Error al actualizar el producto', error);
-      },
-    });
+  clearTableSearch() {
+    this.tableSearch = '';
+    this.applyTableFilter();
   }
 
-  deleteProduct(id: number | null) {
-    if (id === null) {
-      console.error('No se ha seleccionado un producto para eliminar');
-      return;
-    }
+  private recalculateStats() {
+    this.totalProducts = this.productsList.length;
 
+    this.inventoryValue = this.productsList.reduce(
+      (sum, product) => sum + (product.price || 0) * (product.stockAmount || 0),
+      0
+    );
 
-    this.productsService.deleteProduct(id).subscribe({
-      next: () => {
-        console.log('Producto eliminado exitosamente', id);
-        this.loadProducts(); // Recargar la lista de productos
-      },
-      error: (error) => {
-        console.error('Error al eliminar el producto', id, error);
-      },
-    });
+    this.lowStockCount = this.productsList.filter(
+      (product) => this.stockState(product.stockAmount) === 'low'
+    ).length;
+
+    this.outOfStockCount = this.productsList.filter(
+      (product) => this.stockState(product.stockAmount) === 'out'
+    ).length;
+  }
+
+  /** Estado de stock de un producto, usado para el color y la etiqueta. */
+  stockState(stock: number | null | undefined): StockState {
+    const value = stock ?? 0;
+    if (value === 0) return 'out';
+    if (value <= this.LOW_STOCK_THRESHOLD) return 'low';
+    return 'ok';
+  }
+
+  // ---------- Modal de producto ----------
+
+  openCreateModal() {
+    this.clearFields();
+    this.editProductCheck = false;
+    this.showProductModal = true;
+  }
+
+  openEditModal(product: Product) {
+    this.selectProduct(product);
+    this.editProductCheck = true;
+    this.showProductModal = true;
+  }
+
+  closeProductModal() {
+    this.showProductModal = false;
+    this.clearFields();
   }
 
   conditionalProduct() {
@@ -184,30 +166,63 @@ export default class HomeInventoryComponent implements OnInit {
     }
   }
 
-  // Método para seleccionar un producto
-  selectProduct(product: any) {
-    this.id = product.id;
+  createProduct() {
+    const product: Product = this.buildProduct();
+    this.productsService.createProduct(product).subscribe({
+      next: () => {
+        this.loadProducts();
+        this.closeProductModal();
+      },
+      error: (error) => {
+        console.error('Error al crear el producto', error);
+      },
+    });
+  }
+
+  updateProduct() {
+    if (this.id === null) {
+      console.error('No se ha seleccionado un producto para actualizar');
+      return;
+    }
+
+    const product: Product = this.updatingProduct();
+    this.productsService.updateProduct(this.id, product).subscribe({
+      next: () => {
+        this.loadProducts();
+        this.closeProductModal();
+      },
+      error: (error) => {
+        console.error('Error al actualizar el producto', error);
+      },
+    });
+  }
+
+  /** Carga un producto en el formulario del modal. */
+  selectProduct(product: Product) {
+    this.id = product.id ?? null;
     this.name = product.name;
-    this.description = product.description;
+    this.description = product.description ?? '';
     this.price = product.price;
     this.stockAmount = product.stockAmount;
-    this.category = product.category;
-    this.provider = product.provider;
+    this.category = product.category ?? '';
+    this.provider = product.provider ?? '';
+    this.search = `${product.id} - ${product.name}`;
     this.isInputFocused = false;
   }
 
-  // Method to confirm delete product
-
-  toggleEdit() {
-    this.editProductCheck = !this.editProductCheck;
-    if (!this.editProductCheck) {
-      this.clearFields();
-    }
+  /** Autocompletado del buscador dentro del modal de edición. */
+  filterProducts() {
+    const query = this.search.toLowerCase();
+    this.filteredProducts = this.productsList.filter(
+      (product) =>
+        product.id?.toString().includes(query) ||
+        product.name.toLowerCase().includes(query)
+    );
   }
 
   clearFields() {
     this.search = '';
-    this.id = this.id;
+    this.id = null;
     this.name = '';
     this.description = '';
     this.price = 0;
@@ -215,60 +230,68 @@ export default class HomeInventoryComponent implements OnInit {
     this.category = '';
     this.provider = '';
     this.editProductCheck = false;
+    this.isInputFocused = false;
   }
 
- // Método para obtener datos del usuario
- getUserData() {
-  const userId = this.authService.getId();
-  if (userId === null) {
-    console.warn('No user ID found');
-    return;
+  // ---------- Eliminación ----------
+
+  openConfirmModal(id: number | null | undefined) {
+    this.productIdToDelete = id ?? null;
+    this.confirmModal = true;
   }
 
-  this.authService.getUserById(userId).subscribe({
-    next: (userData: User) => {
-      this.userBuilder(userData);
-    },
-    error: (error) => {
-      console.error('Error al obtener datos del usuario', error);
-    },
-  })
+  closeConfirmModal() {
+    this.confirmModal = false;
+    this.productIdToDelete = null;
+  }
 
-}
-
-private calculateSuggestedPrice(cost: number, margin: number): number {
-  return Math.round(cost / (1-(margin/100)));
-}
-
-
-
-
-ngOnInit(): void {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    this.id = parseInt(localStorage.getItem('userId') || '0', 10);
-    this.role = localStorage.getItem('userRole') || '';
-
-    // Si no hay ID, llama a getUserData
-    if (!this.id) {
-      this.getUserData();
+  confirmDelete() {
+    if (this.productIdToDelete !== null) {
+      this.deleteProduct(this.productIdToDelete);
+      this.closeConfirmModal();
     }
-  } else {
-    console.warn('localStorage no está disponible.');
   }
 
-  this.loadProducts();
-  this.clearFields();
-}
+  deleteProduct(id: number | null) {
+    if (id === null) {
+      console.error('No se ha seleccionado un producto para eliminar');
+      return;
+    }
 
-
-  private userBuilder(user: User): void {
-    this.id = user.id ?? null;
-    this.role = user.role ?? '-';
-
-    // Guardar en localStorage
-    localStorage.setItem('userId', this.id?.toString() || '');
-    localStorage.setItem('userRole', this.role);
+    this.productsService.deleteProduct(id).subscribe({
+      next: () => {
+        this.loadProducts();
+      },
+      error: (error) => {
+        console.error('Error al eliminar el producto', id, error);
+      },
+    });
   }
+
+  // ---------- Precio sugerido ----------
+
+  openSuggestionModal() {
+    this.suggestedPriceModal = true;
+  }
+
+  closeSuggestionModal() {
+    this.suggestedPriceModal = false;
+    this.unitCost = null;
+    this.benefitMargin = null;
+  }
+
+  sendSuggestedPrice() {
+    if (this.unitCost === null || this.benefitMargin === null) { return; }
+
+    this.price = this.calculateSuggestedPrice(this.unitCost, this.benefitMargin);
+    this.closeSuggestionModal();
+  }
+
+  private calculateSuggestedPrice(cost: number, margin: number): number {
+    return Math.round(cost / (1 - (margin / 100)));
+  }
+
+  // ---------- Constructores de payload ----------
 
   private buildProduct(): Product {
     return {
@@ -283,11 +306,11 @@ ngOnInit(): void {
 
   private updatingProduct(): Product {
     if (this.id === null) {
-      throw new Error("No se puede actualizar un producto sin ID.");
+      throw new Error('No se puede actualizar un producto sin ID.');
     }
 
     return {
-      id: this.id, // Aquí se asegura que 'id' sea un número válido
+      id: this.id,
       name: this.name,
       description: this.description,
       price: this.price,
@@ -296,5 +319,4 @@ ngOnInit(): void {
       provider: this.provider,
     };
   }
-
 }

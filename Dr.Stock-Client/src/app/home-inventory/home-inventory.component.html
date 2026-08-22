@@ -1,162 +1,271 @@
-<section class="container-fluid" style="margin-top: 1%;">
-  <div class="row justify-content-md-center">
-    <!-- Contenedor de la tabla -->
-    <div class="col-lg-7 col-md-10 col-sm-12 table-container mb-4" style="margin-right: 1%;">
-      <div class="table-responsive">
-        <table class="table table-light table-striped table-hover text-center">
-          <thead class="table-dark table-fixed">
+<section class="page">
+
+  <!-- Encabezado -->
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Inventario</h1>
+      <p class="page-subtitle">Gestiona los productos disponibles en tu negocio</p>
+    </div>
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="bi bi-plus-lg"></i> Nuevo producto
+    </button>
+  </header>
+
+  <!-- Indicadores -->
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <span class="stat-icon bg-brand-50 text-brand-600"><i class="bi bi-box-seam"></i></span>
+      <div class="min-w-0">
+        <p class="stat-label">Productos</p>
+        <p class="stat-value num">{{ totalProducts }}</p>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-icon bg-emerald-50 text-emerald-600"><i class="bi bi-cash-stack"></i></span>
+      <div class="min-w-0">
+        <p class="stat-label">Valor inventario</p>
+        <p class="stat-value num truncate">{{ inventoryValue | currency: 'USD':'symbol':'1.0-0' }}</p>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-icon bg-amber-50 text-amber-600"><i class="bi bi-exclamation-triangle"></i></span>
+      <div class="min-w-0">
+        <p class="stat-label">Stock bajo</p>
+        <p class="stat-value num">{{ lowStockCount }}</p>
+      </div>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-icon bg-rose-50 text-rose-600"><i class="bi bi-exclamation-octagon"></i></span>
+      <div class="min-w-0">
+        <p class="stat-label">Sin stock</p>
+        <p class="stat-value num">{{ outOfStockCount }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="page-body">
+    <div class="card-fill">
+      <div class="card-header">
+        <div class="relative w-full max-w-sm">
+          <span class="field-icon"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            class="field-input-icon py-2"
+            placeholder="Buscar por nombre, categoría o proveedor…"
+            [(ngModel)]="tableSearch"
+            (input)="applyTableFilter()"
+          />
+          <button
+            *ngIf="tableSearch"
+            class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+            (click)="clearTableSearch()"
+            title="Limpiar búsqueda"
+          >
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+        <span class="badge-neutral shrink-0">
+          {{ visibleProducts.length }}
+          {{ visibleProducts.length === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      </div>
+
+      <div class="card-scroll">
+        <table class="table-base">
+          <thead>
             <tr>
-              <th>#</th>
               <th>ID</th>
               <th>Nombre</th>
               <th>Descripción</th>
-              <th>Precio</th>
-              <th>Cantidad en stock</th>
+              <th class="text-right">Precio</th>
+              <th>Stock</th>
               <th>Categoría</th>
               <th>Proveedor</th>
-              <th *ngIf="role === 'Admin'">Eliminar</th>
+              <th class="text-center">Acciones</th>
             </tr>
           </thead>
-          <tbody class="table-group-divider">
-            @for (product of productsList | paginate: { itemsPerPage: 10, currentPage: p }; track product.id) {
-            <tr class="table-row">
-              <td>{{ productsList.indexOf(product) + 1 }}</td>
-              <td>{{ product.id }}</td>
-              <td>{{ product.name }}</td>
-              <td>{{ product.description }}</td>
-              <td class="text-success">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
-              <td [ngClass]="{
-                'low-stock': product.stockAmount > 0 && product.stockAmount <= 40,
-                'outOfStock': product.stockAmount === 0
-              }">
-            {{ product.stockAmount }}
-          </td>
-
-              <td>{{ product.category }}</td>
-              <td>{{ product.provider }}</td>
-              <td *ngIf="role === 'Admin'">
-                <button class="btn btn-danger btn-sm " (click)="openConfirmModal(product.id)" title="Eliminar producto">
-                  <i class="bi bi-trash3"></i>
-                </button>
+          <tbody>
+            @for (product of visibleProducts | paginate: { itemsPerPage: pageSize, currentPage: p }; track product.id) {
+            <tr>
+              <td class="num text-slate-400">{{ product.id }}</td>
+              <td class="font-medium text-slate-800">{{ product.name }}</td>
+              <td class="max-w-[240px] truncate text-slate-500" [title]="product.description">{{ product.description }}</td>
+              <td class="num text-right font-semibold text-slate-800">{{ product.price | currency: 'USD':'symbol':'1.0-0' }}</td>
+              <td>
+                @switch (stockState(product.stockAmount)) {
+                  @case ('out') {
+                    <span class="badge-danger num" title="Sin stock">
+                      <i class="bi bi-exclamation-octagon-fill"></i> {{ product.stockAmount }}
+                    </span>
+                  }
+                  @case ('low') {
+                    <span class="badge-warning num" title="Stock bajo">
+                      <i class="bi bi-exclamation-triangle-fill"></i> {{ product.stockAmount }}
+                    </span>
+                  }
+                  @default {
+                    <span class="badge-success num" title="Stock disponible">
+                      <i class="bi bi-check-circle-fill"></i> {{ product.stockAmount }}
+                    </span>
+                  }
+                }
+              </td>
+              <td class="text-slate-600">{{ product.category }}</td>
+              <td class="text-slate-600">{{ product.provider }}</td>
+              <td>
+                <div class="flex items-center justify-center gap-1.5">
+                  <button class="btn-secondary btn-sm btn-icon" (click)="openEditModal(product)" title="Editar producto">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    *ngIf="role === 'Admin'"
+                    class="btn-danger btn-sm btn-icon"
+                    (click)="openConfirmModal(product.id)"
+                    title="Eliminar producto"
+                  >
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="8" class="table-empty">
+                @if (isLoading) {
+                  <i class="bi bi-arrow-repeat mb-2 block animate-spin text-2xl"></i>
+                  Cargando inventario…
+                } @else if (tableSearch) {
+                  <i class="bi bi-search mb-2 block text-2xl"></i>
+                  Ningún producto coincide con «{{ tableSearch }}»
+                } @else {
+                  <i class="bi bi-inboxes mb-2 block text-2xl"></i>
+                  Todavía no hay productos en el inventario
+                }
               </td>
             </tr>
             }
           </tbody>
         </table>
       </div>
-      <div class="d-flex justify-content-center mt-3">
-        <pagination-controls class="page-navigation" (pageChange)="p = $event"
-        previousLabel="Anterior"
-        nextLabel="Siguiente"
-        [responsive]="true"></pagination-controls>
+
+      <div class="shrink-0 border-t border-slate-100 px-5 py-2.5">
+        <pagination-controls
+          (pageChange)="p = $event"
+          previousLabel="Anterior"
+          nextLabel="Siguiente"
+          [responsive]="true"
+        ></pagination-controls>
       </div>
     </div>
+  </div>
 
-    <!-- Contenedor del formulario -->
-    <div class="col-lg-4 col-md-10 col-sm-12 product-form-container">
-      <div class="product-header">
-        <h2 class="text-center">{{ editProductCheck ? 'Actualizar producto' : 'Agregar producto' }}</h2>
+  <!-- Modal: crear / editar producto -->
+  <div class="modal-overlay" *ngIf="showProductModal">
+    <div class="modal-panel max-w-lg">
+      <div class="modal-header bg-brand-600">
+        <h5 class="flex items-center gap-2 text-base font-semibold">
+          <i class="bi" [ngClass]="editProductCheck ? 'bi-pencil-square' : 'bi-box-seam'"></i>
+          {{ editProductCheck ? 'Actualizar producto' : 'Nuevo producto' }}
+        </h5>
+        <button type="button" class="modal-close" (click)="closeProductModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
-      <div class="product-body">
-        <form (ngSubmit)="conditionalProduct()" #productForm="ngForm">
-          <div class="form-inline mb-3 position-relative">
-            <label class="exclude" for="productId">Buscar:</label>
+
+      <div class="modal-body">
+        <form #productForm="ngForm" class="space-y-4">
+
+          <div class="relative" *ngIf="editProductCheck">
+            <label class="field-label" for="productId">Producto a editar</label>
             <input
-              class="exclude form-control"
+              class="field-input"
               type="text"
               id="productId"
               [(ngModel)]="search"
               name="search"
-              [disabled]="!editProductCheck"
               (input)="filterProducts()"
               (click)="isInputFocused = true"
               autocomplete="off"
-              placeholder="Buscar producto por ID o nombre"
+              placeholder="Buscar por ID o nombre"
               required
             />
-            <ul class="autocomplete-list list-group mt-2" *ngIf="filteredProducts && isInputFocused">
-              <li class="list-group-item autocomplete-item" *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
-                <span class="highlight">{{ product.id }}</span> - {{ product.name }}
+            <ul class="autocomplete-panel" *ngIf="filteredProducts.length && isInputFocused">
+              <li class="autocomplete-item" *ngFor="let product of filteredProducts" (click)="selectProduct(product)">
+                <span class="font-semibold text-brand-600">{{ product.id }}</span> — {{ product.name }}
               </li>
             </ul>
-            <div class="form-check">
-              <input
-                class="form-check-input exclude"
-                type="checkbox"
-                id="flexCheckDefault"
-                (click)="toggleEdit()"
-                name="checkbox"
-                [(ngModel)]="editProductCheck"
-              />
-              <label class="form-check-label exclude" for="flexCheckDefault">Editar producto</label>
-            </div>
           </div>
 
-          <div class="row">
-            <div class="col-12 mb-2">
-              <label for="id">ID:</label>
-              <input class="form-control" type="number" id="id" [(ngModel)]="id" name="productId" [disabled]="true" required placeholder="ID del producto" />
-            </div>
-            <div class="col-12 mb-2">
-              <label for="name">Nombre del producto:</label>
-              <input
-                class="form-control"
-                type="text"
-                id="name"
-                [(ngModel)]="name"
-                name="productName"
-                required
-                minlength="3"
-                placeholder="Ej: Nombre del producto"
-              />
-            </div>
-            <div class="col-12 mb-2">
-              <label for="description">Descripción:</label>
-              <textarea
-                class="form-control"
-                id="description"
-                [(ngModel)]="description"
-                name="productDescription"
-                placeholder="Descripción del producto"
-                maxlength="255"
-              ></textarea>
-            </div>
-            <div class="col-md-6 mb-2">
-              <label for="price">Precio:</label>
-              <div class="input-group price-input-group">
+          <div>
+            <label class="field-label" for="name">Nombre del producto</label>
+            <input
+              class="field-input"
+              type="text"
+              id="name"
+              [(ngModel)]="name"
+              name="productName"
+              required
+              minlength="3"
+              placeholder="Ej: Laptop HP 14"
+            />
+          </div>
+
+          <div>
+            <label class="field-label" for="description">Descripción</label>
+            <textarea
+              class="field-input"
+              id="description"
+              rows="2"
+              [(ngModel)]="description"
+              name="productDescription"
+              placeholder="Breve descripción del producto"
+              maxlength="255"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="price">Precio</label>
+              <div class="flex gap-2">
                 <input
-                  class="form-control"
+                  class="field-input num"
                   type="number"
                   id="price"
                   [(ngModel)]="price"
                   name="productPrice"
                   required
-                  min="1  "
+                  min="1"
                   step="0.01"
-                  placeholder="Ej: 19.99"
+                  placeholder="19.99"
                 />
-                <button class="btn btn-outline-info suggest-btn" type="button" title="Precio sugerido" (click)="openSuggestionModal()">
-                  <i class="bi bi-lightbulb"></i>
+                <button class="btn-secondary btn-icon shrink-0" type="button" title="Calcular precio sugerido" (click)="openSuggestionModal()">
+                  <i class="bi bi-lightbulb text-amber-500"></i>
                 </button>
               </div>
+              <p class="field-hint">Usa la bombilla para calcularlo desde el costo</p>
             </div>
-            <div class="col-md-6 mb-2">
-              <label for="stock">Stock:</label>
+            <div>
+              <label class="field-label" for="stock">Stock</label>
               <input
-                class="form-control"
+                class="field-input num"
                 type="number"
                 id="stock"
                 [(ngModel)]="stockAmount"
                 name="productStock"
                 required
                 min="1"
-                placeholder="Ej: 100"
+                placeholder="100"
               />
+              <p class="field-hint">Alerta bajo {{ LOW_STOCK_THRESHOLD }} unidades</p>
             </div>
-            <div class="col-md-6 mb-2">
-              <label for="category">Categoría:</label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="category">Categoría</label>
               <input
-                class="form-control"
+                class="field-input"
                 type="text"
                 id="category"
                 [(ngModel)]="category"
@@ -165,10 +274,10 @@
                 required
               />
             </div>
-            <div class="col-md-6 mb-2">
-              <label for="provider">Proveedor:</label>
+            <div>
+              <label class="field-label" for="provider">Proveedor</label>
               <input
-                class="form-control"
+                class="field-input"
                 type="text"
                 id="provider"
                 [(ngModel)]="provider"
@@ -178,77 +287,72 @@
               />
             </div>
           </div>
-
-          <div class="product-footer d-flex justify-content-between">
-            <button class="btn btn-secondary" type="button" (click)="clearFields()">
-              <i class="bi bi-x-circle text-dark fs-5"></i> Cancelar</button>
-            <button class="btn btn-primary" type="submit" [disabled]="!productForm.valid">
-              {{ editProductCheck ? 'Actualizar' : 'Agregar' }}
-              <i class="bi bi-plus-circle text-light fs-5"></i>
-            </button>
-          </div>
         </form>
       </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" type="button" (click)="closeProductModal()">Cancelar</button>
+        <button class="btn-primary" type="button" (click)="conditionalProduct()" [disabled]="!productForm.valid">
+          <i class="bi bi-check-lg"></i> {{ editProductCheck ? 'Guardar cambios' : 'Agregar producto' }}
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Modal -->
-<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{'show d-block': suggestedPriceModal}" aria-labelledby="modalTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title" id="modalTitle">Sugerir Precio</h5>
-        <button type="button" class="close" (click)="closeSuggestionModal()" aria-label="Cerrar modal">
-          <i class="bi bi-x-circle" aria-hidden="true"></i>
+  <!-- Modal: precio sugerido -->
+  <div class="modal-overlay" *ngIf="suggestedPriceModal">
+    <div class="modal-panel">
+      <div class="modal-header bg-amber-500">
+        <h5 class="flex items-center gap-2 text-base font-semibold">
+          <i class="bi bi-lightbulb-fill"></i> Calcular precio sugerido
+        </h5>
+        <button type="button" class="modal-close" (click)="closeSuggestionModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
-      <div class="modal-body">
-        <div class="mb-3">
-          <label for="costPerUnit" class="form-label">Costo por unidad:</label>
-          <input type="number" id="costPerUnit" class="form-control" [(ngModel)]="unitCost" placeholder="Ingrese costo bruto por unidad" />
+      <div class="modal-body space-y-4">
+        <div>
+          <label for="costPerUnit" class="field-label">Costo por unidad</label>
+          <input type="number" id="costPerUnit" class="field-input num" [(ngModel)]="unitCost" [ngModelOptions]="{standalone: true}" placeholder="Costo bruto por unidad" />
         </div>
-
-        <div class="mb-3">
-          <label for="profitMargin" class="form-label">Margen de beneficio (%):</label>
-          <input type="number" id="profitMargin" class="form-control" [(ngModel)]="benefitMargin" placeholder="Ingrese margen de beneficio" />
+        <div>
+          <label for="profitMargin" class="field-label">Margen de beneficio (%)</label>
+          <input type="number" id="profitMargin" class="field-input num" [(ngModel)]="benefitMargin" [ngModelOptions]="{standalone: true}" placeholder="Ej: 30" />
+        </div>
+        <div class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
+          <i class="bi bi-info-circle mr-1"></i>
+          El precio se calcula como <span class="font-medium text-slate-700">costo ÷ (1 − margen)</span>.
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeSuggestionModal()" aria-label="Cerrar sugerencia de precio">
-          <i class="bi bi-x-circle" aria-hidden="true"></i> Cerrar
-        </button>
-        <button type="button" class="btn btn-success" (click)="sendSuggestedPrice()" aria-label="Enviar sugerencia de precio">
-          <i class="bi bi-send" aria-hidden="true"></i> Enviar
+        <button type="button" class="btn-secondary" (click)="closeSuggestionModal()">Cerrar</button>
+        <button type="button" class="btn-success" (click)="sendSuggestedPrice()" [disabled]="unitCost === null || benefitMargin === null">
+          <i class="bi bi-check-lg"></i> Aplicar precio
         </button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Modal de Confirmación -->
-<div class="modal fade" tabindex="-1" role="dialog" [ngClass]="{'show d-block': confirmModal}" aria-labelledby="confirmModalTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-header bg-warning text-white">
-        <h5 class="modal-title" id="confirmModalTitle">Confirmación</h5>
-        <button type="button" class="close" (click)="closeConfirmModal()" aria-label="Cerrar modal">
-          <i class="bi bi-x-circle" aria-hidden="true"></i>
+  <!-- Modal: confirmación de eliminación -->
+  <div class="modal-overlay" *ngIf="confirmModal">
+    <div class="modal-panel max-w-sm">
+      <div class="modal-header bg-rose-600">
+        <h5 class="flex items-center gap-2 text-base font-semibold">
+          <i class="bi bi-exclamation-triangle-fill"></i> Eliminar producto
+        </h5>
+        <button type="button" class="modal-close" (click)="closeConfirmModal()" aria-label="Cerrar modal">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
       <div class="modal-body">
-        <p>¿Estás seguro de que deseas eliminar este producto?</p>
+        <p>Esta acción no se puede deshacer. ¿Seguro que deseas eliminar este producto del inventario?</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeConfirmModal()" aria-label="Cancelar">
-          <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar
-        </button>
-        <button type="button" class="btn btn-danger" (click)="confirmDelete()" aria-label="Eliminar producto">
-          <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+        <button type="button" class="btn-secondary" (click)="closeConfirmModal()">Cancelar</button>
+        <button type="button" class="btn-danger" (click)="confirmDelete()">
+          <i class="bi bi-trash3"></i> Eliminar
         </button>
       </div>
     </div>
   </div>
-</div>
-
-
 </section>

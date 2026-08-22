@@ -1,54 +1,74 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container-fluid flex-column text-center">
-    <div class="d-flex justify-content-between align-items-center mb-3 nav-header">
-      <a class="navbar-brand d-flex align-items-center" href="#">
-        <img src="../../assets/DR.stock-logo.jpg" alt="Logo" width="40" height="40" class="d-inline-block align-text-top me-2 logo-animation">
-        Dr.Stock
-      </a>
-      <div class="user-profile d-flex align-items-center">
-        <h2 class="text-white mb-0 me-2 user-icon">
-          <i class="bi bi-people"></i>
-        </h2>
-        <span class="username text-white me-2 username-animation">{{userName}}</span>
-        <span class="role me-3 role-animation" style="color: rgb(163, 163, 163);">{{role}}</span>
-        <span>
-          <button class="btn-settings" *ngIf="isAdmin" (click)="goToAdminControl()">
-            <i class="bi bi-gear gear-icon"></i>
-          </button>
-        </span>
-        <button class="btn btn-danger logout-animation" (click)="logOut()">
-          <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
-        </button>
-      </div>
+<nav class="shrink-0 bg-gradient-to-r from-brand-800 to-brand-600 shadow-md">
+  <div class="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-4 sm:px-6">
+
+    <!-- Marca -->
+    <div class="flex shrink-0 items-center gap-2.5">
+      <img
+        src="../../assets/DR.stock-logo.jpg"
+        alt=""
+        width="36"
+        height="36"
+        class="h-9 w-9 rounded-lg object-cover shadow-sm ring-1 ring-white/25"
+      />
+      <span class="hidden text-lg font-bold tracking-tight text-white sm:block">Dr.Stock</span>
     </div>
 
-    <div class="separator-container">
-      <div class="separator"></div>
-    </div>
-
-    <div class="button-container d-flex justify-content-center mt-3 nav-buttons">
+    <!-- Enlaces principales -->
+    <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
       <ng-container *ngIf="!onAdminRoute; else adminButtons">
-        <button class="btn btn-inventory mx-2 btn-animation" (click)="goToHomeComponent()">
-          <i class="bi bi-box"></i> Inventario
+        <button class="nav-link" [class.nav-link-active]="isActive('/home-inventory')" (click)="goToHomeComponent()">
+          <i class="bi bi-box-seam"></i> <span class="hidden md:inline">Inventario</span>
         </button>
-        <button class="btn btn-sales mx-2 btn-animation" (click)="goToInvoices()">
-          <i class="bi bi-receipt"></i> Ventas
+        <button class="nav-link" [class.nav-link-active]="isActive('/invoices')" (click)="goToInvoices()">
+          <i class="bi bi-receipt"></i> <span class="hidden md:inline">Ventas</span>
         </button>
-        <button class="btn btn-gestion mx-2 btn-animation" (click)="goToManagement()">
-          <i class="bi bi-folder2"></i> Gestión
+        <button class="nav-link" [class.nav-link-active]="isActive('/management')" (click)="goToManagement()">
+          <i class="bi bi-graph-up-arrow"></i> <span class="hidden md:inline">Gestión</span>
         </button>
       </ng-container>
       <ng-template #adminButtons>
-        <button class="btn btn-back mx-2 btn-animation" (click)="goBack()">
-          <i class="bi bi-arrow-left-circle"></i> Regresar
+        <button class="nav-link" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> <span class="hidden md:inline">Regresar</span>
         </button>
-        <button class="btn btn-user-control mx-2 btn-animation" (click)="toggleFormUserControll()">
-          <i class="bi bi-person-fill-gear"></i> Control de usuarios
+        <span class="mx-1 h-5 w-px shrink-0 bg-white/20"></span>
+        <button class="nav-link" [class.nav-link-active]="adminSection === 'users'" (click)="toggleFormUserControll()">
+          <i class="bi bi-people-fill"></i> <span class="hidden md:inline">Usuarios</span>
         </button>
-        <button class="btn btn-business-control mx-2 btn-animation" (click)="toggleFormBusinessControll()">
-          <i class="bi bi-building-fill-gear"></i> Control de empresa
+        <button class="nav-link" [class.nav-link-active]="adminSection === 'business'" (click)="toggleFormBusinessControll()">
+          <i class="bi bi-building-gear"></i> <span class="hidden md:inline">Empresa</span>
         </button>
       </ng-template>
+    </div>
+
+    <!-- Perfil de usuario -->
+    <div class="flex shrink-0 items-center gap-2">
+      <div class="hidden items-center gap-2.5 rounded-lg bg-white/10 py-1.5 pl-2.5 pr-3 sm:flex">
+        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white/20 text-sm text-white">
+          <i class="bi bi-person-fill"></i>
+        </span>
+        <div class="flex flex-col leading-none">
+          <span class="text-sm font-semibold text-white">{{ userName }}</span>
+          <span class="mt-0.5 text-[11px] text-brand-100">{{ role }}</span>
+        </div>
+      </div>
+
+      <button
+        *ngIf="isAdmin && !onAdminRoute"
+        class="nav-link btn-icon"
+        title="Panel de administración"
+        (click)="goToAdminControl()"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </button>
+
+      <button
+        class="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white transition hover:bg-rose-500/90"
+        title="Cerrar sesión"
+        (click)="logOut()"
+      >
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="hidden lg:inline">Salir</span>
+      </button>
     </div>
   </div>
 </nav>

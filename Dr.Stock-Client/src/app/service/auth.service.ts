@@ -4,7 +4,11 @@ import { Injectable, inject } from '@angular/core';
 import { catchError, throwError, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+/** Claves de la sesión en `localStorage`. Solo este servicio las conoce. */
 const TOKEN_KEY = 'authToken';
+const USER_ID_KEY = 'userId';
+const USER_NAME_KEY = 'userName';
+const USER_ROLE_KEY = 'userRole';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +16,6 @@ const TOKEN_KEY = 'authToken';
 export class AuthService {
   private http = inject(HttpClient);
   private authUrl = `${environment.apiUrl}/auth`;
-  private accountUrl = `${environment.apiUrl}/account`;
 
   // Login method, make the request to the backend
   login(account: User) {
@@ -37,26 +40,22 @@ export class AuthService {
     );
   }
 
-  private setSession(response: LoginResponse) {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(TOKEN_KEY, response.token);
-      localStorage.setItem('userId', response.id.toString());
-      localStorage.setItem('userName', response.userName);
-      localStorage.setItem('userRole', response.role);
-    }
+  changePassword(id: number, user: User) {
+    return this.http.put<User>(`${this.authUrl}/changePassword/${id}`, user);
   }
 
   logOut() {
-    if (typeof window !== 'undefined' && window.localStorage) {
+    if (this.hasStorage()) {
       localStorage.clear();
     }
   }
 
+  // ---------- Sesión ----------
+  // Única fuente de verdad de los datos del usuario en sesión: los
+  // componentes leen de acá en vez de tocar `localStorage` directamente.
+
   getToken(): string | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return localStorage.getItem(TOKEN_KEY);
-    }
-    return null;
+    return this.read(TOKEN_KEY);
   }
 
   isLoggedIn(): boolean {
@@ -64,19 +63,36 @@ export class AuthService {
   }
 
   getId(): number | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const id = localStorage.getItem('userId');
-      return id ? +id : null;
-    }
-    return null;
+    const id = this.read(USER_ID_KEY);
+    return id ? +id : null;
   }
 
-  getUserById(id: number) {
-    return this.http.get<User>(`${this.accountUrl}/getUser/${id}`);
+  getUserName(): string {
+    return this.read(USER_NAME_KEY) ?? '';
   }
 
-  changePassword(id: number, user: User){
-    return this.http.put<User>(`${this.authUrl}/changePassword/${id}`, user);
+  getRole(): string {
+    return this.read(USER_ROLE_KEY) ?? '';
   }
 
+  isAdmin(): boolean {
+    return this.getRole() === 'Admin';
+  }
+
+  private setSession(response: LoginResponse) {
+    if (!this.hasStorage()) { return; }
+
+    localStorage.setItem(TOKEN_KEY, response.token);
+    localStorage.setItem(USER_ID_KEY, response.id.toString());
+    localStorage.setItem(USER_NAME_KEY, response.userName);
+    localStorage.setItem(USER_ROLE_KEY, response.role);
+  }
+
+  private read(key: string): string | null {
+    return this.hasStorage() ? localStorage.getItem(key) : null;
+  }
+
+  private hasStorage(): boolean {
+    return typeof window !== 'undefined' && !!window.localStorage;
+  }
 }

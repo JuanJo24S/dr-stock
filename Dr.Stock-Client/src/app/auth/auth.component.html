@@ -1,23 +1,132 @@
-<section class="section-container text-center">
-  <div class="logo-container">
-    <img src="../../assets/DR.stock-logo.jpg" alt="Logo" class="logo" />
-    <h1 class="title">Dr.Stock</h1>
+<section class="grid h-full grid-cols-1 lg:grid-cols-2">
+
+  <!-- Panel de marca -->
+  <div class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-12 lg:flex">
+    <!-- Trama decorativa -->
+    <div class="pointer-events-none absolute inset-0 opacity-20"
+         style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 28px 28px;"></div>
+
+    <div class="relative flex items-center gap-3">
+      <img src="../../assets/DR.stock-logo.jpg" alt="" class="h-11 w-11 rounded-lg object-cover ring-1 ring-white/25" />
+      <span class="text-xl font-bold tracking-tight text-white">Dr.Stock</span>
+    </div>
+
+    <div class="relative max-w-md">
+      <h2 class="text-4xl font-bold leading-tight tracking-tight text-white">
+        Tu inventario,<br />bajo control.
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-brand-100">
+        Gestiona productos, controla el stock y genera recibos de venta desde un solo lugar.
+      </p>
+
+      <ul class="mt-8 space-y-3">
+        <li class="flex items-center gap-3 text-sm text-white/90">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+            <i class="bi bi-box-seam"></i>
+          </span>
+          Inventario en tiempo real
+        </li>
+        <li class="flex items-center gap-3 text-sm text-white/90">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+            <i class="bi bi-bell"></i>
+          </span>
+          Alertas de stock bajo
+        </li>
+        <li class="flex items-center gap-3 text-sm text-white/90">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </span>
+          Recibos de venta en PDF
+        </li>
+      </ul>
+    </div>
+
+    <p class="relative text-xs text-white/50">Sistema de gestión de inventario</p>
   </div>
-  <!-- Login form -->
-  <form class="form-container login-form-animation" (ngSubmit)="login()">
-    <h2 class="text-center mb-4">Inicio</h2>
-    <div class="input-group mb-3">
-      <span class="input-group-text"><i class="bi bi-people"></i></span>
-      <input type="text" class="form-control" placeholder="Usuario" aria-label="Usuario" [(ngModel)]="userName" name="userName" required>
+
+  <!-- Formulario -->
+  <div class="flex items-center justify-center overflow-y-auto bg-slate-50 px-6 py-12">
+    <div class="w-full max-w-sm">
+
+      <!-- Marca en móvil -->
+      <div class="mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
+        <img src="../../assets/DR.stock-logo.jpg" alt="" class="h-16 w-16 rounded-xl object-cover shadow-card" />
+        <span class="text-2xl font-bold tracking-tight text-slate-900">Dr.Stock</span>
+      </div>
+
+      <div class="mb-7">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inicia sesión</h1>
+        <p class="mt-1 text-sm text-slate-500">Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <div
+        *ngIf="sessionExpired"
+        class="mb-5 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-sm font-medium text-amber-700"
+      >
+        <i class="bi bi-clock-history mt-0.5"></i>
+        Tu sesión expiró. Vuelve a iniciar sesión para continuar.
+      </div>
+
+      <form class="space-y-5" (ngSubmit)="login()">
+        <div>
+          <label class="field-label" for="userName">Usuario</label>
+          <div class="relative">
+            <span class="field-icon"><i class="bi bi-person"></i></span>
+            <input
+              type="text"
+              id="userName"
+              class="field-input-icon"
+              placeholder="Tu usuario"
+              autocomplete="username"
+              [(ngModel)]="userName"
+              name="userName"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="password">Contraseña</label>
+          <div class="relative">
+            <span class="field-icon"><i class="bi bi-lock"></i></span>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              class="field-input-icon pr-10"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+              name="password"
+              required
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition hover:text-slate-600"
+              (click)="togglePassword()"
+              [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <div
+          *ngIf="showLoginError"
+          class="flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-600"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i>
+          Usuario o contraseña incorrecta
+        </div>
+
+        <button type="submit" class="btn-primary w-full py-3" [disabled]="isLoading || !userName || !password">
+          <i class="bi" [ngClass]="isLoading ? 'bi-arrow-repeat animate-spin' : 'bi-box-arrow-in-right'"></i>
+          {{ isLoading ? 'Ingresando…' : 'Entrar' }}
+        </button>
+      </form>
+
+      <p class="mt-8 text-center text-xs text-slate-400">
+        ¿No tienes cuenta? Solicítala a un administrador.
+      </p>
     </div>
-    <div class="input-group mb-3">
-      <span class="input-group-text"><i class="bi bi-lock"></i></span>
-      <input type="password" class="form-control" placeholder="Contraseña" aria-label="Password" [(ngModel)]="password"
-        name="password" required>
-    </div>
-    <div *ngIf="showLoginError" class="text-danger text-center mb-3">
-      <p>Usuario o contraseña incorrecta </p>
-    </div>
-    <button type="submit" class="btn btn-primary w-100 btn-animation">Entrar</button>
-  </form>
+  </div>
 </section>
