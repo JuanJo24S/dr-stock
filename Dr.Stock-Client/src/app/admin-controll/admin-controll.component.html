@@ -138,41 +138,7 @@
 
   </div>
 
-  <div class="Business" *ngIf="!typeConfigForm">
-
-    <form class="p-3 rounded shadow bg-white" style="max-width: 500px; margin: auto;">
-      <h2 class="text-center mb-3 text-primary">{{ !businessAlreadyCreated ? "Registrar Negocio" : "Actualizar Negocio" }}</h2>
-
-      <div class="form-group mb-3">
-        <label for="businessName" class="font-weight-bold text-secondary">Nombre del Negocio</label>
-        <input type="text" class="form-control form-control-sm" id="businessName" [(ngModel)]="businessName" name="businessName" required placeholder="Ingresa el nombre" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="address" class="font-weight-bold text-secondary">Dirección</label>
-        <input type="text" class="form-control form-control-sm" id="address" [(ngModel)]="address" name="address" required placeholder="Ingresa la dirección" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="phone" class="font-weight-bold text-secondary">Teléfono</label>
-        <input type="tel" class="form-control form-control-sm" id="phone" [(ngModel)]="phone" name="phone" required placeholder="Ingresa el teléfono" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="city" class="font-weight-bold text-secondary">Ciudad</label>
-        <input type="text" class="form-control form-control-sm" id="city" [(ngModel)]="city" name="city" required placeholder="Ingresa la ciudad" />
-      </div>
-
-      <div class="form-group mb-4">
-        <label for="state" class="font-weight-bold text-secondary">Estado</label>
-        <input type="text" class="form-control form-control-sm" id="state" [(ngModel)]="state" name="state" required placeholder="Ingresa el estado" />
-      </div>
-
-      <button type="submit" (click)="updateBusinessData()" class="btn btn-primary btn-sm btn-block">
-        <i class="bi bi-download"></i> Guardar
-      </button>
-    </form>
-  </div>
+  <app-business-settings *ngIf="!typeConfigForm"></app-business-settings>
 
  <!-- Modal de Confirmación de Eliminación -->
 <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showConfirmDeleteModal}" role="dialog">

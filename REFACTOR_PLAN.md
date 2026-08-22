@@ -77,10 +77,18 @@ Esto levanta Postgres, compila y arranca el backend (`localhost:8080`) y arranca
 
 **Verificado end-to-end con curl** contra los contenedores reales: Product (list/get/create/update/delete/update-batch, 404 en id inexistente), Invoice (create/get, 404 en id inexistente), Business (get/update, create-cuando-ya-existe → 409), Account (list/get/update/delete, doble-delete → 404 limpio en vez de NPE), Auth (login/create/changePassword con re-login usando la password nueva). No hizo falta tocar el frontend: todos los DTOs replican exactamente los campos que los `interface` de Angular ya esperaban.
 
-## Fase 5 — Limpieza y mantenibilidad
+## Fase 5 — Limpieza y mantenibilidad (hecho)
 
-- [ ] Separar lógica de `invoices.component.ts` (341 líneas) y `admin-controll.component.ts` (338 líneas) en servicios/subcomponentes más chicos.
-- [ ] Agregar tests mínimos (backend: servicios críticos; frontend: componentes/servicios clave).
+- [x] **`admin-controll.component.ts`: 338 → 249 líneas.** Se extrajo toda la lógica de negocio (formulario "Registrar/Actualizar Negocio") a un componente nuevo, `BusinessSettingsComponent` (`business-settings/`), montado como `<app-business-settings>`. El componente admin ahora solo maneja usuarios.
+  - Bug real corregido en el camino: el botón "Guardar" del formulario de negocio llamaba siempre a `updateBusinessData()`, nunca a `createBusiness()` — así que crear el negocio por primera vez era imposible desde la UI aunque el backend lo soportara. Ahora usa `conditionalBusiness()`, que elige crear o actualizar según corresponda.
+  - Bug real corregido en el camino: al crear el negocio exitosamente, el código ponía `businessAlreadyCreated = false` (al revés) y mostraba el alert `"Business already created"` en inglés en medio de una UI en español. Corregido a `true` y a un mensaje coherente.
+- [x] **`invoices.component.ts`: 341 → 291 líneas.** Se extrajo toda la generación de PDF (jsPDF + jspdf-autotable + formato de moneda, ~70 líneas) a un `InvoicePdfService` (`service/invoice-pdf.service.ts`), inyectable y reutilizable. El componente ahora solo orquesta el carrito/factura y delega el render del PDF.
+- [x] **Tests backend**: se agregó `spring-boot-starter-test` al `pom.xml` (faltaba — por eso `ApplicationTests.java` nunca había podido compilar, ver nota en Fase 0). Se agregaron `JwtServiceTest`, `ProductServiceTest` y `AccountAuthServiceTest` (JUnit 5 + Mockito, sin levantar contexto de Spring) cubriendo generación/expiración de JWT, y los `EntityNotFoundException` de la Fase 4. `./mvnw test` corre 12 tests, 0 fallos (incluyendo `ApplicationTests` que ahora sí compila y carga el contexto contra el Postgres de Docker).
+- [x] **Tests frontend**: se agregaron `auth.guard.spec.ts` y `auth.interceptor.spec.ts` (Jasmine/Karma) cubriendo las dos piezas de seguridad de la Fase 1. `ng test` corre 6 tests, 0 fallos.
+  - Bug real corregido en el camino: `angular.json` (config de `test`) apuntaba a un `scripts: ["./src/app/auth/auth.component.js"]` inexistente y a un `styles` con ruta absoluta rota (`/node_modules/...`) — `ng test` nunca había podido ejecutarse ni una sola vez en este proyecto. Se corrigieron ambas rutas.
+  - De paso se arregló `app.component.spec.ts`, que fallaba por falta de `provideHttpClient()`/`provideRouter()` en el TestBed y por comparar contra un `<h1>` que no existe en el template real.
+
+**Verificado end-to-end** tras el refactor de componentes: build de Docker de ambos servicios exitoso, login/negocio/productos probados con curl contra los contenedores reales sin regresiones.
 
 ---
 

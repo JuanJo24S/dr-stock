@@ -5,15 +5,14 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Business } from '../model/business.interface';
 import { SharedService } from '../service/shared.service';
-import { BusinessService } from '../service/business.service';
+import BusinessSettingsComponent from '../business-settings/business-settings.component';
 
 
 @Component({
   selector: 'app-admin-controll',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BusinessSettingsComponent],
   templateUrl: './admin-controll.component.html',
   styleUrl: './admin-controll.component.css',
 })
@@ -28,22 +27,12 @@ export default class AdminControllComponent implements OnInit {
   password: string = '';
   confirmPassword: string = '';
 
-  //Business variables
-
-  businessName: string = '';
-  address: string = '';
-  phone: string = '';
-  city: string = '';
-  state: string = '';
-
-
   //Modal variables
   showRegisterModal: boolean = false;
   showChangePasswordModal: boolean = false;
   typeForm: boolean = true;
   isInputFocused: boolean = false;
   typeConfigForm: boolean = true;
-  businessAlreadyCreated: boolean = false;
 
   currentId: number | null = this.authService.getId();
   filteredUsers: User[] = [];
@@ -52,7 +41,7 @@ export default class AdminControllComponent implements OnInit {
   selectedItemId: number | null = null;
 
   constructor(private userService: UserService, private authService: AuthService, private router: Router,
-    private sharedService: SharedService, private businessService: BusinessService) { }
+    private sharedService: SharedService) { }
 
   // Abrir el modal de confirmación de eliminación
   openConfirmDeleteModal(itemId: number) {
@@ -74,30 +63,6 @@ export default class AdminControllComponent implements OnInit {
   closeModal() {
     this.showConfirmDeleteModal = false;
   }
-
-  businesCheckCreated() {
-    this.businessService.getBusiness().subscribe({
-      next: (business: Business) => {
-        if (business) {
-          this.businessAlreadyCreated = true;
-          // Asignar valores a las variables de la clase correctamente
-          this.businessName = business.businessName;
-          this.address = business.address;
-          this.phone = business.phone;
-          this.city = business.city;
-          this.state = business.state;
-        } else {
-          this.businessAlreadyCreated = false;
-        }
-      },
-      error: (error) => {
-        console.error('Error al obtener la información del negocio:', error);
-        this.businessAlreadyCreated = false;
-      },
-    });
-  }
-
-
 
   filterUsers() {
     const query = this.search.toLowerCase();
@@ -256,57 +221,13 @@ export default class AdminControllComponent implements OnInit {
     this.typeConfigForm = showConfigForm;
   }
 
-  createBusiness() {
-    const busines: Business = this.business();
-
-    this.businessService.createBusiness(busines).subscribe({
-      next: () => {
-        this.businessAlreadyCreated = false;
-        this.registerBusiness();
-        this.businesCheckCreated();
-        alert("Business already created");
-      }
-    });
-  }
-
-  updateBusinessData() {
-
-    const busines: Business = this.business();
-
-    this.businessService.updateBusiness(busines).subscribe({
-      next: () => {
-        alert("Negocio actualizado")
-        this.businesCheckCreated();
-      }
-    });
-  }
-
-  conditionalBusiness() {
-    (!this.businessAlreadyCreated) ? this.createBusiness() : this.updateBusinessData();
-  }
-
-  registerBusiness(): Business {
-
-    return {
-      businessName: this.businessName || "",
-      address: this.address || "",
-      phone: this.phone || "",
-      city: this.city || "",
-      state: this.state || "",
-    }
-  }
-
   ngOnInit(): void {
-
     this.sharedService.booleanValue$.subscribe(value => {
       this.typeConfigForm = value;
-      // console.log("cambio en : ", value)
     })
 
     this.updateCurrentId();
     this.loadUsers();
-    this.businesCheckCreated();
-    // console.log("inicializado en : ", this.typeConfigForm)
   }
 
   clearFields() {
@@ -325,14 +246,4 @@ export default class AdminControllComponent implements OnInit {
       password: this.password,
     };
   }
-
-  private business(): Business {
-    return {
-      businessName: this.businessName,
-      address: this.address,
-      phone: this.phone,
-      city: this.city,
-      state: this.state,
-    }
-  };
 }
