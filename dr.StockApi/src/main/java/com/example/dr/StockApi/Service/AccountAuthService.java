@@ -2,6 +2,7 @@ package com.example.dr.StockApi.Service;
 
 import com.example.dr.StockApi.Entity.Account;
 import com.example.dr.StockApi.Repository.AccountRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,15 +32,11 @@ public class AccountAuthService {
     }
 
     // Change password method
-    public Account changePassword(Integer accountId, Account form) {
-        Account accountFromDb = accountRepository.findById(accountId).orElse(null);
-        if (accountFromDb == null) {
-            return null; // Cuenta no encontrada
-        }
-        accountFromDb.setPassword(passwordEncoder.encode(form.getPassword()));
+    public Account changePassword(Integer accountId, String newPassword) {
+        Account accountFromDb = accountRepository.findById(accountId)
+                .orElseThrow(() -> new EntityNotFoundException("Cuenta no encontrada: " + accountId));
+        accountFromDb.setPassword(passwordEncoder.encode(newPassword));
         return accountRepository.save(accountFromDb);
     }
-
-
 
 }

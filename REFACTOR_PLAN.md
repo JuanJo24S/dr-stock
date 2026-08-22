@@ -63,10 +63,19 @@ Esto levanta Postgres, compila y arranca el backend (`localhost:8080`) y arranca
 
 **Verificado:** `tsc --noEmit` sin errores, contenedor del frontend recompiló sin errores (hot-reload), y `docker exec dr-stock-client cat .../environment.ts` confirma que el contenedor sirve el archivo correcto.
 
-## Fase 4 — DTOs y manejo de errores
+## Fase 4 — DTOs y manejo de errores (hecho)
 
-- [ ] Introducir DTOs de request/response en los controllers en vez de exponer entidades JPA directamente.
-- [ ] Unificar el manejo de errores (hoy mezcla `body(null)` + status, y `catch (Exception e)` genérico que oculta la causa real, ej. en `AccountAuthController.signUp`).
+- [x] **DTOs en todos los controllers** — ya ninguno expone entidades JPA directamente en el request/response:
+  - `Product`: `ProductRequest`, `ProductResponse`, `ProductBatchItem` (para `update-batch`).
+  - `Invoice`: `InvoiceRequest`, `InvoiceResponse`.
+  - `Business`: `BusinessRequest`, `BusinessResponse`.
+  - `Account`/`Auth`: `AccountUpdateRequest`, `LoginRequest`, `SignUpRequest`, `SignUpResponse`, `ChangePasswordRequest`, `MessageResponse` (sumados a `AccountResponse`/`LoginResponse` de la Fase 1).
+- [x] **Manejador de errores global** (`GlobalExceptionHandler` + `ErrorResponse`, `@RestControllerAdvice`): reemplaza todos los `try/catch` manuales y los `ResponseEntity.status(...).body(null)` dispersos por una respuesta JSON consistente `{timestamp, status, error, message, path}`. Mapea `EntityNotFoundException`→404, `IllegalStateException`/`UnsupportedOperationException`→409, `IllegalArgumentException`→400, cualquier otra excepción→500 (logueada con el stacktrace real en el servidor, nunca expuesta al cliente).
+- [x] **Bug real encontrado y corregido**: `ProductService.findById` y `AccountService.findById` devolvían `null` en vez de lanzar excepción — los `catch (EntityNotFoundException e)` en los controllers nunca se ejecutaban, así que operar sobre un id inexistente producía un `NullPointerException` (500 crudo) en vez de un 404 limpio. Ahora `findById` lanza `EntityNotFoundException` de forma consistente en `ProductService`, `AccountService`, `AccountAuthService.changePassword`, `InvoiceService.findInvoice` y `BusinessService.getBusiness`.
+- [x] **Bug real encontrado y corregido**: `POST /api/business/create` no existía en `BusinessController` — el frontend (`business.service.ts`) lo llamaba desde siempre pero el endpoint nunca estuvo mapeado, así que crear el negocio por primera vez estaba roto. Se agregó el endpoint.
+- [x] Corregido de paso: `InvoiceRepository extends JpaRepository<Invoice, Integer>` cuando `Invoice.id` es `Long` — funcionaba por coerción implícita pero era un tipo incorrecto; ahora es `JpaRepository<Invoice, Long>` (y `InvoiceService`/`InvoiceController` usan `Long`).
+
+**Verificado end-to-end con curl** contra los contenedores reales: Product (list/get/create/update/delete/update-batch, 404 en id inexistente), Invoice (create/get, 404 en id inexistente), Business (get/update, create-cuando-ya-existe → 409), Account (list/get/update/delete, doble-delete → 404 limpio en vez de NPE), Auth (login/create/changePassword con re-login usando la password nueva). No hizo falta tocar el frontend: todos los DTOs replican exactamente los campos que los `interface` de Angular ya esperaban.
 
 ## Fase 5 — Limpieza y mantenibilidad
 
