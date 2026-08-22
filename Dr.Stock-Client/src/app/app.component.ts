@@ -34,6 +34,8 @@ export class AppComponent implements OnInit {
   }
 
   private updateNavVisibility(url: string): void {
-    this.isNavVisible = !url.startsWith('/auth');
+    // Las rutas públicas traen su propia cabecera y no requieren sesión, así
+    // que la barra de navegación (que muestra datos del usuario) no aplica.
+    this.isNavVisible = !url.startsWith('/auth') && !url.startsWith('/info');
   }
 }

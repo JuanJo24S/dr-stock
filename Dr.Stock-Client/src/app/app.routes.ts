@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/auth.component'),
   },
   {
+    // Pública a propósito: es la salida cuando el backend no responde.
+    path: 'info',
+    loadComponent: () => import('./info/info.component'),
+  },
+  {
     path: 'home-inventory',
     loadComponent: () => import('./home-inventory/home-inventory.component'),
     canActivate: [authGuard],

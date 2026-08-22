@@ -20,7 +20,8 @@
   app-invoices,
   app-admin-controll,
   app-management,
-  app-auth {
+  app-auth,
+  app-info {
     @apply block h-full;
   }
 

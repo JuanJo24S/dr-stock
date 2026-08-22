@@ -118,13 +118,50 @@
           Usuario o contraseña incorrecta
         </div>
 
+        <div
+          *ngIf="serverUnreachable"
+          class="rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-800"
+        >
+          <p class="flex items-start gap-2 font-medium">
+            <i class="bi bi-clock-history mt-0.5"></i>
+            El servidor se está iniciando
+          </p>
+          <p class="mt-1 pl-6 leading-relaxed">
+            Está alojado en un plan gratuito que se suspende por inactividad. Puede tardar cerca de
+            un minuto: esperá unos segundos y volvé a intentar.
+          </p>
+          <button
+            type="button"
+            class="mt-2 ml-6 text-sm font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
+            (click)="goToInfo()"
+          >
+            Mientras tanto, conocé el proyecto
+          </button>
+        </div>
+
         <button type="submit" class="btn-primary w-full py-3" [disabled]="isLoading || !userName || !password">
           <i class="bi" [ngClass]="isLoading ? 'bi-arrow-repeat animate-spin' : 'bi-box-arrow-in-right'"></i>
           {{ isLoading ? 'Ingresando…' : 'Entrar' }}
         </button>
       </form>
 
-      <p class="mt-8 text-center text-xs text-slate-400">
+      <!-- Acceso directo a la presentación del proyecto -->
+      <button
+        type="button"
+        class="group mt-6 flex w-full items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50"
+        (click)="goToInfo()"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
+          <i class="bi bi-briefcase-fill"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-semibold text-brand-900">¿Eres reclutador?</span>
+          <span class="block text-xs text-brand-700">Conocé el proyecto sin iniciar sesión</span>
+        </span>
+        <i class="bi bi-arrow-right shrink-0 text-brand-600 transition group-hover:translate-x-0.5"></i>
+      </button>
+
+      <p class="mt-6 text-center text-xs text-slate-400">
         ¿No tienes cuenta? Solicítala a un administrador.
       </p>
     </div>
