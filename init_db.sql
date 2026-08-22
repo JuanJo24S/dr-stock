@@ -1,6 +1,5 @@
--- Crear la base de datos
-CREATE DATABASE IF NOT EXISTS dr_stock;
-USE dr_stock;
+-- Este script se ejecuta automáticamente al crear el contenedor de Postgres
+-- (docker-entrypoint-initdb.d). La base de datos ya la crea POSTGRES_DB.
 
 -- Crear tabla Business
 CREATE TABLE business (
@@ -14,7 +13,7 @@ CREATE TABLE business (
 
 -- Crear tabla Product
 CREATE TABLE product (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(255) NOT NULL,
     price INT NOT NULL,
@@ -25,7 +24,7 @@ CREATE TABLE product (
 
 -- Crear tabla Client
 CREATE TABLE client (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     email VARCHAR(100) NOT NULL
@@ -33,21 +32,21 @@ CREATE TABLE client (
 
 -- Crear tabla Account
 CREATE TABLE account (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     user_name VARCHAR(50) NOT NULL,
-    role ENUM('User', 'Admin') NOT NULL,
+    role VARCHAR(10) NOT NULL CHECK (role IN ('User', 'Admin')),
     password VARCHAR(255) NOT NULL,
-    created_at DATETIME NOT NULL
+    created_at TIMESTAMP NOT NULL
 );
 
 -- Crear tabla Invoice
 CREATE TABLE invoice (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     product_name VARCHAR(100) NOT NULL,
     cant INT NOT NULL,
     price INT NOT NULL,
     total INT NOT NULL,
-    invoice_date DATETIME NOT NULL
+    invoice_date TIMESTAMP NOT NULL
 );
 
 -- Insertar datos en la tabla Business (solo un registro)
