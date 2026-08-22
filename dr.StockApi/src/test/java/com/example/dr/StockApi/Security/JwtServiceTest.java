@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JwtServiceTest {
 
+    /** 65 caracteres: HS512 exige al menos 64. */
+    private static final String SECRET =
+            "test-secret-key-with-at-least-64-bytes-for-hs512-0123456789abcdef";
+
     private JwtService jwtService;
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService("test-secret-key-at-least-32-bytes-long-for-hs256", 3600000L);
+        jwtService = new JwtService(SECRET, 3600000L);
     }
 
     @Test
@@ -25,7 +29,7 @@ class JwtServiceTest {
 
     @Test
     void tokenIsInvalidIfAlreadyExpired() {
-        JwtService shortLivedJwtService = new JwtService("test-secret-key-at-least-32-bytes-long-for-hs256", -1000L);
+        JwtService shortLivedJwtService = new JwtService(SECRET, -1000L);
         String token = shortLivedJwtService.generateToken(1, "admin", "Admin");
 
         assertFalse(shortLivedJwtService.isTokenValid(token));
@@ -34,5 +38,17 @@ class JwtServiceTest {
     @Test
     void isTokenValidReturnsFalseForGarbageToken() {
         assertFalse(jwtService.isTokenValid("not-a-real-token"));
+    }
+
+    @Test
+    void rejectsSecretTooShortForHs512() {
+        // Sin esta validación, JJWT degradaría en silencio a un algoritmo más
+        // débil (HS256/HS384) en lugar de firmar con HS512.
+        IllegalStateException error = assertThrows(
+                IllegalStateException.class,
+                () -> new JwtService("demasiado-corto", 3600000L)
+        );
+
+        assertTrue(error.getMessage().contains("64"));
     }
 }

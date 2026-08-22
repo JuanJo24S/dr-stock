@@ -32,6 +32,11 @@ services:
       DB_USER: ${POSTGRES_USER:-dr_stock}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-dr_stock}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-before-deploying-to-prod-0123456789}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      DDL_AUTO: ${DDL_AUTO:-update}
+      # En local conviene ver el SQL; en produccion se deja en false.
+      SHOW_SQL: ${SHOW_SQL:-true}
     ports:
       - "8080:8080"
 
