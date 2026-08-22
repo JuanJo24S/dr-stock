@@ -93,9 +93,10 @@ VALUES
 ('Carmen Herrera', '555012345', 'carmenh@example.com');
 
 -- Insertar datos en la tabla Account (usuarios con roles "Admin" y "User")
+-- Cuenta admin "quemada": userName=admin / password=admin123 (cambiar en un entorno real)
 INSERT INTO account (user_name, role, password, created_at)
 VALUES
-('admin', 'Admin', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
+('admin', 'Admin', '$2a$10$imhVcbVnfLsqvUePS5Wrx.8/DP4WdBcV4iLSFdu8tQN4vv4zIRHx2', NOW()),
 ('juan_perez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
 ('maria_lopez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),
 ('carlos_martinez', 'User', '$2a$10$PVh/cm5.NSIEgSEmuqAA9.sgf28g5dOLY5DcZLbI5B1PrWXv.9nIa', NOW()),

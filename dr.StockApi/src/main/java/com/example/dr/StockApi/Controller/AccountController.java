@@ -1,5 +1,6 @@
 package com.example.dr.StockApi.Controller;
 
+import com.example.dr.StockApi.Controller.dto.AccountResponse;
 import com.example.dr.StockApi.Entity.Account;
 import com.example.dr.StockApi.Service.AccountService;
 import jakarta.persistence.EntityNotFoundException;
@@ -7,6 +8,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.StreamSupport;
 
 @CrossOrigin
 @AllArgsConstructor
@@ -18,17 +22,19 @@ public class AccountController {
 
     // List method, for list users
     @GetMapping
-    public ResponseEntity<Iterable<Account>> list() {
-        Iterable<Account> accounts = accountService.findAll();
+    public ResponseEntity<List<AccountResponse>> list() {
+        List<AccountResponse> accounts = StreamSupport.stream(accountService.findAll().spliterator(), false)
+                .map(AccountResponse::from)
+                .toList();
         return ResponseEntity.ok(accounts);
     }
 
     // Get account by id
     @GetMapping("/getUser/{id}")
-    public ResponseEntity<Account> get(@PathVariable Integer id) {
+    public ResponseEntity<AccountResponse> get(@PathVariable Integer id) {
         try {
             Account account = accountService.findById(id);
-            return ResponseEntity.ok(account);
+            return ResponseEntity.ok(AccountResponse.from(account));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
@@ -36,11 +42,11 @@ public class AccountController {
 
     // Update an account method
     @PutMapping("/update/{id}")
-    public ResponseEntity<Account> update(@PathVariable Integer id,
+    public ResponseEntity<AccountResponse> update(@PathVariable Integer id,
                                           @RequestBody Account form) {
         try {
             Account updatedAccount = accountService.updateAccount(id, form);
-            return ResponseEntity.ok(updatedAccount);
+            return ResponseEntity.ok(AccountResponse.from(updatedAccount));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }

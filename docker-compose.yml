@@ -31,6 +31,7 @@ services:
       DB_NAME: ${POSTGRES_DB:-dr_stock}
       DB_USER: ${POSTGRES_USER:-dr_stock}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-dr_stock}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-before-deploying-to-prod-0123456789}
     ports:
       - "8080:8080"
 

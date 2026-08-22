@@ -29,14 +29,22 @@ Esto levanta Postgres, compila y arranca el backend (`localhost:8080`) y arranca
 
 ## Fase 1 — Seguridad crítica
 
-- [ ] Sacar `application.properties` del repo (dejar de trackearlo en git) y mover credenciales a variables de entorno / `application-local.properties` ignorado.
-- [ ] Rotar la contraseña de MariaDB que quedó expuesta en el historial de git.
-- [ ] Implementar autenticación real (JWT o sesión) en `AccountAuthController` / `SecurityConfig` — el login actual no emite token.
-- [ ] Restringir `SecurityConfig` para que los endpoints de escritura/borrado requieran autenticación (hoy `/api/**` es `permitAll()`).
-- [ ] Unificar configuración de CORS (`SecurityConfig` vs `WebConfig` están duplicadas y no conectadas entre sí).
-- [ ] Agregar `AuthGuard` en Angular para proteger rutas (`home-inventory`, `management`, `admin-controll`) contra acceso directo sin login.
-- [ ] Cambiar login de "por ID numérico" a "por username" (ya existe `findByUserName` sin usar).
-- [ ] Dejar de exponer el hash de password en las respuestas JSON de `Account` (login, list de usuarios, etc.).
+- [x] Implementar autenticación real (JWT) en `AccountAuthController` / `SecurityConfig` — login emite un token firmado (HS512, `JwtService`), validado en cada request por `JwtAuthenticationFilter`.
+- [x] Restringir `SecurityConfig`: solo `/api/auth/logIn` y `/api/auth/create` son públicos; todo lo demás requiere `Authorization: Bearer <token>` (sesión stateless, sin cookies).
+- [x] Unificar configuración de CORS: se eliminó el `addCorsMappings` duplicado de `WebConfig`; ahora `SecurityConfig` usa el único bean `CorsConfigurationSource`.
+- [x] Agregar `authGuard` (funcional, `CanActivateFn`) en Angular protegiendo `home-inventory`, `invoices`, `admin-controll` y `management`.
+- [x] Agregar `authInterceptor` en Angular que adjunta el `Authorization: Bearer <token>` a cada request HTTP saliente.
+- [x] Cambiar login de "por ID numérico" a "por username" (`AccountAuthController.login` ahora usa `accountService.findByUser`; formulario de Angular actualizado).
+- [x] Dejar de exponer el hash de password: nuevo `AccountResponse` DTO (sin `password`) usado en `GET /api/account`, `GET /api/account/getUser/{id}` y `PUT /api/account/update/{id}`.
+- [x] Eliminar el autoregistro público: se quitó el formulario de registro y el botón toggle de `auth.component` (solo queda login). `POST /api/auth/create` ahora requiere `Authorization: Bearer <token>` de una cuenta con rol Admin (`hasRole("ADMIN")` en `SecurityConfig`) — verificado con curl: sin token → 403, admin → 201, usuario normal → 403.
+- [x] Cuenta admin "quemada" para el primer acceso: `userName: admin` / `password: admin123` (seed en `init_db.sql`, hash bcrypt generado con el propio `PasswordEncoder` de la app). El panel `admin-controll` (ya existente) es ahora el único lugar desde donde se crean cuentas nuevas, con el rol que corresponda.
+- [x] Solo Admin puede editar/eliminar cuentas y cambiar passwords: en `SecurityConfig` se restringieron por método+ruta `PUT /api/auth/changePassword/**`, `PUT /api/account/update/**` y `DELETE /api/account/delete/**` a `hasRole("ADMIN")`. Verificado con curl: usuario normal → 403 en los tres; admin → 200/200/204. Ya no hay IDOR posible vía estos endpoints (un usuario común no puede tocar ninguna cuenta, ni siquiera la propia, por API — la gestión de cuentas es 100% responsabilidad del admin, tal como se pidió).
+- [ ] Sacar `application.properties` del repo por completo (hoy sigue trackeado, pero ya sin secretos reales — usa `${DB_PASSWORD:dr_stock}` con default no sensible). Pendiente si se quiere ir más allá.
+- [ ] Rotar la contraseña real de MariaDB que quedó expuesta en el historial de git (ya no se usa en la app, pero si esa contraseña se reutiliza en otro lado, rotarla ahí — esto es una acción fuera del código).
+
+**Cómo probar login:** `POST /api/auth/logIn` con `{"userName": "...", "password": "..."}` devuelve `{token, id, userName, role}`. El frontend guarda el token en `localStorage` (`authToken`) y lo adjunta automáticamente vía interceptor.
+
+**Credenciales de la cuenta admin quemada (solo dev local):** `admin` / `admin123` — cambiar el password real desde el propio panel de admin antes de usar esto en un entorno que no sea tu máquina local.
 
 ## Fase 2 — Bugs funcionales
 
