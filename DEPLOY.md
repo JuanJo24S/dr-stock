@@ -16,7 +16,7 @@ local y producción está parametrizado: **no hace falta tocar código para desp
 | `DB_NAME` | `dr_stock` | |
 | `DB_USER` | `dr_stock_user` | |
 | `DB_PASSWORD` | `••••••` | |
-| `JWT_SECRET` | `openssl rand -base64 64` | **Mínimo 64 caracteres** (ver abajo) |
+| `JWT_SECRET` | `openssl rand -base64 48` | Mínimo 32 caracteres (ver abajo) |
 | `CORS_ALLOWED_ORIGINS` | `https://mi-front.onrender.com` | Dominio exacto del frontend |
 
 ### Opcionales (tienen valor por defecto)
@@ -44,14 +44,26 @@ la base de datos (Hostname, Port, Database, Username, Password).
 > Si la base está en la misma región de Render, usar el **hostname interno**:
 > es más rápido y no sale a internet.
 
-### 2. El `JWT_SECRET` debe tener 64 caracteres o más
+### 2. El `JWT_SECRET` se genera una vez y no se vuelve a tocar
 
-Se firma con HS512, que exige una clave de 512 bits. Con un secreto más corto la
-aplicación **falla al arrancar** con un mensaje explícito. Generar uno con:
+**No debe generarse solo en cada arranque.** El secreto firma los tokens: si
+cambia, todos los tokens emitidos dejan de valer. Generarlo al arrancar
+significaría cerrar la sesión de todos los usuarios en cada reinicio o deploy
+—y en planes que duermen el servicio por inactividad, eso pasa seguido—. Además,
+con más de una instancia cada una firmaría distinto y el login funcionaría de
+forma aleatoria.
+
+Se genera **una sola vez** y se carga como variable de entorno, donde queda
+persistida entre deploys:
 
 ```bash
-openssl rand -base64 64
+openssl rand -base64 48
 ```
+
+La clave de firma se **deriva** del secreto con SHA-512, así que sirve cualquier
+longitud a partir de 32 caracteres: siempre se firma con HS512, sin importar el
+largo del valor que se cargue. Por debajo de 32 la aplicación falla al arrancar
+con un mensaje explícito.
 
 Si se despliega sin definir la variable, arranca con el secreto de desarrollo
 —que está publicado en este repositorio— y lo advierte en el log de arranque:
@@ -90,34 +102,28 @@ VALUES (1, 'Mi Negocio', 'Dirección', 'Teléfono', 'Ciudad', 'Departamento');
 
 ---
 
-## Frontend
+## Frontend (Vercel)
 
-La URL de la API **se compila dentro del bundle**, no se lee de una variable en
-tiempo de ejecución. Antes de construir para producción hay que ajustar
-`Dr.Stock-Client/src/environments/environment.prod.ts`:
+Cuatro cosas a configurar:
 
-```ts
-export const environment = {
-  production: true,
-  apiUrl: 'https://mi-api.onrender.com/api',
-};
-```
+| Qué | Valor |
+|---|---|
+| Root Directory | `Dr.Stock-Client` |
+| Output Directory | `dist/dr.stock-client/browser` — Angular 17 emite un nivel más adentro de lo habitual |
+| Rewrite de rutas | Todo a `/index.html` |
+| `CORS_ALLOWED_ORIGINS` (en el backend) | El dominio que asigne Vercel |
 
-El valor actual es `/api` (relativo), pensado para servir frontend y backend
-detrás del mismo dominio con un reverse proxy. Si se publican por separado, hay
-que poner la URL absoluta.
+Dos detalles que no son obvios:
 
-Build:
+- **El rewrite no es opcional.** Es una SPA y el enrutado ocurre en el cliente:
+  sin él, recargar una ruta interna como `/home-inventory` devuelve 404 porque
+  ese archivo no existe en el servidor.
 
-```bash
-cd Dr.Stock-Client
-npm ci
-npx ng build --configuration production   # queda en dist/dr.stock-client/browser
-```
-
-Es una SPA estática: cualquier hosting de archivos estáticos sirve. **Requiere
-un rewrite de todas las rutas a `index.html`**, o al recargar una ruta interna
-como `/home-inventory` el servidor devolverá 404.
+- **La URL de la API se compila dentro del bundle**, no se lee en tiempo de
+  ejecución. Definirla como variable de entorno en Vercel **no funciona**: para
+  cuando la app corre en el navegador el valor ya quedó incrustado. Hay que
+  editar `src/environments/environment.prod.ts` antes de desplegar, cambiando el
+  `/api` relativo actual por la URL absoluta del backend.
 
 ---
 
@@ -125,10 +131,10 @@ como `/home-inventory` el servidor devolverá 404.
 
 - [ ] Base de datos creada y accesible
 - [ ] `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` cargadas
-- [ ] `JWT_SECRET` propio, de 64+ caracteres
+- [ ] `JWT_SECRET` propio, generado una vez (32+ caracteres)
 - [ ] `CORS_ALLOWED_ORIGINS` con el dominio real del frontend
 - [ ] `SHOW_SQL=false`
 - [ ] Usuario admin sembrado en la base
 - [ ] `apiUrl` de `environment.prod.ts` apuntando al backend
-- [ ] Rewrite a `index.html` configurado en el hosting del frontend
+- [ ] *Root Directory* de Vercel en `Dr.Stock-Client`
 - [ ] Contraseña de `admin` cambiada tras el primer ingreso
