@@ -1,7 +1,39 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { ServerStatus, ServerStatusService } from '../service/server-status.service';
 import { ServerStatusComponent } from '../shared/server-status/server-status.component';
+
+/**
+ * Qué se le dice al visitante según el estado del servidor. La página pública
+ * suele ser justo donde se cae quien encontró la API dormida, así que el aviso
+ * responde a lo que está pasando en ese momento y no a un caso genérico.
+ */
+const DEMO_NOTE: Record<ServerStatus, { text: string; tone: string; icon: string }> = {
+  checking: {
+    text: 'Comprobando si está despierto…',
+    tone: 'border-slate-200 bg-slate-50',
+    icon: 'bg-slate-100 text-slate-500',
+  },
+  online: {
+    text: 'Ahora mismo está activo, así que podés ingresar sin esperar.',
+    tone: 'border-emerald-200 bg-emerald-50/60',
+    icon: 'bg-emerald-100 text-emerald-600',
+  },
+  waking: {
+    text: 'Se está iniciando en este momento. Suele tardar cerca de un minuto; ' +
+          'el estado de aquí al lado se actualiza solo en cuanto responda.',
+    tone: 'border-amber-200 bg-amber-50/60',
+    icon: 'bg-amber-100 text-amber-600',
+  },
+  offline: {
+    text: 'No está respondiendo. Puede seguir iniciándose o estar caído: se sigue ' +
+          'intentando de forma automática, y mientras tanto esta página funciona igual.',
+    tone: 'border-rose-200 bg-rose-50/60',
+    icon: 'bg-rose-100 text-rose-600',
+  },
+};
 
 interface Screen {
   title: string;
@@ -19,12 +51,17 @@ interface Screen {
 })
 export default class InfoComponent {
 
+  /** Estado del servidor, para que el aviso sobre la demo diga la verdad. */
+  readonly status$: Observable<ServerStatus>;
+
   /**
    * Vía de contacto para coordinar una demostración en vivo. El código fuente
    * no se comparte, así que no se enlaza ningún repositorio.
    */
   readonly contactUrl =
     'https://www.linkedin.com/in/juan-jose-valbuena-camacho-848549278';
+
+  readonly demoNote = DEMO_NOTE;
 
   readonly stack = [
     'Angular 17', 'TypeScript', 'Tailwind CSS',
@@ -78,7 +115,9 @@ export default class InfoComponent {
     },
   ];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private serverStatus: ServerStatusService) {
+    this.status$ = this.serverStatus.status$;
+  }
 
   goToLogin() {
     this.router.navigate(['/auth']);
