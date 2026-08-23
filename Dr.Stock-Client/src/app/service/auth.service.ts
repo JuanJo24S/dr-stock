@@ -44,6 +44,17 @@ export class AuthService {
     return this.http.put<User>(`${this.authUrl}/changePassword/${id}`, user);
   }
 
+  /**
+   * Cambia la contraseña de la cuenta en sesión. No lleva id: el servidor la
+   * identifica por el token, así que nadie puede cambiar la de otra persona.
+   */
+  changeOwnPassword(currentPassword: string, newPassword: string) {
+    return this.http.put<{ message: string }>(
+      `${this.authUrl}/changeMyPassword`,
+      { currentPassword, newPassword }
+    );
+  }
+
   logOut() {
     if (this.hasStorage()) {
       localStorage.clear();
@@ -52,7 +63,7 @@ export class AuthService {
 
   // ---------- Sesión ----------
   // Única fuente de verdad de los datos del usuario en sesión: los
-  // componentes leen de acá en vez de tocar `localStorage` directamente.
+  // componentes leen de aquí en vez de tocar `localStorage` directamente.
 
   getToken(): string | null {
     return this.read(TOKEN_KEY);

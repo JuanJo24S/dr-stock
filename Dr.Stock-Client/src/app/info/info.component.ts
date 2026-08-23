@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { ServerStatus, ServerStatusService } from '../service/server-status.service';
+import { Observable, combineLatest, map } from 'rxjs';
+import { DatabaseStatus, ServerStatus, ServerStatusService } from '../service/server-status.service';
 import { ServerStatusComponent } from '../shared/server-status/server-status.component';
 
 /**
@@ -17,7 +17,7 @@ const DEMO_NOTE: Record<ServerStatus, { text: string; tone: string; icon: string
     icon: 'bg-slate-100 text-slate-500',
   },
   online: {
-    text: 'Ahora mismo está activo, así que podés ingresar sin esperar.',
+    text: 'Ahora mismo está activo, así que puedes ingresar sin esperar.',
     tone: 'border-emerald-200 bg-emerald-50/60',
     icon: 'bg-emerald-100 text-emerald-600',
   },
@@ -33,6 +33,28 @@ const DEMO_NOTE: Record<ServerStatus, { text: string; tone: string; icon: string
     tone: 'border-rose-200 bg-rose-50/60',
     icon: 'bg-rose-100 text-rose-600',
   },
+};
+
+/**
+ * Aviso cuando el servidor responde pero la base no. Se trata aparte porque
+ * no es ni "todo bien" ni "servidor caído": el servicio está en pie y aun así
+ * no se puede usar.
+ */
+const DATABASE_DOWN_NOTE = {
+  text: 'El servidor responde, pero sin base de datos la aplicación no puede funcionar.',
+  tone: 'border-rose-200 bg-rose-50/60',
+  icon: 'bg-rose-100 text-rose-600',
+};
+
+/**
+ * Qué se dice de la base de datos. Solo aplica con el servidor respondiendo:
+ * si no responde, no hay forma de consultarla y no se afirma nada.
+ */
+const DATABASE_NOTE: Partial<Record<DatabaseStatus, string>> = {
+  unavailable:
+    'En el plan gratuito las bases de datos caducan pasado un tiempo, así que lo más ' +
+    'probable es que haya expirado y tenga que crearse una nueva; también puede ' +
+    'tratarse de una caída temporal.',
 };
 
 interface Screen {
@@ -62,6 +84,13 @@ export default class InfoComponent {
     'https://www.linkedin.com/in/juan-jose-valbuena-camacho-848549278';
 
   readonly demoNote = DEMO_NOTE;
+  readonly databaseNote = DATABASE_NOTE;
+
+  /** Estado de la base, para explicar por qué la aplicación puede no responder. */
+  readonly database$: Observable<DatabaseStatus>;
+
+  /** Las dos señales juntas: la plantilla necesita decidir con ambas. */
+  readonly health$: Observable<{ status: ServerStatus; database: DatabaseStatus }>;
 
   readonly stack = [
     'Angular 17', 'TypeScript', 'Tailwind CSS',
@@ -117,6 +146,27 @@ export default class InfoComponent {
 
   constructor(private router: Router, private serverStatus: ServerStatusService) {
     this.status$ = this.serverStatus.status$;
+    this.database$ = this.serverStatus.database$;
+    this.health$ = combineLatest([this.status$, this.database$]).pipe(
+      map(([status, database]) => ({ status, database }))
+    );
+  }
+
+  /**
+   * El aviso combina las dos señales: un servidor en pie con la base caída no
+   * es un servicio disponible, y pintarlo en verde invitaría a entrar a una
+   * aplicación que va a fallar.
+   */
+  note(status: ServerStatus, database: DatabaseStatus) {
+    return this.databaseIsDown(status, database) ? DATABASE_DOWN_NOTE : DEMO_NOTE[status];
+  }
+
+  canEnter(status: ServerStatus, database: DatabaseStatus): boolean {
+    return status === 'online' && !this.databaseIsDown(status, database);
+  }
+
+  private databaseIsDown(status: ServerStatus, database: DatabaseStatus): boolean {
+    return status === 'online' && database === 'unavailable';
   }
 
   goToLogin() {

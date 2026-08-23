@@ -57,7 +57,7 @@
       <div class="mb-7">
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inicia sesión</h1>
         <p class="mt-1 text-sm text-slate-500">Ingresa tus credenciales para continuar</p>
-        <app-server-status class="mt-3 block"></app-server-status>
+        <app-server-status class="mt-3 block" [withDatabase]="true"></app-server-status>
       </div>
 
       <div
@@ -122,24 +122,39 @@
         <div
           *ngIf="showServerNotice"
           class="rounded-lg px-3 py-2.5 text-sm"
-          [ngClass]="serverStatus === 'offline' ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800'"
+          [ngClass]="(serverStatus === 'offline' || databaseUnavailable) ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800'"
         >
-          <p class="flex items-start gap-2 font-medium">
-            <i class="bi mt-0.5" [ngClass]="serverStatus === 'offline' ? 'bi-exclamation-triangle-fill' : 'bi-clock-history'"></i>
-            {{ serverStatus === 'offline' ? 'El servidor no responde' : 'El servidor se está iniciando' }}
-          </p>
-          <p class="mt-1 pl-6 leading-relaxed">
-            Está alojado en un plan gratuito que se suspende por inactividad. Ya se envió la señal
-            para despertarlo y el estado de arriba se actualiza solo en cuanto responda; suele
-            tardar cerca de un minuto.
-          </p>
+          <!-- Base caída: esperar no lo arregla, así que no se habla de arranque. -->
+          <ng-container *ngIf="databaseUnavailable; else serverNotice">
+            <p class="flex items-start gap-2 font-medium">
+              <i class="bi bi-database-exclamation mt-0.5"></i>
+              La base de datos no está disponible
+            </p>
+            <p class="mt-1 pl-6 leading-relaxed">
+              El servidor responde, pero no puede acceder a los datos, así que no es posible
+              iniciar sesión. No es cuestión de esperar: hace falta revisarlo.
+            </p>
+          </ng-container>
+
+          <ng-template #serverNotice>
+            <p class="flex items-start gap-2 font-medium">
+              <i class="bi mt-0.5" [ngClass]="serverStatus === 'offline' ? 'bi-exclamation-triangle-fill' : 'bi-clock-history'"></i>
+              {{ serverStatus === 'offline' ? 'El servidor no responde' : 'El servidor se está iniciando' }}
+            </p>
+            <p class="mt-1 pl-6 leading-relaxed">
+              Está alojado en un plan gratuito que se suspende por inactividad. Ya se envió la señal
+              para despertarlo y el estado de arriba se actualiza solo en cuanto responda; suele
+              tardar cerca de un minuto.
+            </p>
+          </ng-template>
+
           <button
             type="button"
             class="mt-2 ml-6 text-sm font-semibold underline underline-offset-2"
-            [ngClass]="serverStatus === 'offline' ? 'text-rose-900 hover:text-rose-950' : 'text-amber-900 hover:text-amber-950'"
+            [ngClass]="(serverStatus === 'offline' || databaseUnavailable) ? 'text-rose-900 hover:text-rose-950' : 'text-amber-900 hover:text-amber-950'"
             (click)="goToInfo()"
           >
-            Mientras tanto, conocé el proyecto
+            Mientras tanto, conoce el proyecto
           </button>
         </div>
 
@@ -160,7 +175,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block text-sm font-semibold text-brand-900">¿Eres reclutador?</span>
-          <span class="block text-xs text-brand-700">Conocé el proyecto sin iniciar sesión</span>
+          <span class="block text-xs text-brand-700">Conoce el proyecto sin iniciar sesión</span>
         </span>
         <i class="bi bi-arrow-right shrink-0 text-brand-600 transition group-hover:translate-x-0.5"></i>
       </button>

@@ -54,17 +54,18 @@
   <div class="mx-auto max-w-5xl px-6 py-12">
 
     <!-- Aviso sobre la demo, con el estado real del servidor -->
-    <div *ngIf="status$ | async as status" class="card mb-12 p-5" [ngClass]="demoNote[status].tone">
+    <div *ngIf="health$ | async as health" class="card mb-12 p-5"
+         [ngClass]="note(health.status, health.database).tone">
       <div class="flex items-start gap-4">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg"
-              [ngClass]="demoNote[status].icon">
+              [ngClass]="note(health.status, health.database).icon">
           <i class="bi bi-hdd-network"></i>
         </span>
 
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h2 class="font-semibold text-slate-800">Estado del servidor</h2>
-            <app-server-status></app-server-status>
+            <h2 class="font-semibold text-slate-800">Estado del servicio</h2>
+            <app-server-status [withDatabase]="true"></app-server-status>
           </div>
 
           <p class="mt-2 text-sm leading-relaxed text-slate-600">
@@ -74,10 +75,18 @@
           </p>
 
           <p class="mt-2 text-sm font-medium leading-relaxed text-slate-700">
-            {{ demoNote[status].text }}
+            {{ note(health.status, health.database).text }}
           </p>
 
-          <button *ngIf="status === 'online'" class="btn-primary btn-sm mt-4" (click)="goToLogin()">
+          <p *ngIf="databaseNote[health.database]" class="mt-2 text-sm leading-relaxed text-slate-600">
+            {{ databaseNote[health.database] }}
+          </p>
+
+          <button
+            *ngIf="canEnter(health.status, health.database)"
+            class="btn-primary btn-sm mt-4"
+            (click)="goToLogin()"
+          >
             <i class="bi bi-box-arrow-in-right"></i> Ingresar ahora
           </button>
         </div>
@@ -134,17 +143,17 @@
         </span>
 
         <h2 class="mt-4 text-2xl font-bold tracking-tight text-white">
-          ¿Querés verlo más de cerca?
+          ¿Quieres verlo más de cerca?
         </h2>
         <p class="mt-3 leading-relaxed text-slate-300">
-          Escribime y lo coordinamos: puedo facilitarte una cuenta para que recorras la aplicación a
+          Escríbeme y lo coordinamos: puedo facilitarte una cuenta para que recorras la aplicación a
           tu ritmo, o agendamos una reunión y la revisamos juntos —que además es la alternativa si en
           ese momento el servidor no responde.
         </p>
 
         <div class="mt-7 flex flex-wrap gap-3">
           <a [href]="contactUrl" target="_blank" rel="noopener" class="btn bg-white text-slate-900 hover:bg-slate-100">
-            <i class="bi bi-linkedin"></i> Escribime por LinkedIn
+            <i class="bi bi-linkedin"></i> Escríbeme por LinkedIn
           </a>
           <button class="btn border border-white/20 bg-white/10 text-white hover:bg-white/20" (click)="goToLogin()">
             <i class="bi bi-box-arrow-in-right"></i> Ingresar a la aplicación

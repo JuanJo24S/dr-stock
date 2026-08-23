@@ -11,6 +11,19 @@ import { environment } from '../../environments/environment';
  */
 export type ServerStatus = 'checking' | 'online' | 'waking' | 'offline';
 
+/**
+ * Estado de la base de datos, informado por la API. `unknown` es cuando el
+ * servidor no responde: desde el cliente no hay forma de saber si la base
+ * sigue viva, y suponerlo sería inventar.
+ */
+export type DatabaseStatus = 'checking' | 'connected' | 'unavailable' | 'unknown';
+
+/** Respuesta de la API, tanto por HTTP como por WebSocket. */
+interface HealthPayload {
+  status?: string;
+  database?: string;
+}
+
 /** Sin señal durante este tiempo, la conexión se da por muerta. */
 const HEARTBEAT_TIMEOUT_MS = 60_000;
 
@@ -32,9 +45,13 @@ const KEEP_ALIVE_MS = 4 * 60_000;
 export class ServerStatusService {
 
   private readonly status = new BehaviorSubject<ServerStatus>('checking');
+  private readonly database = new BehaviorSubject<DatabaseStatus>('checking');
 
   /** Estado observable del backend. Emite el valor actual al suscribirse. */
   readonly status$: Observable<ServerStatus> = this.status.asObservable();
+
+  /** Estado observable de la base de datos. */
+  readonly database$: Observable<DatabaseStatus> = this.database.asObservable();
 
   private socket: WebSocket | null = null;
   private retryAttempt = 0;
@@ -50,6 +67,10 @@ export class ServerStatusService {
 
   get current(): ServerStatus {
     return this.status.value;
+  }
+
+  get currentDatabase(): DatabaseStatus {
+    return this.database.value;
   }
 
   /**
@@ -106,8 +127,8 @@ export class ServerStatusService {
    * y, sobre todo, despierta al servidor suspendido.
    */
   private ping(): void {
-    this.http.get(`${environment.apiUrl}/health`).subscribe({
-      next: () => this.markOnline(),
+    this.http.get<HealthPayload>(`${environment.apiUrl}/health`).subscribe({
+      next: (payload) => this.markOnline(payload),
       error: () => this.markUnreachable(),
     });
   }
@@ -130,13 +151,13 @@ export class ServerStatusService {
 
     socket.onopen = () => {
       this.retryAttempt = 0;
-      this.markOnline();
       this.armWatchdog();
     };
 
-    // Cada latido del servidor renueva el plazo del watchdog.
-    socket.onmessage = () => {
-      this.markOnline();
+    // Cada latido del servidor renueva el plazo del watchdog y trae consigo el
+    // estado de la base, que puede cambiar sin que la conexión se caiga.
+    socket.onmessage = (event) => {
+      this.markOnline(this.parse(event.data));
       this.armWatchdog();
     };
 
@@ -175,9 +196,26 @@ export class ServerStatusService {
     }, delay);
   }
 
-  private markOnline(): void {
+  private markOnline(payload?: HealthPayload): void {
     this.unreachableSince = null;
     this.setStatus('online');
+
+    // Si la API respondió pero no informó el estado de la base, no se afirma
+    // nada: es preferible "desconocido" a un "conectada" sin respaldo.
+    this.database.next(payload?.database === 'connected' ? 'connected'
+      : payload?.database === 'unavailable' ? 'unavailable'
+      : 'unknown');
+  }
+
+  /** El servidor manda JSON; un mensaje ilegible se trata como sin datos. */
+  private parse(data: unknown): HealthPayload | undefined {
+    if (typeof data !== 'string') { return undefined; }
+
+    try {
+      return JSON.parse(data) as HealthPayload;
+    } catch {
+      return undefined;
+    }
   }
 
   private markUnreachable(): void {
@@ -190,6 +228,9 @@ export class ServerStatusService {
 
     const waitedTooLong = Date.now() - this.unreachableSince > WAKING_GRACE_MS;
     this.setStatus(waitedTooLong ? 'offline' : 'waking');
+
+    // Sin servidor no hay forma de consultar la base.
+    this.database.next('unknown');
   }
 
   private setStatus(next: ServerStatus): void {
