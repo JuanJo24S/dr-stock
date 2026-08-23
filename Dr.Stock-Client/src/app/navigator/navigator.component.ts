@@ -5,11 +5,12 @@ import { AuthService } from '../service/auth.service';
 import { CommonModule } from '@angular/common';
 import { SharedService } from '../service/shared.service';
 import { ServerStatusComponent } from '../shared/server-status/server-status.component';
+import { ChangePasswordComponent } from '../shared/change-password/change-password.component';
 
 @Component({
   selector: 'app-navigator',
   standalone: true,
-  imports: [CommonModule, ServerStatusComponent],
+  imports: [CommonModule, ServerStatusComponent, ChangePasswordComponent],
   templateUrl: './navigator.component.html',
   styleUrls: ['./navigator.component.css']
 })
@@ -26,6 +27,9 @@ export default class NavigatorComponent implements OnInit {
 
   // Sección activa dentro del panel de administración.
   adminSection: 'users' | 'business' = 'users';
+
+  /** Cambio de la propia contraseña. Disponible para cualquier rol. */
+  showChangePassword = false;
 
   constructor(private router: Router, private authService: AuthService, private sharedService: SharedService) {}
 
@@ -81,6 +85,14 @@ export default class NavigatorComponent implements OnInit {
       : null;
 
     this.router.navigate([previous || '/home-inventory']);
+  }
+
+  openChangePassword() {
+    this.showChangePassword = true;
+  }
+
+  closeChangePassword() {
+    this.showChangePassword = false;
   }
 
   logOut() {

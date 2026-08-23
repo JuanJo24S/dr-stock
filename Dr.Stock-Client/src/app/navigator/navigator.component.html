@@ -42,17 +42,22 @@
 
     <!-- Perfil de usuario -->
     <div class="flex shrink-0 items-center gap-2">
-      <app-server-status variant="navbar"></app-server-status>
+      <app-server-status variant="navbar" [withDatabase]="true"></app-server-status>
 
-      <div class="hidden items-center gap-2.5 rounded-lg bg-white/10 py-1.5 pl-2.5 pr-3 sm:flex">
+      <button
+        class="hidden items-center gap-2.5 rounded-lg bg-white/10 py-1.5 pl-2.5 pr-3 transition hover:bg-white/20 sm:flex"
+        title="Cambiar mi contraseña"
+        (click)="openChangePassword()"
+      >
         <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white/20 text-sm text-white">
           <i class="bi bi-person-fill"></i>
         </span>
-        <div class="flex flex-col leading-none">
+        <div class="flex flex-col items-start leading-none">
           <span class="text-sm font-semibold text-white">{{ userName }}</span>
           <span class="mt-0.5 text-[11px] text-brand-100">{{ role }}</span>
         </div>
-      </div>
+        <i class="bi bi-shield-lock ml-1 text-white/60"></i>
+      </button>
 
       <button
         *ngIf="isAdmin && !onAdminRoute"
@@ -61,6 +66,14 @@
         (click)="goToAdminControl()"
       >
         <i class="bi bi-gear-fill"></i>
+      </button>
+
+      <button
+        class="nav-link btn-icon sm:hidden"
+        title="Cambiar mi contraseña"
+        (click)="openChangePassword()"
+      >
+        <i class="bi bi-shield-lock"></i>
       </button>
 
       <button
@@ -74,3 +87,9 @@
     </div>
   </div>
 </nav>
+
+<!-- Diferido: el modal arrastra FormsModule, que no tiene por qué pesar en la
+     carga inicial de una pantalla donde ni siquiera se ve. -->
+@defer (when showChangePassword) {
+  <app-change-password *ngIf="showChangePassword" (closed)="closeChangePassword()"></app-change-password>
+}

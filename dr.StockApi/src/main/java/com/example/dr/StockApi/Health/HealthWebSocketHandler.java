@@ -30,10 +30,16 @@ public class HealthWebSocketHandler extends TextWebSocketHandler {
     /** Sesiones abiertas. Se usa un Set concurrente porque el latido corre en otro hilo. */
     private final Set<WebSocketSession> sessions = ConcurrentHashMap.newKeySet();
 
+    private final DatabaseHealth databaseHealth;
+
+    public HealthWebSocketHandler(DatabaseHealth databaseHealth) {
+        this.databaseHealth = databaseHealth;
+    }
+
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         sessions.add(session);
-        send(session, "online");
+        send(session, databaseHealth.status());
     }
 
     @Override
@@ -53,15 +59,20 @@ public class HealthWebSocketHandler extends TextWebSocketHandler {
     @Scheduled(fixedRate = 25_000)
     public void heartbeat() {
         sessions.removeIf(session -> !session.isOpen());
-        sessions.forEach(session -> send(session, "online"));
+        if (sessions.isEmpty()) { return; }
+
+        // Se consulta una sola vez por latido, no una vez por sesión.
+        String database = databaseHealth.status();
+        sessions.forEach(session -> send(session, database));
     }
 
-    private void send(WebSocketSession session, String status) {
+    private void send(WebSocketSession session, String database) {
         if (!session.isOpen()) { return; }
 
         try {
             String payload = String.format(
-                    "{\"status\":\"%s\",\"timestamp\":\"%s\"}", status, Instant.now());
+                    "{\"status\":\"online\",\"database\":\"%s\",\"timestamp\":\"%s\"}",
+                    database, Instant.now());
             // synchronized: WebSocketSession no admite escrituras concurrentes y
             // el latido puede coincidir con la respuesta a una conexión nueva.
             synchronized (session) {

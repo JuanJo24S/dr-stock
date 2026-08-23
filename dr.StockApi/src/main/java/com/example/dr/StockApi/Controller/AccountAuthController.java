@@ -8,6 +8,7 @@ import com.example.dr.StockApi.Service.AccountService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
@@ -48,6 +49,19 @@ public class AccountAuthController {
     @PutMapping("/changePassword/{id}")
     public MessageResponse changePassword(@PathVariable Integer id, @RequestBody ChangePasswordRequest form) {
         accountAuthService.changePassword(id, form.password());
+        return new MessageResponse("Password changed successfully");
+    }
+
+    /**
+     * Cambio de la propia contraseña, disponible para cualquier rol. No recibe
+     * id: la cuenta se toma del token, de modo que nadie pueda cambiar la de
+     * otra persona.
+     */
+    @PutMapping("/changeMyPassword")
+    public MessageResponse changeMyPassword(Authentication authentication,
+                                            @RequestBody ChangeOwnPasswordRequest form) {
+        accountAuthService.changeOwnPassword(
+                authentication.getName(), form.currentPassword(), form.newPassword());
         return new MessageResponse("Password changed successfully");
     }
 

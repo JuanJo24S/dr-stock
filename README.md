@@ -154,7 +154,8 @@ Todos los endpoints requieren `Authorization: Bearer <token>` salvo el login.
 | WS | `/ws/health` | público | Estado del servicio en tiempo real |
 | POST | `/api/auth/logIn` | público | Iniciar sesión |
 | POST | `/api/auth/create` | Admin | Crear usuario |
-| PUT | `/api/auth/changePassword/{id}` | Admin | Cambiar contraseña |
+| PUT | `/api/auth/changePassword/{id}` | Admin | Cambiar la contraseña de un usuario |
+| PUT | `/api/auth/changeMyPassword` | autenticado | Cambiar la propia contraseña |
 | GET | `/api/account` | autenticado | Listar usuarios |
 | GET | `/api/account/getUser/{id}` | autenticado | Consultar usuario |
 | PUT | `/api/account/update/{id}` | Admin | Editar usuario |
@@ -195,7 +196,10 @@ docker compose up -d --build
 Levanta tres servicios: PostgreSQL (con datos de ejemplo), el backend en
 `localhost:8080` y el frontend en `localhost:4200`.
 
-Credenciales iniciales: **`admin` / `admin123`** — conviene cambiarlas al entrar.
+Credenciales iniciales: **`admin` / `admin123`**. Están en el repositorio y en
+estas mismas líneas, así que lo primero al entrar es cambiarlas desde el chip de
+usuario de la barra superior; la contraseña propia se cambia desde ahí, con
+cualquier rol, y exige la actual.
 
 ```bash
 docker compose logs -f backend     # ver logs
@@ -205,8 +209,8 @@ docker compose down                # detener (con -v borra también los datos)
 ### Tests
 
 ```bash
-cd dr.StockApi     && ./mvnw test                                          # 21 tests
-cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 8 tests
+cd dr.StockApi     && ./mvnw test                                          # 34 tests
+cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 20 tests
 ```
 
 ## Migraciones
@@ -237,8 +241,17 @@ El backend publica su estado en dos formas:
   conexión se corta o deja de llegar el latido, el cliente lo marca como caído
   y reintenta con espera creciente.
 
-La barra de navegación y la pantalla de login muestran ese estado, de modo que
-un servidor dormido se distingue de unas credenciales equivocadas.
+Ambos informan también el estado de la **base de datos**, y por separado: que el
+proceso responda no significa que la aplicación sirva. Sin base, todas las
+pantallas fallan, y anunciar "en línea" en ese caso sería engañoso.
+
+```json
+{ "status": "online", "database": "connected", "timestamp": "…" }
+```
+
+La barra de navegación, la pantalla de login y la página pública muestran ese
+estado, de modo que un servidor dormido, una base caída y unas credenciales
+equivocadas se distinguen entre sí.
 
 ## Configuración
 
@@ -252,6 +265,7 @@ falta modificar código para desplegar.
 | `JWT_EXPIRATION_MS` | `86400000` | Vigencia del token (24 h) |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Dominios autorizados, separados por coma |
 | `DDL_AUTO` | `validate` | Estrategia de esquema de Hibernate. Con Flyway al mando basta con verificar |
+| `DB_CONNECTION_TIMEOUT_MS` | `5000` | Espera máxima por una conexión del pool. Acotarla evita que la comprobación de estado se cuelgue cuando la base no responde |
 | `FLYWAY_ENABLED` | `true` | Ejecuta las migraciones al arrancar |
 | `SHOW_SQL` | `false` | Log del SQL generado |
 | `PORT` | `8080` | Puerto de escucha |

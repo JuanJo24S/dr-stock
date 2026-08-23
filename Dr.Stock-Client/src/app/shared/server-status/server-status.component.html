@@ -1,9 +1,18 @@
-<ng-container *ngIf="status$ | async as status">
-  <div class="flex items-center gap-2">
+<div class="flex flex-wrap items-center gap-2">
+  <ng-container *ngIf="status$ | async as status">
     <span [ngClass]="badgeClass(status)" [title]="title(status)">
       <i class="bi" [ngClass]="icon(status)"></i>
       <span [class.hidden]="variant === 'navbar'" class="sm:inline">{{ label(status) }}</span>
     </span>
+
+    <ng-container *ngIf="database$ | async as database">
+      <ng-container *ngIf="showDatabase(database)">
+        <span [ngClass]="databaseBadgeClass(database)" [title]="databaseTitle(database)">
+          <i class="bi" [ngClass]="databaseIcon(database)"></i>
+          <span [class.hidden]="variant === 'navbar'" class="sm:inline">{{ databaseLabel(database) }}</span>
+        </span>
+      </ng-container>
+    </ng-container>
 
     <button
       *ngIf="variant === 'default' && status === 'offline'"
@@ -13,5 +22,5 @@
     >
       Reintentar
     </button>
-  </div>
-</ng-container>
+  </ng-container>
+</div>

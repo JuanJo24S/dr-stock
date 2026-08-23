@@ -1,6 +1,7 @@
 package com.example.dr.StockApi.Controller;
 
 import com.example.dr.StockApi.Controller.dto.HealthResponse;
+import com.example.dr.StockApi.Health.DatabaseHealth;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,8 +19,14 @@ import java.time.Instant;
 @RestController
 public class HealthController {
 
+    private final DatabaseHealth databaseHealth;
+
+    public HealthController(DatabaseHealth databaseHealth) {
+        this.databaseHealth = databaseHealth;
+    }
+
     @GetMapping
     public HealthResponse health() {
-        return new HealthResponse("online", Instant.now());
+        return new HealthResponse("online", databaseHealth.status(), Instant.now());
     }
 }

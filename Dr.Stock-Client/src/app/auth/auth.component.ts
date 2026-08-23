@@ -6,7 +6,7 @@ import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { ServerStatus, ServerStatusService } from '../service/server-status.service';
+import { DatabaseStatus, ServerStatus, ServerStatusService } from '../service/server-status.service';
 import { ServerStatusComponent } from '../shared/server-status/server-status.component';
 
 @Component({
@@ -41,7 +41,11 @@ export default class AuthComponent implements OnInit, OnDestroy {
   /** Estado del backend, publicado por el WebSocket de salud. */
   serverStatus: ServerStatus = 'checking';
 
+  /** Estado de la base. Sin ella no se puede autenticar a nadie. */
+  databaseStatus: DatabaseStatus = 'checking';
+
   private statusSubscription?: Subscription;
+  private databaseSubscription?: Subscription;
 
   constructor(
     private authService: AuthService,
@@ -59,15 +63,32 @@ export default class AuthComponent implements OnInit, OnDestroy {
       // Si el servidor volvió, el aviso de "no responde" ya no aplica.
       if (status === 'online') { this.serverUnreachable = false; }
     });
+
+    this.databaseSubscription = this.serverStatusService.database$.subscribe((database) => {
+      this.databaseStatus = database;
+    });
   }
 
   ngOnDestroy(): void {
     this.statusSubscription?.unsubscribe();
+    this.databaseSubscription?.unsubscribe();
   }
 
   /** El aviso se muestra tanto si falló el login como si el monitor lo detectó antes. */
   get showServerNotice(): boolean {
-    return this.serverUnreachable || this.serverStatus === 'waking' || this.serverStatus === 'offline';
+    return this.serverUnreachable
+      || this.databaseUnavailable
+      || this.serverStatus === 'waking'
+      || this.serverStatus === 'offline';
+  }
+
+  /**
+   * El servidor atiende pero la base no responde. Es distinto de un servidor
+   * dormido: esperar no lo resuelve, y decir "se está iniciando" haría que el
+   * usuario reintentara en vano.
+   */
+  get databaseUnavailable(): boolean {
+    return this.serverStatus === 'online' && this.databaseStatus === 'unavailable';
   }
 
   login() {

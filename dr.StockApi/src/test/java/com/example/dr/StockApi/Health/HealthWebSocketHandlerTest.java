@@ -2,6 +2,7 @@ package com.example.dr.StockApi.Health;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketMessage;
@@ -21,10 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class HealthWebSocketHandlerTest {
 
     private HealthWebSocketHandler handler;
+    private DatabaseHealth databaseHealth;
 
     @BeforeEach
     void setUp() {
-        handler = new HealthWebSocketHandler();
+        databaseHealth = Mockito.mock(DatabaseHealth.class);
+        Mockito.when(databaseHealth.status()).thenReturn("connected");
+        handler = new HealthWebSocketHandler(databaseHealth);
     }
 
     @Test
@@ -35,6 +39,7 @@ class HealthWebSocketHandlerTest {
 
         assertEquals(1, session.sent.size());
         assertTrue(session.sent.get(0).contains("\"status\":\"online\""));
+        assertTrue(session.sent.get(0).contains("\"database\":\"connected\""));
         assertEquals(1, handler.activeSessions());
     }
 
@@ -57,6 +62,18 @@ class HealthWebSocketHandlerTest {
         handler.heartbeat();
 
         assertEquals(0, handler.activeSessions());
+    }
+
+    /** El estado de la base viaja en cada latido: puede cambiar con el socket abierto. */
+    @Test
+    void heartbeatReportsTheCurrentDatabaseStatus() {
+        FakeSession session = new FakeSession();
+        handler.afterConnectionEstablished(session);
+        Mockito.when(databaseHealth.status()).thenReturn("unavailable");
+
+        handler.heartbeat();
+
+        assertTrue(session.sent.get(1).contains("\"database\":\"unavailable\""));
     }
 
     @Test

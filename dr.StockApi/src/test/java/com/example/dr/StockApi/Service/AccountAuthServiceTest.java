@@ -64,17 +64,85 @@ class AccountAuthServiceTest {
 
     @Test
     void changePasswordEncodesAndSaves() {
+        Account existing = account("oldHash");
+
+        when(accountRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(passwordEncoder.encode("newPassword")).thenReturn("newHash");
+        when(accountRepository.save(any(Account.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Account result = accountAuthService.changePassword(1, "newPassword");
+
+        assertEquals("newHash", result.getPassword());
+    }
+
+    @Test
+    void changePasswordRejectsShortPasswords() {
+        when(accountRepository.findById(1)).thenReturn(Optional.of(account("oldHash")));
+
+        assertThrows(IllegalArgumentException.class, () -> accountAuthService.changePassword(1, "corta"));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    // ---------- Cambio de la propia contraseña ----------
+
+    @Test
+    void changeOwnPasswordEncodesAndSaves() {
+        Account existing = account("oldHash");
+
+        when(accountRepository.findByUserName("admin")).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("actual12", "oldHash")).thenReturn(true);
+        when(passwordEncoder.matches("nueva123", "oldHash")).thenReturn(false);
+        when(passwordEncoder.encode("nueva123")).thenReturn("newHash");
+        when(accountRepository.save(any(Account.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Account result = accountAuthService.changeOwnPassword("admin", "actual12", "nueva123");
+
+        assertEquals("newHash", result.getPassword());
+    }
+
+    @Test
+    void changeOwnPasswordRejectsWrongCurrentPassword() {
+        when(accountRepository.findByUserName("admin")).thenReturn(Optional.of(account("oldHash")));
+        when(passwordEncoder.matches("equivocada", "oldHash")).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> accountAuthService.changeOwnPassword("admin", "equivocada", "nueva123"));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    @Test
+    void changeOwnPasswordRejectsShortNewPassword() {
+        when(accountRepository.findByUserName("admin")).thenReturn(Optional.of(account("oldHash")));
+        when(passwordEncoder.matches("actual12", "oldHash")).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> accountAuthService.changeOwnPassword("admin", "actual12", "corta"));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    @Test
+    void changeOwnPasswordRejectsReusingTheSamePassword() {
+        when(accountRepository.findByUserName("admin")).thenReturn(Optional.of(account("oldHash")));
+        when(passwordEncoder.matches("actual12", "oldHash")).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> accountAuthService.changeOwnPassword("admin", "actual12", "actual12"));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    @Test
+    void changeOwnPasswordThrowsWhenAccountDoesNotExist() {
+        when(accountRepository.findByUserName("fantasma")).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class,
+                () -> accountAuthService.changeOwnPassword("fantasma", "actual12", "nueva123"));
+    }
+
+    private Account account(String passwordHash) {
         Account existing = new Account();
         existing.setUserName("admin");
         existing.setRole("Admin");
-        existing.setPassword("oldHash");
-
-        when(accountRepository.findById(1)).thenReturn(Optional.of(existing));
-        when(passwordEncoder.encode("newPass")).thenReturn("newHash");
-        when(accountRepository.save(any(Account.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        Account result = accountAuthService.changePassword(1, "newPass");
-
-        assertEquals("newHash", result.getPassword());
+        existing.setPassword(passwordHash);
+        return existing;
     }
 }
