@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import NavigatorComponent from './navigator/navigator.component';
 import { CommonModule } from '@angular/common';
+import { ServerStatusService } from './service/server-status.service';
 
 @Component({
   selector: 'app-root',
@@ -20,9 +21,15 @@ export class AppComponent implements OnInit {
    */
   isNavVisible = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private serverStatus: ServerStatusService) {}
 
   ngOnInit(): void {
+    // Primer contacto con el backend apenas carga la aplicación. Sirve para
+    // despertarlo: en el plan gratuito se suspende por inactividad y tarda
+    // cerca de un minuto en volver, así que conviene empezar ya y no cuando
+    // el usuario pulse "Entrar".
+    this.serverStatus.start();
+
     // Estado inicial según la URL con la que se cargó la aplicación.
     this.updateNavVisibility(this.router.url);
 

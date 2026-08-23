@@ -1,19 +1,22 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { User } from '../model/user.interface';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from '../service/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { ServerStatus, ServerStatusService } from '../service/server-status.service';
+import { ServerStatusComponent } from '../shared/server-status/server-status.component';
 
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, ServerStatusComponent],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css',
 })
-export default class AuthComponent implements OnInit {
+export default class AuthComponent implements OnInit, OnDestroy {
 
   userName: string = '';
   password: string = '';
@@ -35,14 +38,36 @@ export default class AuthComponent implements OnInit {
   /** Alterna la visibilidad del campo de contraseña. */
   showPassword = false;
 
+  /** Estado del backend, publicado por el WebSocket de salud. */
+  serverStatus: ServerStatus = 'checking';
+
+  private statusSubscription?: Subscription;
+
   constructor(
     private authService: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private serverStatusService: ServerStatusService
   ) {}
 
   ngOnInit(): void {
     this.sessionExpired = this.route.snapshot.queryParamMap.get('expired') === 'true';
+
+    this.statusSubscription = this.serverStatusService.status$.subscribe((status) => {
+      this.serverStatus = status;
+
+      // Si el servidor volvió, el aviso de "no responde" ya no aplica.
+      if (status === 'online') { this.serverUnreachable = false; }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.statusSubscription?.unsubscribe();
+  }
+
+  /** El aviso se muestra tanto si falló el login como si el monitor lo detectó antes. */
+  get showServerNotice(): boolean {
+    return this.serverUnreachable || this.serverStatus === 'waking' || this.serverStatus === 'offline';
   }
 
   login() {

@@ -4,11 +4,12 @@ import { filter } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { CommonModule } from '@angular/common';
 import { SharedService } from '../service/shared.service';
+import { ServerStatusComponent } from '../shared/server-status/server-status.component';
 
 @Component({
   selector: 'app-navigator',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ServerStatusComponent],
   templateUrl: './navigator.component.html',
   styleUrls: ['./navigator.component.css']
 })

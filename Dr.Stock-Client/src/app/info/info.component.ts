@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { ServerStatusComponent } from '../shared/server-status/server-status.component';
 
 interface Screen {
   title: string;
@@ -12,7 +13,7 @@ interface Screen {
 @Component({
   selector: 'app-info',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ServerStatusComponent],
   templateUrl: './info.component.html',
   styleUrl: './info.component.css',
 })

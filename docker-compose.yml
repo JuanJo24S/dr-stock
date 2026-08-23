@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: dr-stock-db
     restart: unless-stopped
     environment:
@@ -10,8 +10,10 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - db_data:/var/lib/postgresql/data
-      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+      # A partir de PostgreSQL 18 la imagen guarda los datos en subdirectorios
+      # por version dentro de /var/lib/postgresql, asi que el volumen se monta
+      # un nivel mas arriba que en las versiones anteriores.
+      - db_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dr_stock} -d ${POSTGRES_DB:-dr_stock}"]
       interval: 5s
@@ -34,7 +36,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-before-deploying-to-prod-0123456789}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
-      DDL_AUTO: ${DDL_AUTO:-update}
+      # El esquema lo gobierna Flyway; Hibernate solo verifica que coincida.
+      DDL_AUTO: ${DDL_AUTO:-validate}
       # En local conviene ver el SQL; en produccion se deja en false.
       SHOW_SQL: ${SHOW_SQL:-true}
     ports:

@@ -8,6 +8,9 @@
         <span class="text-lg font-bold tracking-tight text-slate-900">Dr.Stock</span>
       </div>
       <div class="flex items-center gap-2">
+        <!-- El visitante suele llegar aquí porque el servidor estaba dormido:
+             conviene que vea desde acá cuándo vuelve. -->
+        <app-server-status class="hidden md:block"></app-server-status>
         <a [href]="contactUrl" target="_blank" rel="noopener" class="btn-secondary btn-sm hidden sm:inline-flex">
           <i class="bi bi-key"></i> Solicitar acceso
         </a>

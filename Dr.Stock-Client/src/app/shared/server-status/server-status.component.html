@@ -1,0 +1,17 @@
+<ng-container *ngIf="status$ | async as status">
+  <div class="flex items-center gap-2">
+    <span [ngClass]="badgeClass(status)" [title]="title(status)">
+      <i class="bi" [ngClass]="icon(status)"></i>
+      <span [class.hidden]="variant === 'navbar'" class="sm:inline">{{ label(status) }}</span>
+    </span>
+
+    <button
+      *ngIf="variant === 'default' && status === 'offline'"
+      type="button"
+      class="text-xs font-semibold text-slate-500 underline underline-offset-2 transition hover:text-slate-700"
+      (click)="retry()"
+    >
+      Reintentar
+    </button>
+  </div>
+</ng-container>

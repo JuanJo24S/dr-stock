@@ -150,6 +150,8 @@ Todos los endpoints requieren `Authorization: Bearer <token>` salvo el login.
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
+| GET | `/api/health` | público | Estado del servicio |
+| WS | `/ws/health` | público | Estado del servicio en tiempo real |
 | POST | `/api/auth/logIn` | público | Iniciar sesión |
 | POST | `/api/auth/create` | Admin | Crear usuario |
 | PUT | `/api/auth/changePassword/{id}` | Admin | Cambiar contraseña |
@@ -203,9 +205,40 @@ docker compose down                # detener (con -v borra también los datos)
 ### Tests
 
 ```bash
-cd dr.StockApi     && ./mvnw test                                          # 15 tests
+cd dr.StockApi     && ./mvnw test                                          # 21 tests
 cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 8 tests
 ```
+
+## Migraciones
+
+El esquema y los datos base viven en `dr.StockApi/src/main/resources/db/migration`
+y los aplica Flyway al arrancar, en cualquier entorno:
+
+| Migración | Contenido |
+|---|---|
+| `V1__initial_schema.sql` | Tablas del modelo |
+| `V2__seed_data.sql` | Cuenta `admin`, negocio de ejemplo y catálogo de muestra |
+
+`V2` comprueba antes de insertar, así que aplicarla sobre una base que ya tiene
+datos no duplica nada. Los datos del negocio son de ejemplo a propósito: se
+editan desde **Administración → Empresa** y encabezan cada recibo.
+
+Sobre una base que ya existía (creada antes de incorporar Flyway) se aplica la
+línea base automáticamente y no se toca el esquema.
+
+## Estado del servicio
+
+El backend publica su estado en dos formas:
+
+- `GET /api/health`, que el frontend llama apenas carga. En planes gratuitos el
+  servicio se suspende por inactividad, y esa primera llamada lo despierta
+  mientras el usuario todavía está leyendo la pantalla de login.
+- `WS /ws/health`, que mantiene el estado al día con un latido cada 25 s. Si la
+  conexión se corta o deja de llegar el latido, el cliente lo marca como caído
+  y reintenta con espera creciente.
+
+La barra de navegación y la pantalla de login muestran ese estado, de modo que
+un servidor dormido se distingue de unas credenciales equivocadas.
 
 ## Configuración
 
@@ -218,7 +251,8 @@ falta modificar código para desplegar.
 | `JWT_SECRET` | secreto de desarrollo | Clave de firma. **Mínimo 32 caracteres**; en producción debe definirse uno propio |
 | `JWT_EXPIRATION_MS` | `86400000` | Vigencia del token (24 h) |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Dominios autorizados, separados por coma |
-| `DDL_AUTO` | `update` | Estrategia de esquema de Hibernate |
+| `DDL_AUTO` | `validate` | Estrategia de esquema de Hibernate. Con Flyway al mando basta con verificar |
+| `FLYWAY_ENABLED` | `true` | Ejecuta las migraciones al arrancar |
 | `SHOW_SQL` | `false` | Log del SQL generado |
 | `PORT` | `8080` | Puerto de escucha |
 
@@ -239,7 +273,10 @@ Dr.Stock/
 │       ├── Repository/          # Acceso a datos (JPA)
 │       ├── Entity/              # Modelo
 │       ├── Security/            # JWT, filtro, CORS y reglas de acceso
+│       ├── Health/              # Estado del servicio (REST + WebSocket)
 │       └── Exception/           # Manejo centralizado de errores
+│   └── src/main/resources/
+│       └── db/migration/        # Migraciones Flyway (esquema y datos base)
 ├── Dr.Stock-Client/             # Frontend (Angular)
 │   └── src/app/
 │       ├── auth/                # Login
@@ -249,10 +286,11 @@ Dr.Stock/
 │       ├── admin-controll/      # Gestión de usuarios
 │       ├── business-settings/   # Datos del negocio
 │       ├── navigator/           # Barra de navegación
+│       ├── info/                # Presentación pública del proyecto
+│       ├── shared/              # Componentes reutilizables
 │       └── service/             # Servicios HTTP, guard e interceptor
 ├── images/                      # Capturas del README
-├── docker-compose.yml
-└── init_db.sql                  # Esquema y datos de ejemplo
+└── docker-compose.yml
 ```
 
 Los estilos están centralizados en `src/styles.css`: botones, formularios,

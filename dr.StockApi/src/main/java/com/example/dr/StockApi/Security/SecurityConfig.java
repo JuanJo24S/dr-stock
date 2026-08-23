@@ -29,6 +29,9 @@ public class SecurityConfig {
                 .cors(withDefaults -> {})
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Públicos: el cliente los consulta antes de autenticarse,
+                        // para saber si la API responde y para ir despertándola.
+                        .requestMatchers("/api/health", "/ws/health").permitAll()
                         .requestMatchers("/api/auth/logIn").permitAll()
                         .requestMatchers("/api/auth/create").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/changePassword/**").hasRole("ADMIN")

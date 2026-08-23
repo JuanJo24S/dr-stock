@@ -219,6 +219,10 @@
   .badge-brand {
     @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-600/20;
   }
+  /* Para superficies oscuras (barra de navegación): el color lo aporta el ícono. */
+  .badge-on-dark {
+    @apply badge bg-white/10 text-white ring-1 ring-inset ring-white/20;
+  }
 
   /* ---------- Modales ---------- */
   .modal-overlay {
