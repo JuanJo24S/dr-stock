@@ -31,9 +31,11 @@ public class HealthWebSocketHandler extends TextWebSocketHandler {
     private final Set<WebSocketSession> sessions = ConcurrentHashMap.newKeySet();
 
     private final DatabaseHealth databaseHealth;
+    private final ServiceUptime serviceUptime;
 
-    public HealthWebSocketHandler(DatabaseHealth databaseHealth) {
+    public HealthWebSocketHandler(DatabaseHealth databaseHealth, ServiceUptime serviceUptime) {
         this.databaseHealth = databaseHealth;
+        this.serviceUptime = serviceUptime;
     }
 
     @Override
@@ -71,8 +73,8 @@ public class HealthWebSocketHandler extends TextWebSocketHandler {
 
         try {
             String payload = String.format(
-                    "{\"status\":\"online\",\"database\":\"%s\",\"timestamp\":\"%s\"}",
-                    database, Instant.now());
+                    "{\"status\":\"online\",\"database\":\"%s\",\"uptimeMs\":%d,\"timestamp\":\"%s\"}",
+                    database, serviceUptime.millis(), Instant.now());
             // synchronized: WebSocketSession no admite escrituras concurrentes y
             // el latido puede coincidir con la respuesta a una conexión nueva.
             synchronized (session) {

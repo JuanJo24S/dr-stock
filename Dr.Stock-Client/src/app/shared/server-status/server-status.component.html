@@ -2,7 +2,12 @@
   <ng-container *ngIf="status$ | async as status">
     <span [ngClass]="badgeClass(status)" [title]="title(status)">
       <i class="bi" [ngClass]="icon(status)"></i>
-      <span [class.hidden]="variant === 'navbar'" class="sm:inline">{{ label(status) }}</span>
+      <span [class.hidden]="variant === 'navbar'" class="sm:inline">
+        {{ label(status) }}
+        <ng-container *ngIf="uptimeLabel(status, uptime$ | async) as uptime">
+          · {{ uptime }}
+        </ng-container>
+      </span>
     </span>
 
     <ng-container *ngIf="database$ | async as database">

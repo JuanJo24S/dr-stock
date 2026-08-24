@@ -209,8 +209,8 @@ docker compose down                # detener (con -v borra también los datos)
 ### Tests
 
 ```bash
-cd dr.StockApi     && ./mvnw test                                          # 34 tests
-cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 20 tests
+cd dr.StockApi     && ./mvnw test                                          # 37 tests
+cd Dr.Stock-Client && npx ng test --watch=false --browsers=ChromeHeadless   # 33 tests
 ```
 
 ## Migraciones
@@ -246,8 +246,14 @@ proceso responda no significa que la aplicación sirva. Sin base, todas las
 pantallas fallan, y anunciar "en línea" en ese caso sería engañoso.
 
 ```json
-{ "status": "online", "database": "connected", "timestamp": "…" }
+{ "status": "online", "database": "connected", "uptimeMs": 843000, "timestamp": "…" }
 ```
+
+`uptimeMs` es el tiempo que lleva encendido el proceso, y responde a una
+pregunta concreta: ¿el servicio ya estaba en marcha, o lo levantó esta visita?
+Un valor de segundos delata lo segundo. La página pública lo traduce a
+*"Lleva encendido 14 minutos, así que ya estaba en marcha antes de esta
+visita"*.
 
 La barra de navegación, la pantalla de login y la página pública muestran ese
 estado, de modo que un servidor dormido, una base caída y unas credenciales

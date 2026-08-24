@@ -65,7 +65,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 class="font-semibold text-slate-800">Estado del servicio</h2>
-            <app-server-status [withDatabase]="true"></app-server-status>
+            <app-server-status [withDatabase]="true" [withUptime]="true"></app-server-status>
           </div>
 
           <p class="mt-2 text-sm leading-relaxed text-slate-600">
@@ -80,6 +80,14 @@
 
           <p *ngIf="databaseNote[health.database]" class="mt-2 text-sm leading-relaxed text-slate-600">
             {{ databaseNote[health.database] }}
+          </p>
+
+          <p
+            *ngIf="health.status === 'online' && uptimeNote(uptime$ | async) as uptimeNota"
+            class="mt-2 flex items-start gap-2 text-sm leading-relaxed text-slate-600"
+          >
+            <i class="bi bi-stopwatch mt-0.5 shrink-0"></i>
+            {{ uptimeNota }}
           </p>
 
           <button

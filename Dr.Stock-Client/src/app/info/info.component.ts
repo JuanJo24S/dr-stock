@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, combineLatest, map } from 'rxjs';
 import { DatabaseStatus, ServerStatus, ServerStatusService } from '../service/server-status.service';
 import { ServerStatusComponent } from '../shared/server-status/server-status.component';
+import { formatUptime, justStarted } from '../shared/server-status/uptime';
 
 /**
  * Qué se le dice al visitante según el estado del servidor. La página pública
@@ -92,6 +93,9 @@ export default class InfoComponent {
   /** Las dos señales juntas: la plantilla necesita decidir con ambas. */
   readonly health$: Observable<{ status: ServerStatus; database: DatabaseStatus }>;
 
+  /** Milisegundos encendido, para contar desde cuándo está en marcha. */
+  readonly uptime$: Observable<number | null>;
+
   readonly stack = [
     'Angular 17', 'TypeScript', 'Tailwind CSS',
     'Spring Boot 3.3', 'Java 17', 'Spring Security', 'JWT',
@@ -150,6 +154,21 @@ export default class InfoComponent {
     this.health$ = combineLatest([this.status$, this.database$]).pipe(
       map(([status, database]) => ({ status, database }))
     );
+    this.uptime$ = this.serverStatus.uptime$;
+  }
+
+  /**
+   * Responde a la pregunta que de verdad importa: ¿estaba en marcha, o lo
+   * levantó esta visita? Un uptime de segundos delata lo segundo, y es la
+   * señal de que el servicio pasa dormido la mayor parte del tiempo.
+   */
+  uptimeNote(uptimeMs: number | null): string | null {
+    const encendido = formatUptime(uptimeMs);
+    if (encendido === null) { return null; }
+
+    return justStarted(uptimeMs)
+      ? `Lleva encendido ${encendido}: lo más probable es que lo haya despertado esta visita.`
+      : `Lleva encendido ${encendido}, así que ya estaba en marcha antes de esta visita.`;
   }
 
   /**

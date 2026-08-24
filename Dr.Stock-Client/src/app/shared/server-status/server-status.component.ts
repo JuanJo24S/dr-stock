@@ -6,6 +6,7 @@ import {
   ServerStatus,
   ServerStatusService,
 } from '../../service/server-status.service';
+import { formatUptimeShort } from './uptime';
 
 /**
  * Texto, ícono y color de cada estado. El color nunca viaja solo: siempre
@@ -43,12 +44,24 @@ export class ServerStatusComponent {
   /** Muestra además el estado de la base de datos. */
   @Input() withDatabase = false;
 
+  /** Añade al distintivo cuánto lleva encendido el servidor. */
+  @Input() withUptime = false;
+
   readonly status$: Observable<ServerStatus>;
   readonly database$: Observable<DatabaseStatus>;
+  readonly uptime$: Observable<number | null>;
 
   constructor(private serverStatus: ServerStatusService) {
     this.status$ = this.serverStatus.status$;
     this.database$ = this.serverStatus.database$;
+    this.uptime$ = this.serverStatus.uptime$;
+  }
+
+  /** Solo tiene sentido junto a "activo": sin servidor no hay tiempo que contar. */
+  uptimeLabel(status: ServerStatus, uptimeMs: number | null): string | null {
+    if (!this.withUptime || status !== 'online') { return null; }
+
+    return formatUptimeShort(uptimeMs);
   }
 
   label(status: ServerStatus): string {

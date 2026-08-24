@@ -23,12 +23,15 @@ class HealthWebSocketHandlerTest {
 
     private HealthWebSocketHandler handler;
     private DatabaseHealth databaseHealth;
+    private ServiceUptime serviceUptime;
 
     @BeforeEach
     void setUp() {
         databaseHealth = Mockito.mock(DatabaseHealth.class);
         Mockito.when(databaseHealth.status()).thenReturn("connected");
-        handler = new HealthWebSocketHandler(databaseHealth);
+        serviceUptime = Mockito.mock(ServiceUptime.class);
+        Mockito.when(serviceUptime.millis()).thenReturn(120_000L);
+        handler = new HealthWebSocketHandler(databaseHealth, serviceUptime);
     }
 
     @Test
@@ -40,6 +43,7 @@ class HealthWebSocketHandlerTest {
         assertEquals(1, session.sent.size());
         assertTrue(session.sent.get(0).contains("\"status\":\"online\""));
         assertTrue(session.sent.get(0).contains("\"database\":\"connected\""));
+        assertTrue(session.sent.get(0).contains("\"uptimeMs\":120000"));
         assertEquals(1, handler.activeSessions());
     }
 

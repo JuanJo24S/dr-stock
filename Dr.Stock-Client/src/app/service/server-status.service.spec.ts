@@ -97,6 +97,33 @@ describe('ServerStatusService', () => {
     expect(service.currentDatabase).toBe('unknown');
   });
 
+  it('deduce desde cuándo está encendido el servidor', () => {
+    service.start();
+    httpMock.expectOne(HEALTH_URL).flush({ status: 'online', database: 'connected', uptimeMs: 90_000 });
+
+    // Se compara con margen: entre la respuesta y la lectura pasa tiempo real.
+    expect(service.currentUptime).toBeGreaterThanOrEqual(90_000);
+    expect(service.currentUptime).toBeLessThan(95_000);
+  });
+
+  it('no inventa un tiempo encendido si la API no lo informa', () => {
+    service.start();
+    httpMock.expectOne(HEALTH_URL).flush({ status: 'online', database: 'connected' });
+
+    expect(service.currentUptime).toBeNull();
+  });
+
+  it('olvida el tiempo encendido cuando el servidor deja de responder', () => {
+    service.start();
+    httpMock.expectOne(HEALTH_URL).flush({ status: 'online', database: 'connected', uptimeMs: 90_000 });
+
+    const socket = FakeWebSocket.instances[0];
+    socket.open();
+    socket.close();
+
+    expect(service.currentUptime).toBeNull();
+  });
+
   it('trata la falta de respuesta como "iniciando", no como caído', () => {
     service.start();
     httpMock.expectOne(HEALTH_URL).error(new ProgressEvent('error'), { status: 0 });

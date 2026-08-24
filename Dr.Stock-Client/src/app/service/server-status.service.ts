@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, map, shareReplay, timer } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 /**
@@ -22,7 +22,11 @@ export type DatabaseStatus = 'checking' | 'connected' | 'unavailable' | 'unknown
 interface HealthPayload {
   status?: string;
   database?: string;
+  uptimeMs?: number;
 }
+
+/** Cada cuánto se recalcula el tiempo encendido para mostrarlo. */
+const UPTIME_TICK_MS = 20_000;
 
 /** Sin señal durante este tiempo, la conexión se da por muerta. */
 const HEARTBEAT_TIMEOUT_MS = 60_000;
@@ -47,11 +51,30 @@ export class ServerStatusService {
   private readonly status = new BehaviorSubject<ServerStatus>('checking');
   private readonly database = new BehaviorSubject<DatabaseStatus>('checking');
 
+  /**
+   * Momento en que arrancó el servidor, según el reloj local.
+   *
+   * Se guarda el instante de arranque y no el tiempo transcurrido para poder
+   * recalcularlo entre latidos sin que se quede viejo, y para no depender de
+   * que el reloj del servidor coincida con el del navegador.
+   */
+  private readonly bootedAt = new BehaviorSubject<number | null>(null);
+
   /** Estado observable del backend. Emite el valor actual al suscribirse. */
   readonly status$: Observable<ServerStatus> = this.status.asObservable();
 
   /** Estado observable de la base de datos. */
   readonly database$: Observable<DatabaseStatus> = this.database.asObservable();
+
+  /** Milisegundos que lleva encendido el servidor, o `null` si no se sabe. */
+  readonly uptime$: Observable<number | null> = combineLatest([
+    this.bootedAt,
+    timer(0, UPTIME_TICK_MS),
+  ]).pipe(
+    map(([bootedAt]) => (bootedAt === null ? null : Date.now() - bootedAt)),
+    // Un solo temporizador para todos los suscriptores.
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
 
   private socket: WebSocket | null = null;
   private retryAttempt = 0;
@@ -71,6 +94,10 @@ export class ServerStatusService {
 
   get currentDatabase(): DatabaseStatus {
     return this.database.value;
+  }
+
+  get currentUptime(): number | null {
+    return this.bootedAt.value === null ? null : Date.now() - this.bootedAt.value;
   }
 
   /**
@@ -205,6 +232,12 @@ export class ServerStatusService {
     this.database.next(payload?.database === 'connected' ? 'connected'
       : payload?.database === 'unavailable' ? 'unavailable'
       : 'unknown');
+
+    this.bootedAt.next(
+      typeof payload?.uptimeMs === 'number' && payload.uptimeMs >= 0
+        ? Date.now() - payload.uptimeMs
+        : null
+    );
   }
 
   /** El servidor manda JSON; un mensaje ilegible se trata como sin datos. */
@@ -229,8 +262,9 @@ export class ServerStatusService {
     const waitedTooLong = Date.now() - this.unreachableSince > WAKING_GRACE_MS;
     this.setStatus(waitedTooLong ? 'offline' : 'waking');
 
-    // Sin servidor no hay forma de consultar la base.
+    // Sin servidor no hay forma de consultar la base ni de saber su arranque.
     this.database.next('unknown');
+    this.bootedAt.next(null);
   }
 
   private setStatus(next: ServerStatus): void {
