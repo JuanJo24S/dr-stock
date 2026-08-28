@@ -196,10 +196,10 @@ docker compose up -d --build
 Levanta tres servicios: PostgreSQL (con datos de ejemplo), el backend en
 `localhost:8080` y el frontend en `localhost:4200`.
 
-Credenciales iniciales: **`admin` / `admin123`**. Están en el repositorio y en
-estas mismas líneas, así que lo primero al entrar es cambiarlas desde el chip de
-usuario de la barra superior; la contraseña propia se cambia desde ahí, con
-cualquier rol, y exige la actual.
+La primera migración siembra una cuenta de administrador para poder entrar en un
+entorno recién levantado. Lo primero al hacerlo es cambiarle la contraseña desde
+el chip de usuario de la barra superior: la contraseña propia se cambia desde
+ahí, con cualquier rol, y exige la actual.
 
 ```bash
 docker compose logs -f backend     # ver logs
