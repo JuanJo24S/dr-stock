@@ -1,3 +1,10 @@
+# Entorno local completo: base de datos, API y frontend.
+#
+#   cp .env.example .env      # y llenar POSTGRES_PASSWORD y JWT_SECRET
+#   docker compose up --build
+#
+# Frontend: http://localhost:4200 · API: http://localhost:8080/api/health
+# (puertos configurables con FRONTEND_PORT, API_PORT y POSTGRES_PORT en .env)
 services:
   db:
     image: postgres:18-alpine
@@ -6,16 +13,16 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-dr_stock}
       POSTGRES_USER: ${POSTGRES_USER:-dr_stock}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dr_stock}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env (ver .env.example)}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Solo accesible desde esta máquina, no desde la red local.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      # A partir de PostgreSQL 18 la imagen guarda los datos en subdirectorios
-      # por version dentro de /var/lib/postgresql, asi que el volumen se monta
-      # un nivel mas arriba que en las versiones anteriores.
+      # Desde PostgreSQL 18 la imagen guarda los datos en un subdirectorio por
+      # versión dentro de /var/lib/postgresql, así que el volumen va un nivel arriba.
       - db_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dr_stock} -d ${POSTGRES_DB:-dr_stock}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,16 +39,19 @@ services:
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-dr_stock}
       DB_USER: ${POSTGRES_USER:-dr_stock}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-dr_stock}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-key-change-me-before-deploying-to-prod-0123456789}
-      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
-      # El esquema lo gobierna Flyway; Hibernate solo verifica que coincida.
-      DDL_AUTO: ${DDL_AUTO:-validate}
-      # En local conviene ver el SQL; en produccion se deja en false.
-      SHOW_SQL: ${SHOW_SQL:-true}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env (ver .env.example)}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env. Genera uno con openssl rand -base64 48}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-28800000}
+      # El frontend llama a la API por su propio nginx (/api y /ws), así que el
+      # origen permitido es el del frontend publicado.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:${FRONTEND_PORT:-4200}}
+      LOGIN_THROTTLE_MAX_ATTEMPTS: ${LOGIN_THROTTLE_MAX_ATTEMPTS:-5}
+      LOGIN_THROTTLE_WINDOW: ${LOGIN_THROTTLE_WINDOW:-15m}
+      FLYWAY_ENABLED: ${FLYWAY_ENABLED:-true}
+      SHOW_SQL: ${SHOW_SQL:-false}
     ports:
-      - "8080:8080"
+      # Publicado solo en esta máquina, para probar la API directamente.
+      - "127.0.0.1:${API_PORT:-8080}:8080"
 
   frontend:
     build: ./Dr.Stock-Client
@@ -50,11 +60,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "4200:4200"
-    volumes:
-      - ./Dr.Stock-Client:/app
-      - client_node_modules:/app/node_modules
+      - "${FRONTEND_PORT:-4200}:80"
 
 volumes:
   db_data:
-  client_node_modules:
