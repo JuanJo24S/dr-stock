@@ -1,27 +1,33 @@
-# DrStockClient
+# Dr.Stock — frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.8.
+Aplicación Angular 17 (componentes standalone y signals, Tailwind). La documentación general del
+proyecto está en el [README de la raíz](../README.md).
 
-## Development server
+## Desarrollo
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Necesita la API corriendo en `http://localhost:8080` (por ejemplo con `docker compose up -d db backend`
+desde la raíz).
 
-## Code scaffolding
+```bash
+npm install
+npx ng serve            # http://localhost:4200
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Pruebas y compilación
 
-## Build
+```bash
+npx ng test --watch=false --browsers=ChromeHeadless
+npx ng build                            # producción (API en Render, environment.prod.ts)
+npx ng build --configuration docker     # imagen de Docker (API en /api, detrás de nginx)
+```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Estructura
 
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```
+src/app/
+├── core/        clientes de la API, sesión y guardas, formato es-CO/COP, reglas de stock
+├── features/    una carpeta por pantalla: auth, account, inventory, sales, restock, admin, info
+├── layout/      barra superior, menú de cuenta, barra inferior en el celular
+└── shared/ui/   diálogo, avisos, estados de carga/vacío/error, buscador, paginador
+nginx/           configuración del contenedor: proxy de /api y /ws, cabeceras de seguridad
+```
