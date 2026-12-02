@@ -1,0 +1,16 @@
+# Finales de línea normalizados en el repositorio.
+* text=auto
+
+# Los scripts que se ejecutan dentro de contenedores Linux necesitan LF:
+# con CRLF, "./mvnw" falla con "/bin/sh^M: not found" al construir la imagen.
+*.sh text eol=lf
+mvnw text eol=lf
+Dockerfile text eol=lf
+*.cmd text eol=crlf
+
+*.jar binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
