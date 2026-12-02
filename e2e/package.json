@@ -1,0 +1,14 @@
+{
+  "name": "drstock-e2e",
+  "private": true,
+  "description": "Pruebas de extremo a extremo de Dr.Stock contra el stack de docker compose",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
+    "@playwright/test": "1.49.1",
+    "@types/node": "^20.17.0"
+  }
+}
