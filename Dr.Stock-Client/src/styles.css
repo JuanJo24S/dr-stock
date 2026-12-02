@@ -1,286 +1,364 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tokens de diseño. Son la única fuente de color de la interfaz: las pantallas
+ * usan las clases semánticas de Tailwind (`bg-surface`, `text-fg-muted`…) y
+ * nunca paletas crudas. Los valores van en canales RGB para que funcionen los
+ * modificadores de opacidad (`bg-fg/50`).
+ *
+ * Contraste medido (WCAG):
+ *   fg sobre surface ................ 17.2:1
+ *   fg-secondary sobre surface ......  7.9:1
+ *   fg-muted sobre surface / bg ..... 5.25:1 / 4.84:1
+ *   blanco sobre brand-700 ..........  5.95:1
+ *   control (bordes) sobre surface ..  3.59:1  (mínimo 3:1 para controles)
+ *   success / warning / danger sobre su tinte ≥ 4.8:1
+ */
 @layer base {
+  :root {
+    --color-bg: 244 246 246;
+    --color-surface: 255 255 255;
+    --color-surface-2: 235 239 239;
+    --color-divider: 219 225 225;
+    --color-control: 115 140 139;
+    --color-fg: 23 28 28;
+    --color-fg-secondary: 69 84 83;
+    --color-fg-muted: 92 112 111;
+
+    --color-success: 4 120 87;
+    --color-success-tint: 236 253 245;
+    --color-warning: 180 83 9;
+    --color-warning-fill: 251 191 36;
+    --color-warning-tint: 255 251 235;
+    --color-danger: 190 18 60;
+    --color-danger-strong: 159 18 57;
+    --color-danger-tint: 255 241 242;
+
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   html {
-    height: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
-  /* La app ocupa exactamente el viewport: el scroll vive dentro de las
-     regiones que lo necesitan, nunca en la página completa. */
   body {
-    @apply h-full overflow-hidden bg-slate-100 text-slate-800 font-sans antialiased;
+    @apply min-h-dvh bg-bg font-sans text-fg antialiased;
   }
 
-  /* Los componentes de ruta llenan el alto disponible del shell. */
-  app-home-inventory,
-  app-invoices,
-  app-admin-controll,
-  app-management,
-  app-auth,
-  app-info {
-    @apply block h-full;
+  /* Los componentes de ruta ocupan el alto que les deja el shell. */
+  router-outlet + * {
+    @apply block lg:h-full;
   }
 
-  /* Scrollbars discretas dentro de las regiones scrolleables. */
+  h1, h2, h3 {
+    @apply text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;
+  }
+
   * {
     scrollbar-width: thin;
-    scrollbar-color: theme('colors.slate.300') transparent;
-  }
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  *::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-300;
-  }
-  *::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
-  }
-  *::-webkit-scrollbar-track {
-    background: transparent;
+    scrollbar-color: rgb(var(--color-control) / 0.5) transparent;
   }
 }
 
-/*
- * Clases de componente globales. Editar acá cambia el estilo en TODA la
- * aplicación (botones, inputs, tablas, cards, modales, badges, stat tiles).
- */
 @layer components {
 
-  /* ---------- Layout de página ---------- */
-  /* Cada pantalla es una columna de alto completo: cabecera fija arriba y
-     una única región interna scrolleable. */
+  /* ---------- Página ----------
+     En escritorio (lg) cada pantalla es una columna de alto fijo con una sola
+     región que scrollea. En pantallas pequeñas la página scrollea entera: un
+     viewport bloqueado recorta contenido en móviles. */
   .page {
-    @apply flex h-full flex-col gap-4 overflow-hidden px-4 py-4 sm:px-6;
+    @apply flex flex-col gap-4 px-4 py-4 sm:px-6 lg:h-full lg:overflow-hidden;
   }
   .page-header {
     @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
   }
   .page-title {
-    @apply text-xl font-bold tracking-tight text-slate-900;
+    @apply text-xl font-semibold text-fg;
   }
   .page-subtitle {
-    @apply text-sm text-slate-500;
+    @apply text-sm text-fg-muted;
   }
-  /* Región que absorbe el alto restante y scrollea internamente. */
   .page-body {
-    @apply min-h-0 flex-1;
+    @apply lg:min-h-0 lg:flex-1;
   }
 
-  /* ---------- Botones ---------- */
+  /* ---------- Botones ----------
+     Jerarquía: un solo primario por sección; secundario y tonal para el
+     resto; rojo sólido solo dentro del diálogo que confirma un borrado. */
   .btn {
-    @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5
-           text-sm font-semibold shadow-soft transition-all duration-200
-           focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
-           disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
-           active:scale-[0.98];
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control px-4 py-2
+           text-sm font-semibold
+           transition-[color,background-color,border-color,box-shadow,transform] duration-short ease-standard
+           active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
   }
-
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500;
+    @apply btn bg-brand-700 text-white hover:bg-brand-800;
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-slate-400;
+    @apply btn border border-control bg-surface text-fg hover:bg-surface-2;
   }
-  .btn-danger {
-    @apply btn bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500;
-  }
-  .btn-success {
-    @apply btn bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500;
-  }
-  .btn-warning {
-    @apply btn bg-amber-500 text-white hover:bg-amber-600 focus-visible:ring-amber-400;
+  .btn-tonal {
+    @apply btn bg-brand-50 text-brand-800 hover:bg-brand-100;
   }
   .btn-ghost {
-    @apply btn bg-transparent text-slate-600 shadow-none hover:bg-slate-200/70;
+    @apply btn text-fg-secondary hover:bg-surface-2 hover:text-fg;
   }
-
-  /* Modificadores de tamaño/forma — van DESPUÉS de las variantes de color
-     para ganar la cascada al combinarse, ej: class="btn-danger btn-sm" */
+  .btn-danger {
+    @apply btn bg-danger text-white hover:bg-danger-strong;
+  }
+  .btn-danger-ghost {
+    @apply btn text-danger hover:bg-danger-tint;
+  }
+  .btn-on-dark {
+    @apply btn text-white/90 hover:bg-white/10 hover:text-white;
+  }
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply min-h-9 px-3 py-1.5;
   }
   .btn-icon {
-    @apply aspect-square rounded-lg p-2;
-  }
-  .btn-icon.btn-sm {
-    @apply p-1.5;
+    @apply min-h-9 min-w-9 px-2;
   }
 
-  /* ---------- Cards / superficies ---------- */
+  /* ---------- Superficies ---------- */
   .card {
-    @apply rounded-xl border border-slate-200/80 bg-white shadow-card;
+    @apply rounded-card border border-divider bg-surface shadow-card;
   }
-  /* Card que participa de un layout de alto completo. */
   .card-fill {
-    @apply card flex h-full min-h-0 flex-col overflow-hidden;
+    @apply card flex min-h-0 flex-col overflow-hidden lg:h-full;
   }
   .card-header {
-    @apply flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5;
+    @apply flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-divider px-4 py-3 sm:px-5;
+  }
+  .card-title {
+    @apply text-base font-semibold text-fg;
   }
   .card-body {
-    @apply p-5;
+    @apply p-4 sm:p-5;
   }
-  /* Cuerpo scrolleable dentro de una .card-fill */
+  .card-footer {
+    @apply flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-divider px-4 py-3 sm:px-5;
+  }
   .card-scroll {
     @apply min-h-0 flex-1 overflow-y-auto;
   }
 
-  /* ---------- Stat tiles (KPI) ---------- */
+  /* ---------- Tarjetas de cifras (KPI) ----------
+     La cifra manda; la etiqueta es pequeña y la línea de contexto dice
+     respecto a qué se lee. */
   .stat-grid {
     @apply grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4;
   }
-  .stat-tile {
-    @apply flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-soft
-           transition-shadow hover:shadow-card;
-  }
-  .stat-icon {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg;
+  .stat-card {
+    @apply card flex min-w-0 flex-col gap-1 px-4 py-3;
   }
   .stat-label {
-    @apply text-xs font-medium uppercase tracking-wide text-slate-500;
+    @apply text-xs font-medium text-fg-muted;
   }
   .stat-value {
-    @apply text-2xl font-bold leading-tight text-slate-900;
+    @apply text-2xl font-semibold tabular-nums leading-tight text-fg;
+  }
+  .stat-context {
+    @apply text-xs text-fg-muted;
   }
 
   /* ---------- Formularios ---------- */
+  .field {
+    @apply flex flex-col gap-1.5;
+  }
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-slate-600;
+    @apply text-sm font-medium text-fg-secondary;
+  }
+  .field-optional {
+    @apply font-normal text-fg-muted;
   }
   .field-input {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-           text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400
-           focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20
-           disabled:bg-slate-100 disabled:text-slate-400;
+    @apply block min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-base text-fg
+           transition-[border-color,box-shadow] duration-short placeholder:text-fg-muted
+           focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-0
+           disabled:bg-surface-2 disabled:text-fg-muted
+           aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger;
   }
   textarea.field-input {
-    @apply resize-none;
+    @apply min-h-20 resize-y;
   }
-  /* Input con ícono a la izquierda */
   .field-icon {
-    @apply pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400;
+    @apply pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-fg-muted;
   }
   .field-input-icon {
     @apply field-input pl-10;
   }
   .field-hint {
-    @apply mt-1.5 text-xs text-slate-400;
+    @apply text-xs text-fg-muted;
+  }
+  .field-error {
+    @apply flex items-start gap-1.5 text-sm text-danger;
+  }
+  .radio-option {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-control px-3 text-sm text-fg
+           has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 has-[:disabled]:cursor-not-allowed
+           has-[:disabled]:opacity-60;
+  }
+  .radio-option input {
+    @apply h-4 w-4 accent-brand-700;
+  }
+
+  /* ---------- Búsqueda ---------- */
+  .search-field {
+    @apply field-input-icon pr-11 [&::-webkit-search-cancel-button]:hidden;
   }
 
   /* ---------- Tablas ---------- */
-  .table-shell {
-    @apply overflow-auto rounded-lg border border-slate-200;
-  }
   .table-base {
     @apply w-full text-left text-sm;
   }
   .table-base thead {
-    @apply sticky top-0 z-10 bg-slate-50 text-xs uppercase tracking-wide text-slate-500;
+    @apply sticky top-0 z-10 bg-surface-2 text-xs text-fg-muted;
   }
   .table-base thead th {
-    @apply whitespace-nowrap border-b border-slate-200 px-4 py-2.5 font-semibold;
+    @apply whitespace-nowrap border-b border-divider px-4 py-2.5 font-medium;
   }
   .table-base tbody tr {
-    @apply border-b border-slate-100 transition-colors last:border-b-0 hover:bg-brand-50/50;
+    @apply border-b border-divider last:border-b-0;
+  }
+  .table-base tbody tr:hover {
+    @apply bg-surface-2/60;
   }
   .table-base tbody td {
-    @apply px-4 py-2.5 align-middle text-slate-700;
+    @apply px-4 py-2.5 align-middle text-fg-secondary;
   }
-  /* Columnas numéricas: cifras alineadas verticalmente. */
   .num {
     @apply tabular-nums;
   }
-  .table-empty {
-    @apply px-4 py-12 text-center text-slate-400;
+
+  /* ---------- Chips de estado ----------
+     Siempre color + ícono + palabra: el color nunca viaja solo. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .chip-success {
+    @apply chip bg-success-tint text-success;
+  }
+  .chip-warning {
+    @apply chip bg-warning-tint text-warning;
+  }
+  .chip-danger {
+    @apply chip bg-danger-tint text-danger;
+  }
+  .chip-neutral {
+    @apply chip bg-surface-2 text-fg-secondary;
+  }
+  .chip-on-dark {
+    @apply chip bg-white/10 text-white;
   }
 
-  /* ---------- Badges / estados ----------
-     Los estados siempre combinan color + ícono + etiqueta, nunca color solo. */
-  .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
-  }
-  .badge-success {
-    @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20;
-  }
-  .badge-warning {
-    @apply badge bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20;
-  }
-  .badge-danger {
-    @apply badge bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20;
-  }
-  .badge-neutral {
-    @apply badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15;
-  }
-  .badge-brand {
-    @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-600/20;
-  }
-  /* Para superficies oscuras (barra de navegación): el color lo aporta el ícono. */
-  .badge-on-dark {
-    @apply badge bg-white/10 text-white ring-1 ring-inset ring-white/20;
+  /* Chips de filtro: botones con estado presionado. */
+  .filter-chip {
+    @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-control bg-surface px-3 text-sm
+           font-medium text-fg-secondary transition-colors duration-short hover:bg-surface-2
+           aria-pressed:border-brand-700 aria-pressed:bg-brand-50 aria-pressed:text-brand-800;
   }
 
-  /* ---------- Modales ---------- */
-  .modal-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm
-           animate-fade-in;
+  /* ---------- Avisos en línea ---------- */
+  .alert {
+    @apply flex items-start gap-2 rounded-control px-3 py-2.5 text-sm;
   }
-  .modal-panel {
-    @apply flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-popover
-           animate-scale-in;
+  .alert-danger {
+    @apply alert bg-danger-tint text-danger;
   }
-  .modal-header {
-    @apply flex shrink-0 items-center justify-between px-5 py-3.5 text-white;
+  .alert-warning {
+    @apply alert bg-warning-tint text-warning;
   }
-  .modal-close {
-    @apply rounded-lg p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white;
+  .alert-success {
+    @apply alert bg-success-tint text-success;
   }
-  .modal-body {
-    @apply min-h-0 flex-1 overflow-y-auto px-5 py-4 text-slate-700;
-  }
-  .modal-footer {
-    @apply flex shrink-0 items-center justify-end gap-3 border-t border-slate-100 px-5 py-3.5;
+  .alert-info {
+    @apply alert bg-brand-50 text-brand-800;
   }
 
-  /* ---------- Navegación (navbar principal) ---------- */
+  /* ---------- Diálogos (elemento <dialog> nativo) ---------- */
+  .dialog {
+    @apply m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-card bg-surface p-0 text-fg
+           shadow-popover backdrop:bg-fg/50 open:flex open:flex-col
+           motion-safe:open:animate-scale-in motion-reduce:open:animate-fade-in;
+  }
+  .dialog-lg {
+    @apply max-w-2xl;
+  }
+  /* En móvil el carrito y otros paneles largos salen como hoja inferior. */
+  .dialog-sheet {
+    @apply mb-0 mt-auto w-full max-w-none rounded-b-none pb-[var(--safe-bottom)]
+           motion-safe:open:animate-sheet-in sm:m-auto sm:max-w-lg sm:rounded-card sm:pb-0;
+  }
+  .dialog-header {
+    @apply flex shrink-0 items-center justify-between gap-3 border-b border-divider px-5 py-3;
+  }
+  .dialog-title {
+    @apply text-lg font-semibold text-fg;
+  }
+  /* flex-auto y no flex-1: con base 0 % y el diálogo sin alto fijo, Safari (WebKit)
+     encoge el cuerpo casi a cero y la hoja del carrito sale aplastada en el iPhone. */
+  .dialog-body {
+    @apply min-h-0 flex-auto overflow-y-auto px-5 py-4 text-fg-secondary;
+  }
+  .dialog-footer {
+    @apply flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-divider px-5 py-3 empty:hidden;
+  }
+
+  /* ---------- Navegación ---------- */
   .nav-link {
-    @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/75
-           transition-colors hover:bg-white/10 hover:text-white
-           focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60;
+    @apply inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm font-medium text-white/80
+           transition-colors duration-short hover:bg-white/10 hover:text-white;
   }
   .nav-link-active {
-    @apply bg-white/15 text-white shadow-sm;
+    @apply bg-white/15 font-semibold text-white shadow-[inset_0_-2px_0_0_theme(colors.brand.200)];
+  }
+  .tab-link {
+    @apply flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-fg-muted
+           transition-colors duration-short;
+  }
+  .tab-link-active {
+    @apply font-semibold text-brand-800;
+  }
+  .segmented {
+    @apply inline-flex rounded-control border border-divider bg-surface p-1;
+  }
+  .segmented-item {
+    @apply inline-flex min-h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-fg-secondary
+           transition-colors duration-short hover:text-fg;
+  }
+  .segmented-item-active {
+    @apply bg-brand-50 font-semibold text-brand-800;
   }
 
-  /* ---------- Listas de autocompletado ---------- */
-  .autocomplete-panel {
-    @apply absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white
-           shadow-popover;
+  /* ---------- Menús ---------- */
+  .menu {
+    @apply absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-card border border-divider bg-surface py-1
+           shadow-popover motion-safe:animate-scale-in;
   }
-  .autocomplete-item {
-    @apply cursor-pointer px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-brand-50;
+  .menu-item {
+    @apply flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm text-fg-secondary
+           hover:bg-surface-2 hover:text-fg focus:bg-surface-2 focus:text-fg focus:outline-none;
   }
 
-  /* ---------- Paginación (ngx-pagination genera su propio HTML) ---------- */
-  .ngx-pagination {
-    @apply m-0 flex flex-wrap items-center justify-center gap-1 p-0 text-sm;
+  /* ---------- Carga ---------- */
+  .skeleton {
+    @apply rounded bg-surface-2 motion-safe:animate-skeleton;
   }
-  .ngx-pagination li {
-    @apply list-none;
-  }
-  .ngx-pagination a,
-  .ngx-pagination button {
-    @apply flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-medium text-slate-600
-           transition hover:bg-brand-50 hover:text-brand-700;
-  }
-  .ngx-pagination .current {
-    @apply flex h-8 min-w-8 items-center justify-center rounded-lg bg-brand-600 px-2 font-semibold text-white;
-  }
-  .ngx-pagination .disabled {
-    @apply flex h-8 min-w-8 items-center justify-center px-2 text-slate-300;
+}
+
+/* En pantallas táctiles todo lo que se toca mide al menos 44 px. */
+@media (pointer: coarse) {
+  .btn-sm,
+  .btn-icon,
+  .filter-chip,
+  .segmented-item {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
   }
 }

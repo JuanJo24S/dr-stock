@@ -1,48 +1,86 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
-import NavigatorComponent from './navigator/navigator.component';
-import { CommonModule } from '@angular/common';
-import { ServerStatusService } from './service/server-status.service';
+import { filter, map } from 'rxjs';
+import { CHANGE_PASSWORD_PATH } from './core/auth/guards';
+import { SessionService } from './core/auth/session.service';
+import { ServerStatusService } from './core/health/server-status.service';
+import { TabBarComponent } from './layout/tab-bar.component';
+import { TopBarComponent } from './layout/top-bar.component';
+import { ToastOutletComponent } from './shared/ui/toast/toast-outlet.component';
+
+/** Pantallas con su propia cabecera: no llevan la navegación de la aplicación. */
+const STANDALONE_PATHS = ['/ingresar', '/info'];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavigatorComponent, CommonModule],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  imports: [RouterOutlet, TopBarComponent, TabBarComponent, ToastOutletComponent],
+  template: `
+    @if (showChrome()) {
+      <div class="flex min-h-dvh flex-col lg:h-dvh">
+        <a
+          href="#contenido"
+          (click)="skipToContent($event)"
+          class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[70] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-fg"
+        >
+          Saltar al contenido
+        </a>
+        <app-top-bar class="shrink-0" />
+        <main id="contenido" tabindex="-1" class="flex-1 pb-[calc(3.5rem+var(--safe-bottom))] focus:outline-none md:pb-0 lg:min-h-0">
+          <router-outlet />
+        </main>
+        <app-tab-bar />
+      </div>
+    } @else {
+      <main id="contenido" tabindex="-1" class="min-h-dvh focus:outline-none">
+        <router-outlet />
+      </main>
+    }
+    <app-toast-outlet />
+  `,
 })
 export class AppComponent implements OnInit {
-  title = 'Dr.Stock';
+  readonly title = 'Dr.Stock';
+
+  private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
+  private readonly serverStatus = inject(ServerStatusService);
 
   /**
-   * Arranca oculta y se resuelve con la ruta real antes del primer render.
-   * Si arrancara en `true`, la barra parpadearía sobre la pantalla de login.
+   * Solo NavigationEnd: los eventos intermedios todavía exponen la URL
+   * anterior. Arranca en `null` para no pintar la barra sobre el ingreso
+   * antes de saber a qué pantalla se llegó.
    */
-  isNavVisible = false;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects)
+    ),
+    { initialValue: null }
+  );
 
-  constructor(private router: Router, private serverStatus: ServerStatusService) {}
+  protected readonly showChrome = computed(() => {
+    const url = this.url();
+    if (url === null || !this.session.isLoggedIn()) { return false; }
+    if (STANDALONE_PATHS.some((path) => url.startsWith(path))) { return false; }
+    // Con una contraseña temporal no hay a dónde navegar: primero hay que cambiarla.
+    return !(url.startsWith(CHANGE_PASSWORD_PATH) && this.session.mustChangePassword());
+  });
 
-  ngOnInit(): void {
-    // Primer contacto con el backend apenas carga la aplicación. Sirve para
-    // despertarlo: en el plan gratuito se suspende por inactividad y tarda
-    // cerca de un minuto en volver, así que conviene empezar ya y no cuando
-    // el usuario pulse "Entrar".
-    this.serverStatus.start();
-
-    // Estado inicial según la URL con la que se cargó la aplicación.
-    this.updateNavVisibility(this.router.url);
-
-    // Solo NavigationEnd: los eventos intermedios todavía exponen la URL
-    // anterior, lo que hacía calcular la visibilidad con el valor equivocado.
-    this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.updateNavVisibility(event.urlAfterRedirects));
+  /**
+   * Con `<base href="/">` un enlace `#contenido` apuntaría a la raíz y recargaría
+   * la aplicación: el salto se hace a mano.
+   */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('contenido')?.focus();
   }
 
-  private updateNavVisibility(url: string): void {
-    // Las rutas públicas traen su propia cabecera y no requieren sesión, así
-    // que la barra de navegación (que muestra datos del usuario) no aplica.
-    this.isNavVisible = !url.startsWith('/auth') && !url.startsWith('/info');
+  ngOnInit(): void {
+    // Primer contacto con el backend apenas carga la aplicación: en el plan
+    // gratuito se suspende por inactividad y tarda cerca de un minuto en
+    // volver, así que conviene despertarlo ya y no cuando el usuario pulse "Ingresar".
+    this.serverStatus.start();
   }
 }
